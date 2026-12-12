@@ -1,6 +1,6 @@
-# Issue candidate · Carry complete witness slots through ProtocolBundle and the CKB adapter
+# Complete witness slots in ProtocolBundle and the CKB adapter
 
-**Status** Draft, unfiled. **Severity** High for using the SDK with these signed transactions. **Category** ProtocolBundle, Recipe and SDK signing. **Compiler** [1f465296](https://github.com/CellScript-Labs/CellScript/tree/1f465296582894c0269e890a6fd05c8f9fc1e1b8).
+**Status** Tracked in [CellScript #144](https://github.com/CellScript-Labs/CellScript/issues/144). **Severity** High for using the SDK with these signed transactions. **Category** ProtocolBundle, Recipe and SDK signing. **Compiler** [1f465296](https://github.com/CellScript-Labs/CellScript/tree/1f465296582894c0269e890a6fd05c8f9fc1e1b8).
 
 ## Reproduce
 
@@ -24,3 +24,9 @@ The current implementation enforces its documented scope. Native Type code can r
 4. Rebuild both sets of 12 transactions in both assurance modes. Include the two [opposite layouts](SCHEMA_ISSUE.md) under the same tag, reordered writers, stale seals for each signer, and a changed extra followed by new signatures. Test disjoint positions and the existing standard table path. Exercise the same general model on another raw protocol before adopting it.
 
 Keep signature algorithms, message semantics and historical layouts in their owning protocols. Neither protocol needs a special compiler branch.
+
+## Frozen transport follow-up
+
+The [two-mode transport test](https://github.com/CellScript-Labs/cellscript-ickb/tree/16551435ec9bebed369f90e1a0414162e5f5db3c/research/witness-transport) on local development revision `c4a998a86` preserved 318 slots from 127 signed transaction vectors. The corpus includes 30 raw Co-Build slots in ten individual transactions and 120 raw slots across 36 joint Spore transactions. Both modes rejected a changed byte or length against each of the 226 raw commitments. All 100 already sealed ranges across the corpus remained frozen.
+
+This is a serialization test with two independently compiled settlement Locks as a carrier. Generating, sequencing and validating the Co-Build and Spore signatures through the SDK remains open. The [signing transcript study](ISSUE_SIGNING_DOMAINS.md) addresses message construction. The [same-tag example](SCHEMA_ISSUE.md) covers the schema compatibility problem.

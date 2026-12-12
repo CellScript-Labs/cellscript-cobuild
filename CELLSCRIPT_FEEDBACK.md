@@ -42,6 +42,12 @@ With compiler `1f465296` and the [pinned reference](upstream.rev) run `cargo tes
 
 ## Raw witness slots in ProtocolBundle · High for composition · 2026-12-12
 
-The [joint Spore study](docs/JOINT.md) reproduced a documented SDK limitation on compiler `1f465296`. The two Types and original Locks accept all twelve transactions in each of two runs on CKB 0.207.0. The adapter expects canonical `WitnessArgs` everywhere. All 40 slots in each run fail that decoder, including four empty continuations. Expect an explicitly declared protocol encoding to retain its exact ordered bytes and signer coverage. Run `./scripts/joint.sh --saved` for the [minimal reproduction and issue candidate](docs/ISSUE_RAW_WITNESSES.md). The host builder can construct this study. SDK admission and Recipe verification are open. No existing verification rule was relaxed.
+The [joint Spore study](docs/JOINT.md) reproduced a documented SDK limitation on compiler `1f465296`. The two Types and original Locks accept all twelve transactions in each of two runs on CKB 0.207.0. The adapter expects canonical `WitnessArgs` everywhere. All 40 slots in each run fail that decoder, including four empty continuations. Expect an explicitly declared protocol encoding to retain its exact ordered bytes and signer coverage. Run `./scripts/joint.sh --saved` for the [minimal reproduction for #144](docs/ISSUE_RAW_WITNESSES.md). The host builder can construct this study. SDK admission and Recipe verification are open. No existing verification rule was relaxed.
 
 The first measurement attempt expected two VMs per Lock. The original Lock dynamically links auth in one VM. The corrected observer requires one image per group and reconciles all group cycles with the node. This was an assumption in the experiment.
+
+## Signing transcript identity · High for composition · 2026-12-13
+
+The [#145 regression](docs/ISSUE_SIGNING_DOMAINS.md#parameter-aliases-and-chunk-boundaries) runs on the public compiler pin with no new dependency. It covers nine distinct effective domains. Four shorter byte names also admit a trailing-zero spelling with the same effective parameter. Stream boundaries alone carry no field framing. Compare the actual parameter bytes and complete ordered encoding when composing signer requests. Enforce coverage separately from who owns each range.
+
+[CellScript #144](https://github.com/CellScript-Labs/CellScript/issues/144) tracks ownership and ordering. The [follow-up](docs/ISSUE_RAW_WITNESSES.md#frozen-transport-follow-up) demonstrates lossless frozen bytes on the development compiler. The 100 sealed ranges across all protocols still need a checked signing path before any authorized edit.

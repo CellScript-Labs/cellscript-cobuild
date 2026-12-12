@@ -32,7 +32,7 @@ The [signed node study](docs/SIGNED_NODE.md) covers two signers, separated input
 
 The Type demo checks only a unique decoded message. The original Rust Locks, auth binary and secp256k1 data remain external. The final payment and OTX steps test only those original Locks. The demo's fallback behavior is unsuitable for securing funds.
 
-The [joint Spore study](docs/JOINT.md) combines both message revisions in separately signed transactions for all four Type combinations. Two local deployments committed 24 application transactions. The original Locks remain in use. The [SDK issue candidate](docs/ISSUE_RAW_WITNESSES.md) records the complete-slot requirement. Use `./scripts/joint.sh --saved` with the additional Rust 1.74.0 target described in that study.
+The [joint Spore study](docs/JOINT.md) combines both message revisions in separately signed transactions for all four Type combinations. Two local deployments committed 24 application transactions. The original Locks remain in use. The [witness study](docs/ISSUE_RAW_WITNESSES.md) tracks [#144](https://github.com/CellScript-Labs/CellScript/issues/144). The [signing study](docs/ISSUE_SIGNING_DOMAINS.md) tracks [#145](https://github.com/CellScript-Labs/CellScript/issues/145) with 54 hash vectors. Use `./scripts/joint.sh --saved` with the additional Rust 1.74.0 target described in that study.
 
 ## Reproduce
 
