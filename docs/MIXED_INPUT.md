@@ -37,6 +37,10 @@ The [original Lock demo](https://github.com/cryptape/ckb-transaction-cobuild-poc
 | Mint | 886 | 3,063,456 | — | 5,875 | 3,069,331 |
 | Burn | 851 | 3,072,962 | 1,722,337 | 4,900 | 4,800,199 |
 
+## Recipe and ProtocolBundle
+
+[Developer and Architect replay](../research/mixed-bundle/README.md) reconstructs both signed transactions byte for byte using the development build. Both modes reject the reversed pair when the application supplies the resolved entry claim. External Locks remain outside the CellScript artifact count.
+
 ## Reproduce
 
 Run `./scripts/check.sh` to replay the saved cases or `./scripts/node.sh --mixed` to create new local keys and a fresh deployment. See [prerequisites](SIGNED_NODE.md#reproduce). Both runs check the transaction contents, reconstruct the digests from actual inputs, execute all groups and compare the node results with CKB-VM.
