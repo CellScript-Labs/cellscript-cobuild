@@ -9,6 +9,16 @@ pub mod mixed;
 pub const SECP: &str = "0x709f3fda12f561cfacf92273c57a98fede188a3f1a59b1f888d113f9cce08649";
 pub const PROGRAMS: [&str; 6] =
     [FILES[0], FILES[1], FILES[3], FILES[4], "target/artifacts/native.elf", "target/artifacts/extra.elf"];
+// Different ELF identities need a separate deployment. Preserve all public pins.
+pub const READERS: [&str; 6] = [
+    PROGRAMS[0],
+    PROGRAMS[1],
+    PROGRAMS[2],
+    "target/custom-review/receipt.elf",
+    "target/mixed-review/receipt.elf",
+    "target/extra-review/receipt.elf",
+];
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Profile {
     Original,

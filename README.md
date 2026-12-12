@@ -2,6 +2,8 @@
 
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
 
+[Two ProtocolBundle modes](research/mixed-bundle/) reproduce a signed mint and burn using the original Co-Build Lock with a custom CellScript Type. Both read the same physical witness. The transaction has no WitnessArgs or native entry payload.
+
 [A mixed two-owner burn](docs/MIXED_INPUT.md) spends a receipt with the original Lock and native Type in one transaction. Reversing the same live inputs and signing again reproduces a Type failure at witness 0.
 
 **Experimental research.** The message-first Type demo agrees with the pinned Rust program on all 25 paired exits. Both Type programs completed the same two-party signed lifecycle on a pinned local CKB node. Do not use these artifacts to control funds.

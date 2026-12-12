@@ -15,6 +15,8 @@ The request is to mint an addressed receipt and later burn it. Each path starts 
 
 The [generated SDK encoder](../scripts/entry.mjs) serializes `CSARGv1\0`, the 32-byte destination Type script hash and a little-endian u32 operation (1 for mint, 2 for burn). Each deployment binds its own hash. The Native wrapper reads the first group input or, for this output-only mint, the first group output. The standard Lock signs the table with only its seal zeroed. The Extra action accepts exactly one extra of length 44 with the expected magic, recipient and operation. Its original Lock signs the length-framed extra. This is a custom entry using native payload bytes. A compiler option for arbitrary placement remains open.
 
+The [development replay](../research/mixed-bundle/) binds both explicit readers to a separate deployment. Both admission modes reproduce the full signed mint and burn with two raw slots and no generated entry fields. It preserves the original Lock and checks the external authorization independently.
+
 ## Where sharing fails
 
 On the mint in `extra.mint.rejected[3]` the legacy Lock needs a raw SighashAllOnly record starting with `0xff000002` at absolute witness 0. The output-only native Type also resolves to position 0 and requires a canonical Molecule table there. The [preflight](../node/src/placement.rs) rejects this pair before asking for a signature. The dedicated negative control signs the raw seal and places the correct native bytes at 1. Both CKB and the independent VM reject `Outputs[0].Type` with exit 25. An SDK cannot redirect the compiled wrapper.

@@ -1,5 +1,11 @@
 # CellScript feedback · Transaction Co-Build
 
+## Fully raw custom entry · High · Verified at the development pin
+
+Run [the two-mode replay](research/mixed-bundle/) at `c4a998a8`. The compiler's entry encoding is empty for both no-parameter readers. Developer and Architect each reproduce four signed mint and burn transactions with two raw witnesses apiece. Both modes reject all eight stale slot commitments. In the custom profile the original Lock and the Type read the same raw SighashAll without any CSARG payload. Keep this case in #144. Preserve transport without granting signing or verifier authority to a byte packer. These bundles still require an active CellScript program.
+
+**Cost regression · Medium · Confirmed live.** The [public deployment](docs/placement-groups.json) used 10,310 and 10,326 Type cycles for custom mint and burn. The [development deployment](research/mixed-bundle/readers-groups.json) used 10,382 and 10,398. Observed stack rose from 3,504 to 4,704 bytes and touched page bytes from 16,384 to 20,480. The ELF grew eight bytes. These runs use new keys and Type hashes. The [earlier controlled comparison](docs/development-040/README.md) also found the stack increase. Keep exact deployment checks and trace frame allocation before attributing the cost to one backend change.
+
 ## Entry placement collision · High · Interoperability
 
 At `1f465296` run `./scripts/check.sh` and inspect [the signed collision](docs/ENTRY_MODES.md#where-sharing-fails). The Co-Build raw seal and the native Type both select witness 0. A signed entry payload at 1 leaves the Type rejecting with 25. The preflight reproduces the incompatibility without signing. The compiler obeys its declared wrapper ABI. Request a Recipe diagnostic naming the conflicting positions and consumers, plus explicit alternative placement only where the scripts authorize it. The pinned example uses a separate Type and an exact first-extra reader. Track [#144](https://github.com/CellScript-Labs/CellScript/issues/144).

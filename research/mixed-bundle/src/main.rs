@@ -31,15 +31,15 @@ fn point(x: &Value) -> Value {
 fn write(path: &Path, data: &Value) {
     fs::write(path, serde_json::to_string_pretty(data).unwrap() + "\n").unwrap()
 }
-fn freeze(path: &Path, network: &Value) {
+fn freeze(path: &Path, network: &Value, source: &str) {
     fs::create_dir_all(path.join("src")).unwrap();
-    fs::copy("src/native.cell", path.join("src/main.cell")).unwrap();
+    fs::copy(format!("src/{source}.cell"), path.join("src/main.cell")).unwrap();
     let genesis = network["genesis_hash"].as_str().unwrap();
     fs::write(
         path.join("Cell.toml"),
         format!(
             r#"[package]
-name = "cobuild-native-receipt"
+name = "cobuild-{source}-receipt"
 version = "0.1.0"
 edition = "2027"
 cellscript_version = "=0.33.0-alpha.2"
@@ -69,26 +69,60 @@ genesis_hash = "{genesis}"
 }
 
 fn main() {
-    let saved: Value = serde_json::from_slice(&fs::read("docs/mixed.json").unwrap()).unwrap();
+    let build = std::env::args().nth(1).as_deref() == Some("build");
+    for (profile, source, index) in [("extra", "extra", 5), ("custom", "message", 3), ("mixed", "native", 4)] {
+        run(profile, source, index, build);
+    }
+}
+
+fn run(profile: &str, source: &str, index: usize, build: bool) {
+    let native = profile == "mixed";
+    let path = if native {
+        "docs/mixed.json"
+    } else if build {
+        "docs/placement.json"
+    } else {
+        "research/mixed-bundle/readers.json"
+    };
+    let saved: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
     let network = json!({"chain_id":"ckb_integration_test","genesis_hash":saved["genesis"]});
-    let work = Path::new("target/mixed-review");
+    let dir = format!("target/{profile}-review");
+    let work = Path::new(&dir);
     let pkg = work.join("receipt");
-    freeze(&pkg, &network);
+    freeze(&pkg, &network, source);
     let path = pkg.canonicalize().unwrap();
     let root = camino::Utf8Path::from_path(&path).unwrap();
     let entry = EntrySelection::Action("verify".into());
     let module = compile_ordinary_module(root, "dev", Default::default(), entry.clone()).unwrap();
     let independent = compile_module(root, "dev", Default::default(), entry).unwrap();
     let [elf, metadata, record, map] = independent.bundle();
-    assert_eq!(hash(elf), saved["code_hashes"][4]);
+    let digest = format!("0x{}", hex::encode(Sha256::digest(elf)));
+    eprintln!("{profile} {} bytes {digest}", elf.len());
     assert_eq!(module.artifact(), elf);
-    assert_eq!(format!("0x{}", hex::encode(Sha256::digest(elf))), saved["sha256"][4]);
+    let strict = cellscript::proof_plan::soundness::check_metadata(module.metadata(), true);
+    assert_eq!(strict.issue_count, 0, "{:?}", strict.issues);
+    if build {
+        if profile == "custom" {
+            assert_ne!(hash(elf), saved["code_hashes"][index]);
+            assert_eq!(digest, "0x2e41ac5db3e2d580a424f05c06aa61af879febb976f5cb6cefb2def32dff2f2b");
+        } else {
+            assert_eq!(digest, saved["sha256"][index]);
+        }
+        fs::write(work.join("receipt.elf"), elf).unwrap();
+        return;
+    }
+    assert_eq!(hash(elf), saved["code_hashes"][index]);
+    assert_eq!(digest, saved["sha256"][index]);
     fs::write(work.join("receipt.elf"), elf).unwrap();
     fs::write(work.join("metadata.json"), metadata).unwrap();
     fs::write(work.join("record.json"), record).unwrap();
     fs::write(work.join("map.json"), map).unwrap();
     write(&work.join("ordinary.json"), &serde_json::to_value(module.metadata()).unwrap());
-    let ty = &saved["mixed"]["issued"]["tx"]["outputs"][1]["type"];
+    let ty = if native {
+        &saved["mixed"]["issued"]["tx"]["outputs"][1]["type"]
+    } else {
+        &saved[profile]["mint"]["commit"]["tx"]["outputs"][0]["type"]
+    };
     let mut descriptors = vec![];
     for (name, file) in [("developer", "ordinary.json"), ("architect", "metadata.json")] {
         let status = Command::new(std::env::var("SDK_CLI").unwrap())
@@ -101,7 +135,7 @@ fn main() {
             "entry":{"kind":"action","name":"verify"},"script_role":"type",
             "files":{"artifact":"receipt.elf","metadata":file,"builder_manifest":format!("{name}-sdk/cellscript-builder-manifest.json")},
             "deployment":{"network":network,"artifact_hash":hex::encode(cellscript::ckb_blake2b256(elf)),"script":ty,
-            "code_cell_dep":{"out_point":{"tx_hash":saved["deployment"]["tx_hash"],"index":4},"dep_type":"code"}}});
+            "code_cell_dep":{"out_point":{"tx_hash":saved["deployment"]["tx_hash"],"index":index},"dep_type":"code"}}});
         if name == "developer" {
             item["compiled_source"] = json!({"package":"receipt","environment":"dev"});
         } else {
@@ -111,8 +145,9 @@ fn main() {
         descriptors.push(item);
     }
     let mut result = vec![];
-    for name in ["mint", "burn", "reversed"] {
-        result.push(review(work, &saved, &network, &descriptors, name));
+    let steps: &[&str] = if native { &["mint", "burn", "reversed"] } else { &["mint", "burn"] };
+    for &name in steps {
+        result.push(review(work, &saved, &network, &descriptors, name, profile));
     }
     write(&work.join("evidence.json"), &json!(result));
 }
@@ -125,13 +160,19 @@ fn cell(tx: &Value, i: usize) -> Value {
     json!({"cell_commitment":commitment,"capacity":number(&out["capacity"]),"lock":out["lock"],"type":out["type"],"data":data})
 }
 
-fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &str) -> Value {
-    let study = &saved["mixed"];
+fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &str, profile: &str) -> Value {
+    let study = &saved[profile];
     let legacy_first = name == "reversed";
     let (parent, receipt, port, table, ins, outs) = match name {
-        "mint" => (&saved["deployment"], &study["issued"], "standard", 1, vec!["legacy"], vec!["change", "standard", "legacy"]),
-        "burn" => (&study["issued"], &study["redeemed"], "standard", 0, vec!["standard", "legacy"], vec!["standard", "legacy"]),
-        "reversed" => (&study["issued"], &study["rejected"][4], "legacy", 1, vec!["legacy", "standard"], vec!["standard", "legacy"]),
+        _ if profile != "mixed" => {
+            let parent = if name == "mint" { &saved["deployment"] } else { &study["mint"]["commit"] };
+            (parent, &study[name]["commit"], "owner", None, vec!["owner"], vec!["owner"])
+        }
+        "mint" => (&saved["deployment"], &study["issued"], "standard", Some(1), vec!["legacy"], vec!["change", "standard", "legacy"]),
+        "burn" => (&study["issued"], &study["redeemed"], "standard", Some(0), vec!["standard", "legacy"], vec!["standard", "legacy"]),
+        "reversed" => {
+            (&study["issued"], &study["rejected"][4], "legacy", Some(1), vec!["legacy", "standard"], vec!["standard", "legacy"])
+        }
         _ => unreachable!(),
     };
     if legacy_first {
@@ -163,7 +204,9 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
     } else {
         ("output", outputs.iter().position(|c| c["type"] == *ty).unwrap())
     };
-    assert_eq!(table != head, legacy_first);
+    if let Some(index) = table {
+        assert_eq!(index != head, legacy_first);
+    }
     let recipe = json!({"roots":[name],"actions":{(name):{"inputs":ins,"outputs":outs,
         "entry":{"entry":items[0]["entry"],"location":location,"port":port,"script_role":"type","script":ty}}}});
     let plan = serde_json::from_value::<Recipe>(recipe.clone()).unwrap().plan().unwrap();
@@ -177,7 +220,7 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
     let mut claims = vec![];
     for (index, w) in original.witnesses().into_iter().enumerate() {
         let bytes = w.raw_data();
-        if index == table {
+        if Some(index) == table {
             let parsed = packed::WitnessArgs::from_slice(&bytes).unwrap();
             let mut slot = json!({});
             for (field, part) in [("lock", parsed.lock()), ("input_type", parsed.input_type()), ("output_type", parsed.output_type())]
@@ -191,10 +234,13 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
                 "ownership":"shared-read","abi":"cellscript-entry-witness-v1","value_commitment":slot["input_type"]}));
             slots.push(slot);
         } else {
-            let (schema, domain) = if index == 2 {
-                ("CSARGv1:recipient:Hash,operation:u32le", "both-owners-extra")
-            } else {
-                ("SighashAllOnly:0xff000002,table(seal:Bytes65)", "ckb-tcob-sgohash")
+            let (schema, domain) = match (profile, index) {
+                ("extra", 1) => ("CSARGv1:recipient:Hash,operation:u32le", "ckb-tcob-sgohash"),
+                ("custom", 0) => ("SighashAll:0xff000001,table(message,seal:Bytes65)", "ckb-tcob-sighash"),
+                ("custom", 1) => ("opaque:additional-witness", "ckb-tcob-sighash"),
+                ("mixed", 2) => ("CSARGv1:recipient:Hash,operation:u32le", "both-owners-extra"),
+                ("mixed", _) | ("extra", 0) => ("SighashAllOnly:0xff000002,table(seal:Bytes65)", "ckb-tcob-sgohash"),
+                _ => unreachable!(),
             };
             let abi = hash(schema.as_bytes());
             let digest = hash(&bytes);
@@ -211,6 +257,24 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
     for (mode, item) in ["developer", "architect"].into_iter().zip(items) {
         data["artifacts"] = json!([item]);
         write(&work.join(format!("{name}-{mode}.json")), &data);
+        if table.is_none() {
+            // A materializer may copy the signed records. It cannot change their commitments.
+            assert_eq!(slots.len(), 2);
+            for index in 0..slots.len() {
+                let mut changed = data.clone();
+                let mut altered = decode(&slots[index]["raw"]["bytes"]);
+                *altered.last_mut().unwrap() ^= 1;
+                changed["transaction"]["witnesses"][index]["raw"]["bytes"] = json!(format!("0x{}", hex::encode(altered)));
+                let probe = work.join("changed.json");
+                write(&probe, &changed);
+                let error = if mode == "developer" {
+                    check_compiled_protocol_bundle_file(&probe).err().unwrap()
+                } else {
+                    check_protocol_bundle_file(&probe).err().unwrap()
+                };
+                assert!(error.message.contains(&format!("witness[{index}].raw_bytes does not match")), "{error:?}");
+            }
+        }
     }
     if legacy_first {
         let dev = check_compiled_protocol_bundle_file(&work.join("reversed-developer.json")).err().unwrap();
@@ -239,6 +303,12 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
     assert_eq!(db.fee_shannons, 0);
     assert_eq!(da.raw_transaction_hash, receipt["tx_hash"]);
     assert_eq!(db.raw_transaction_hash, receipt["tx_hash"]);
+    if table.is_none() {
+        return json!({"profile":profile,"step":name,"transaction":receipt["tx_hash"],"bytes":original.as_slice().len(),
+            "sha256":hex::encode(Sha256::digest(original.as_slice())),"recipe":recipe,"developer":da.artifact_assurance,
+            "architect":db.artifact_assurance,"type_head":head,"slot_sizes":original.witnesses().into_iter().map(|s|s.raw_data().len()).collect::<Vec<_>>(),
+            "entry_witness":null, "compiler_artifacts":1,"stale_commitment_rejections_per_mode":2});
+    }
     json!({"step":name,"transaction":receipt["tx_hash"],"bytes":original.as_slice().len(),
         "sha256":hex::encode(Sha256::digest(original.as_slice())),"recipe":recipe,"developer":da.artifact_assurance,
         "architect":db.artifact_assurance,"entry_witness":head,"compiler_artifacts":1})

@@ -99,8 +99,12 @@ fn check_rejects(ctx: &Vm, row: &Value, p: Profile, codes: &[String], mint: bool
     Ok(())
 }
 
-fn replay(mut saved: Value) -> Result<Value> {
-    let (mut ctx, codes) = restore(&mut saved, &PROGRAMS)?;
+fn replay(saved: Value) -> Result<Value> {
+    replay_with(saved, &PROGRAMS)
+}
+
+fn replay_with(mut saved: Value, paths: &[&str]) -> Result<Value> {
+    let (mut ctx, codes) = restore(&mut saved, paths)?;
     let base = saved["cellbase"].as_str().context("base")?;
     let secp = ckb_system_scripts::BUNDLED_CELL.get("specs/cells/secp256k1_blake160_sighash_all")?.into_owned();
     ensure!(ckb_hash_hex(&secp) == SECP);
@@ -209,5 +213,15 @@ fn native_and_external_witnesses() -> Result<()> {
             ensure!(a[field] == b[field], "deployment-dependent {field}");
         }
     }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires the pinned development reader artifacts"]
+fn readers() -> Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let path = std::env::var_os("READER_RUN").map(std::path::PathBuf::from).unwrap_or_else(|| root.join("research/mixed-bundle"));
+    let out = replay_with(serde_json::from_slice(&fs::read(path.join("readers.json"))?)?, &READERS)?;
+    fs::write(root.join("target/mixed-review/readers-groups.json"), serde_json::to_string_pretty(&out)? + "\n")?;
     Ok(())
 }
