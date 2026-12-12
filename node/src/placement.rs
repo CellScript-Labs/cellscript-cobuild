@@ -4,6 +4,8 @@ use super::*;
 use ckb_types::bytes::Bytes;
 use lifecycle::{build, dep, typed};
 
+pub mod mixed;
+
 pub const SECP: &str = "0x709f3fda12f561cfacf92273c57a98fede188a3f1a59b1f888d113f9cce08649";
 pub const PROGRAMS: [&str; 6] =
     [FILES[0], FILES[1], FILES[3], FILES[4], "target/artifacts/native.elf", "target/artifacts/extra.elf"];
@@ -86,12 +88,21 @@ fn args(payload: &[u8], seal: &[u8]) -> Vec<u8> {
 fn sign_native(tx: &mut Value, payload: &[u8], key: &SecretKey) -> Result<()> {
     let packed = packed_tx(tx)?;
     ensure!(packed.raw().inputs().len() == 1 && packed.witnesses().is_empty());
+    tx["witnesses"] = json!([hex0x(&native_witness(&packed, payload, None, key)?)]);
+    Ok(())
+}
+
+fn native_witness(tx: &packed::Transaction, payload: &[u8], extra: Option<&[u8]>, key: &SecretKey) -> Result<Vec<u8>> {
     let first = args(payload, &[0; 65]);
-    let digest = ckb_hash(&[packed.calc_tx_hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat());
+    let mut message = tx.calc_tx_hash().as_slice().to_vec();
+    for field in [Some(first.as_slice()), extra].into_iter().flatten() {
+        message.extend_from_slice(&(field.len() as u64).to_le_bytes());
+        message.extend_from_slice(field);
+    }
+    let digest = ckb_hash(&message);
     let (id, seal) = Secp256k1::new().sign_ecdsa_recoverable(&Message::from_digest(digest), key).serialize_compact();
     let sig = [seal.as_slice(), &[i32::from(id) as u8]].concat();
-    tx["witnesses"] = json!([hex0x(&args(payload, &sig))]);
-    Ok(())
+    Ok(args(payload, &sig))
 }
 
 #[derive(Clone, Copy, PartialEq)]

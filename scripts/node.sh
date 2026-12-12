@@ -4,7 +4,8 @@ cd "$(dirname "$0")/.."
 case ${1:---ordinary} in
   --ordinary) mode=(); replay=receipts::replay_fresh_chain ;;
   --placement) mode=(--placement); replay=placement::replay::fresh ;;
-  *) echo 'Use --ordinary or --placement' >&2; exit 2 ;;
+  --mixed) mode=(--mixed); replay=placement::mixed::replay::fresh ;;
+  *) echo 'Use --ordinary, --placement or --mixed' >&2; exit 2 ;;
 esac
 ./scripts/check.sh
 ./scripts/prepare.sh --node

@@ -100,6 +100,7 @@ fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let (paths, legs, filename) = match args.as_slice() {
         [] => (FILES.as_slice(), 2, "signed.json"),
+        [flag] if flag == "--mixed" => (placement::PROGRAMS.as_slice(), 0, "mixed.json"),
         [flag] if flag == "--placement" => (placement::PROGRAMS.as_slice(), 0, "placement.json"),
         #[cfg(feature = "joint")]
         [flag] if flag == "--joint" => (joint::PROGRAMS.as_slice(), joint::ARMS.len(), "joint.json"),
@@ -121,7 +122,7 @@ fn main() -> Result<()> {
     ensure!(decode_hex(cellbase["outputs_data"][3].as_str().context("genesis secp data")?)? == secp);
     let keys = [key()?, key()?];
     ensure!(keys[0] != keys[1]);
-    let compare = filename == "placement.json";
+    let compare = matches!(filename, "placement.json" | "mixed.json");
     if compare {
         ensure!(ckb_hash_hex(&decode_hex(cellbase["outputs_data"][1].as_str().context("secp code")?)?) == placement::SECP);
     }
@@ -139,7 +140,9 @@ fn main() -> Result<()> {
             runs.insert(arm.name.into(), joint::run(&net, &deployment, base, &codes, &keys, arm)?);
         }
     }
-    if compare {
+    if filename == "mixed.json" {
+        runs.insert("mixed".into(), placement::mixed::run(&net, &deployment, base, &codes, &keys)?);
+    } else if compare {
         for profile in placement::PROFILES {
             runs.insert(profile.name().into(), placement::run(&net, &deployment, base, &codes, &keys[0], profile)?);
         }

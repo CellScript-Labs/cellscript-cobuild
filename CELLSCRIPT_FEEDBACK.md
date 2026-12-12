@@ -4,6 +4,10 @@
 
 At `1f465296` run `./scripts/check.sh` and inspect [the signed collision](docs/ENTRY_MODES.md#where-sharing-fails). The Co-Build raw seal and the native Type both select witness 0. A signed entry payload at 1 leaves the Type rejecting with 25. The preflight reproduces the incompatibility without signing. The compiler obeys its declared wrapper ABI. Request a Recipe diagnostic naming the conflicting positions and consumers, plus explicit alternative placement only where the scripts authorize it. The pinned example uses a separate Type and an exact first-extra reader. Track [#144](https://github.com/CellScript-Labs/CellScript/issues/144).
 
+## Shared input ordering and spendability · High · Recipe requirement
+
+The [mixed spend](docs/MIXED_INPUT.md) at `1f465296` commits with the standard Lock first. Both new signatures verify on the reversed inputs, yet the native Type rejects with 25. Run `./scripts/node.sh --mixed`. Resolve the first group input from the planned OutPoints before signing, and check whether the proposed output has an authorized future spend under the protocol. Reordering requires a new authorization review. A second participant or input may be unavailable. The signed extra matches the typed request by host check only. Express the two signer views independently and declare any on-chain equality obligation. Track #144 and #145 in CellScript.
+
 ## Small native payload uses more stack · Medium · Cost investigation
 
 Same compiler and command. [Two deployments](docs/ENTRY_MODES.md#evidence-and-limits) give 6,800 observed stack bytes for the 44-byte native payload, 2,864 for the explicit extra reader and 1,808 for Rust. The native wrapper has a 4,096-byte decode buffer. Measure bounded decoding separately before attributing the difference to the buffer. Preserve full envelope validation, group selection and rejection behavior when reducing the reservation.

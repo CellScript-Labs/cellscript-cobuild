@@ -38,7 +38,13 @@ fn authorization(ctx: &Vm, tx: &packed::Transaction, p: Profile, target: &Value,
     if p == Native { native(ctx, tx, &bytes) } else { verify::ordinary(ctx, tx, None, &bytes) }
 }
 
-fn group(ctx: &Vm, tx: &packed::Transaction, script_value: &Value, role: ScriptGroupType, expected: &str) -> Result<Value> {
+pub(super) fn group(
+    ctx: &Vm,
+    tx: &packed::Transaction,
+    script_value: &Value,
+    role: ScriptGroupType,
+    expected: &str,
+) -> Result<Value> {
     let script = script(script_value)?;
     let trace = cost_trace::measure(ctx, &tx.clone().into_view(), &script, role, CEILING);
     ensure!(trace.status == "measured" && trace.exit_code == Some(0), "{:?}", trace.unavailable_reason);
