@@ -8,6 +8,8 @@
 
 **Experimental research.** The message-first Type demo agrees with the pinned Rust program on all 25 paired exits. Both Type programs completed the same two-party signed lifecycle on a pinned local CKB node. Do not use these artifacts to control funds.
 
+[Function stack study](research/function-frames/) · The same Co-Build message Type source uses 2,496 peak stack bytes on the development candidate, down from 4,704 on the control. All 25 primary exits agree.
+
 | Reference | Identity |
 | --- | --- |
 | Original project | [cryptape/ckb-transaction-cobuild-poc](https://github.com/cryptape/ckb-transaction-cobuild-poc) at [`e29514f9b1206b40f2bbc7b97e86c6f35373b0b0`](https://github.com/cryptape/ckb-transaction-cobuild-poc/tree/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0) |
