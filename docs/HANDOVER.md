@@ -10,4 +10,6 @@
 
 A message may contain multiple actions. Bind each to its actual group and reserve witness offsets before signing. A successful individual action cannot establish completeness of the message.
 
-This is a design constraint for future ProtocolBundle and Recipe replay. No signed bundle or cross-protocol composition is claimed.
+Run [the node replay](SIGNED_NODE.md) for the two-party case. It verifies both Type groups on one transaction, using host construction and the two original Rust Locks. Repeat all saved controls and the upstream suite before changing a compiler or protocol pin. Test the three hash domains separately. Reject witness schema mismatches before requesting a signature.
+
+Future ProtocolBundle and Recipe checks must bind the actual Lock and Type programs, genesis secp data, signer order, message carrier, additional witness, input data and OTX ranges. The current signed run does not certify that composition.

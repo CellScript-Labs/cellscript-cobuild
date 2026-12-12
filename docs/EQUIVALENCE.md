@@ -30,6 +30,6 @@ The stack measurement is maximum displacement after argv setup. Touched memory c
 
 ## Acceptance boundary
 
-The earlier projection starts after message decoding and Script hash matching. Only the separate paired test covers message selection. Both Lock demos and OTX remain outstanding.
+The earlier projection starts after message decoding and Script hash matching. The paired test covers message selection. The [signed lifecycle](SIGNED_NODE.md) adds two active Type groups, signature verification by the original Locks and an OTX control. Both Lock translations remain outstanding.
 
-The independent checker admits structural artifact evidence. Strict ProofPlan issue counts are metadata checks. Review context reads, lifecycle effects and process effects in `target/artifacts/*.elf.meta.json`. No Developer or Architect ProtocolBundle acceptance, signed node run, production authorization, audit or mainnet identity is claimed. A new ELF can change the code hash, Script group identity, dependency path and signing message. A synthetic script hash is fixture-specific. See the [handover checklist](HANDOVER.md).
+The independent checker admits structural artifact evidence. Strict ProofPlan issue counts are metadata checks. Review context reads, lifecycle effects and process effects in `target/artifacts/*.elf.meta.json`. No Developer or Architect ProtocolBundle acceptance, production authorization, audit or mainnet identity is claimed. A new ELF can change the code hash, Script group identity, dependency path and signing message. A synthetic script hash is fixture-specific. See the [handover checklist](HANDOVER.md).

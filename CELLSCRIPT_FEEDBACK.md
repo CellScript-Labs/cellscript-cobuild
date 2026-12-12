@@ -2,7 +2,7 @@
 
 ## Evidence boundary · High · Open
 
-Run `./scripts/check.sh` for the [25 paired Type examples](docs/messages.json) and [9 projected action examples](docs/measurements.json). Both Lock demos, OTX, signatures, both assurance modes and signed node validation remain open.
+Run `./scripts/check.sh` for the [25 paired Type examples](docs/messages.json) and [9 projected action examples](docs/measurements.json). The [signed replay](docs/SIGNED_NODE.md) now exercises the original Lock demos, OTX and both Type implementations. Independent Lock translations and both ProtocolBundle assurance modes remain open.
 
 Track these as integration gaps. No compiler defect is inferred from an unfinished protocol. Resolve them with generic role and witness bindings and compare against actual reference executions. Record each compiler change separately from the protocol revision.
 
@@ -17,3 +17,13 @@ The [issue candidate](docs/SCHEMA_ISSUE.md) documents the two SighashAll layouts
 A downstream Rust consumer enabling only `vm-runner` with default features disabled fails before compiling the protocol. An isolated empty consumer reproduced 246 compiler errors, including missing imports of base64, clap and colored. The expected outcome is either a working native library or one precise unsupported-feature diagnostic. This repository enables `cli` and `vm-runner` explicitly. CLI integration is a build dependency even when the consumer only needs compilation and VM execution.
 
 See the [unfiled issue candidate and minimal reproducer](https://github.com/CellScript-Labs/cellscript-ickb/blob/main/docs/ISSUE_NATIVE_FEATURES.md). Test the supported library feature combinations in isolation and gate CLI-only imports consistently. The same build configuration is used by all ten initial projects.
+
+## Signing domains · High for Lock migration · Open
+
+At compiler 1f465296, use the [minimal example and three vectors](docs/ISSUE_SIGNING_DOMAINS.md) with Rust 1.97.1. Two independent BLAKE2b implementations agree on all three digests. The ordinary zero-lock helper has a different preimage and length encoding. A digest built with a byte prefix instead of the BLAKE2b personalization parameter differs in every case. A generic bounded hash operation with explicit domain and ordered resolved input reads would let authors keep this logic in source and preserve auditable evidence. This is an expressiveness request. No compiler miscompilation was observed.
+
+## Node integration · Evidence update
+
+The [archive replay](node/src/receipts.rs) uses ckb-testtool 1.1.1, ckb-vm 0.24.14, ckb-script 1.1.0 and ckb-verification 1.1.0. During initial dependency resolution, ckb-verification 1.2.1 referred to `TransactionError::DaoOutputDataMismatch` absent from the selected ckb-types 1.1.1. The host test now uses the matching locked package set. Preserve [node/Cargo.lock](node/Cargo.lock) and use `--locked`. This host dependency issue is separate from CellScript semantics.
+
+An initial host encoder treated OtxStart as a fixed struct. The node returned 7. Encoding the four offsets as the [declared Molecule table](https://github.com/cryptape/ckb-transaction-cobuild-poc/blob/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0/schemas/basic.mol) fixed that test. No compiler or verifier changes were needed.

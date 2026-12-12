@@ -1,6 +1,6 @@
 # Transaction Co-Build in CellScript
 
-**Experimental research.** The Type demo agrees with the pinned Rust program on all 25 paired exits. Do not use these artifacts to control funds.
+**Experimental research.** The Type demo agrees with the pinned Rust program on all 25 paired exits. Both Type programs completed the same two-party signed lifecycle on a pinned local CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -26,7 +26,9 @@ The Type entry reads complete message-first Co-Build witnesses, selects actions 
 
 [Type demo](src/message.cell) · [Paired replay](docs/MESSAGES.md) · [Original entry](https://github.com/cryptape/ckb-transaction-cobuild-poc/blob/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0/contracts/transaction-cobuild-type-demo/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
 
-The demo checks only a unique decoded message. It provides no authorization by itself. Signature verification, ordered partial transactions, both Lock demos and signed node acceptance remain open.
+The [signed node study](docs/SIGNED_NODE.md) covers two signers, separated inputs from the same group, two simultaneous Type groups and two ordered partial transactions. [Saved receipts](docs/signed.json) include full negative transactions and omit the five deployed program bodies. CI reconstructs those from the pins, recovers signatures and re-executes the spending transactions in CKB-VM.
+
+The Type demo checks only a unique decoded message. The original Rust Locks, auth binary and secp256k1 data remain external. The final payment and OTX steps test only those original Locks. The demo's fallback behavior is unsuitable for securing funds.
 
 ## Reproduce
 
@@ -36,6 +38,7 @@ On Linux x86-64, install Git, Bash, Rust via rustup, curl, xz, tar and LLVM tool
 rustup toolchain install 1.97.1 --profile minimal
 rustup toolchain install 1.71.1 --profile minimal --target riscv64imac-unknown-none-elf
 ./scripts/check.sh
+./scripts/upstream.sh
 ```
 
-The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The Type test compares `target/messages.json` with [the paired results](docs/messages.json). The earlier replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). See [handover notes](docs/HANDOVER.md) before changing a pin.
+The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The Type test compares `target/messages.json` with [the paired results](docs/messages.json). The earlier replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). The upstream script runs the original five tests first with the Rust Type and then with the translated Type. Only one of these tests targets the Type. To include transactions on a fresh chain, follow the [node instructions](docs/SIGNED_NODE.md#reproduce). See [handover notes](docs/HANDOVER.md) before changing a pin.

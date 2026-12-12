@@ -6,7 +6,7 @@ The [translation](../src/message.cell) classifies each witness independently, va
 
 ## Measurement
 
-Run `./scripts/check.sh` on Linux x86-64. [The original release build](../scripts/reference.sh) uses Rust 1.71.1, the pinned workspace lock, ckb-std 0.14.3, Molecule 0.7.5, debug assertions enabled by upstream, the RISC-V IMAC target and Clang with an explicit ISA and ABI. Rust remaps Cargo paths to stabilize source locations. The resulting reference SHA-256 is `33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2`. The original auth executable and secp256k1 data used by other demos are outside this run.
+Run `./scripts/check.sh` on Linux x86-64. [The original release build](../scripts/reference.sh) uses Rust 1.71.1, the pinned workspace lock, ckb-std 0.14.3, Molecule 0.7.5, debug assertions enabled by upstream, the RISC-V IMAC target and Clang with an explicit ISA and ABI. Rust remaps Cargo paths to stabilize source locations. The resulting reference SHA-256 is `33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2`. The original auth executable and secp256k1 data belong to the [separate signed experiment](SIGNED_NODE.md).
 
 [The fixtures](../tests/support/messages.rs) build separate transactions for each ELF. Targeted actions name the corresponding executing Type script, so the encoded witness hashes differ. The harness requires equal serialized transaction lengths and checks both the verdict and exact selected Type exit against 0 or 5. It also checks the complete [recorded rows](messages.json) using the [shared measurement definitions](EQUIVALENCE.md) with a 100 million cycle ceiling per run.
 
