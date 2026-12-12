@@ -1,0 +1,39 @@
+use camino::Utf8Path;
+use cellscript::CompileOptions;
+use cellscript_artifact_checker::{CheckerBudgets, check_bundle};
+use sha2::{Digest, Sha256};
+use std::fs;
+
+fn main() {
+    for name in ["main"] {
+        let src = format!("src/{name}.cell");
+        let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
+        let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
+        let program =
+            cellscript::compile_file_with_entry_action(src.as_str(), opts, "verify").unwrap_or_else(|e| panic!("{src}: {e}"));
+        program.write_to_path(&file).unwrap();
+        let meta = program.default_metadata_path(&file);
+        program.write_metadata_to_path(&meta).unwrap();
+        let (record, map) = program.write_verified_artifact_sidecars(&file).unwrap().unwrap();
+        let report = check_bundle(
+            &fs::read(&file).unwrap(),
+            &fs::read(meta).unwrap(),
+            &fs::read(record).unwrap(),
+            &fs::read(map).unwrap(),
+            &CheckerBudgets::default(),
+        )
+        .unwrap();
+        assert!(!report.semantic_equivalence_claimed);
+        let strict = cellscript::proof_plan::soundness::check_metadata(&program.metadata, true);
+        println!(
+            "{name}   bytes={}   sha256={}   proof_records={}   strict_issues={}",
+            program.artifact_bytes.len(),
+            hex::encode(Sha256::digest(&program.artifact_bytes)),
+            program.metadata.runtime.proof_plan.len(),
+            strict.issue_count
+        );
+        for issue in strict.issues {
+            println!("  {issue:?}");
+        }
+    }
+}
