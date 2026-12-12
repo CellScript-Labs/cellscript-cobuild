@@ -12,6 +12,7 @@ mod framing;
 #[cfg(feature = "joint")]
 mod joint;
 mod lifecycle;
+mod placement;
 #[cfg(test)]
 mod receipts;
 #[cfg(feature = "joint")]
@@ -25,8 +26,13 @@ use wire::*;
 
 type Source<'a> = (&'a Value, usize);
 
-const FILES: [&str; 5] =
-    [".deps/cobuild/build/auth", "target/lock.elf", "target/otx-lock.elf", "target/upstream.elf", "target/artifacts/message.elf"];
+const FILES: [&str; 5] = [
+    ".deps/cobuild/build/auth",
+    "target/lock.elf",
+    "target/otx-lock.elf",
+    "target/upstream.elf",
+    "target/artifacts/message.elf",
+];
 const SECP_DATA: &str = ".deps/cobuild/build/secp256k1_data_20210801";
 const UNIT: u64 = 1000 * SHANNONS;
 const AUTH: &str = "0x9017dadb5493e6317da3bab8a1456851d45043ff701d6455a03abdabcad99e3e";
@@ -48,7 +54,14 @@ fn load_programs(root: &Path, paths: &[&str]) -> Result<Vec<Vec<u8>>> {
     Ok(files)
 }
 
-fn deploy(net: &mut CkbDevnet, base: &str, files: &[Vec<u8>], keys: &[SecretKey; 2], legs: usize) -> Result<Value> {
+fn deploy(
+    net: &mut CkbDevnet,
+    base: &str,
+    files: &[Vec<u8>],
+    keys: &[SecretKey; 2],
+    legs: usize,
+    placement_mode: bool,
+) -> Result<Value> {
     let mut outputs = vec![];
     let mut data = vec![];
     let mut capacity = 0;
@@ -68,6 +81,13 @@ fn deploy(net: &mut CkbDevnet, base: &str, files: &[Vec<u8>], keys: &[SecretKey;
             capacity += UNIT;
         }
     }
+    if placement_mode {
+        for profile in placement::PROFILES {
+            outputs.push(output(UNIT, &profile.owner(&hash, &keys[0])));
+            data.push(hex0x(b"seed"));
+            capacity += UNIT;
+        }
+    }
     let funding = net.collect_spendable(capacity + UNIT)?;
     let inputs = funding_cells(&funding);
     outputs.push(output(funding["total_capacity"].as_u64().context("total")? - capacity, &miner));
@@ -80,6 +100,7 @@ fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let (paths, legs, filename) = match args.as_slice() {
         [] => (FILES.as_slice(), 2, "signed.json"),
+        [flag] if flag == "--placement" => (placement::PROGRAMS.as_slice(), 0, "placement.json"),
         #[cfg(feature = "joint")]
         [flag] if flag == "--joint" => (joint::PROGRAMS.as_slice(), joint::ARMS.len(), "joint.json"),
         _ => bail!("unexpected arguments"),
@@ -100,7 +121,11 @@ fn main() -> Result<()> {
     ensure!(decode_hex(cellbase["outputs_data"][3].as_str().context("genesis secp data")?)? == secp);
     let keys = [key()?, key()?];
     ensure!(keys[0] != keys[1]);
-    let mut deployment = deploy(&mut net, base, &files, &keys, legs)?;
+    let compare = filename == "placement.json";
+    if compare {
+        ensure!(ckb_hash_hex(&decode_hex(cellbase["outputs_data"][1].as_str().context("secp code")?)?) == placement::SECP);
+    }
+    let mut deployment = deploy(&mut net, base, &files, &keys, legs, compare)?;
     let codes: Vec<_> = files.iter().map(|f| ckb_hash_hex(f)).collect();
     let mut runs = serde_json::Map::new();
     if args.is_empty() {
@@ -109,9 +134,14 @@ fn main() -> Result<()> {
         }
     }
     #[cfg(feature = "joint")]
-    if !args.is_empty() {
+    if filename == "joint.json" {
         for arm in joint::ARMS {
             runs.insert(arm.name.into(), joint::run(&net, &deployment, base, &codes, &keys, arm)?);
+        }
+    }
+    if compare {
+        for profile in placement::PROFILES {
+            runs.insert(profile.name().into(), placement::run(&net, &deployment, base, &codes, &keys[0], profile)?);
         }
     }
     // Restore the code cells from their pins during offline replay.

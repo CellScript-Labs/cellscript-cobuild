@@ -5,10 +5,11 @@ use sha2::{Digest, Sha256};
 use std::fs;
 
 fn main() {
-    for name in ["main", "message"] {
+    for name in ["native", "extra", "message", "main"] {
         let src = format!("src/{name}.cell");
         let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
-        let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
+        let opts =
+            CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
         let program =
             cellscript::compile_file_with_entry_action(src.as_str(), opts, "verify").unwrap_or_else(|e| panic!("{src}: {e:?}"));
         program.write_to_path(&file).unwrap();
@@ -32,8 +33,31 @@ fn main() {
             program.metadata.runtime.proof_plan.len(),
             strict.issue_count
         );
-        for issue in strict.issues {
-            println!("  {issue:?}");
+        assert_eq!(strict.issue_count, 0, "{src}: {:?}", strict.issues);
+        let action = &serde_json::to_value(&program.metadata).unwrap()["actions"][0];
+        let reads = action["effects"]["context_reads"].as_array().unwrap();
+        let mut expected = vec![
+            ("group-input", "cardinality"),
+            ("group-input", "cell-data"),
+            ("group-output", "cardinality"),
+            ("group-output", "cell-data"),
+        ];
+        if name != "main" {
+            expected.push(("current-script", "script"));
         }
+        if name == "extra" {
+            expected.push(("input", "cardinality"));
+        }
+        if name != "native" {
+            expected.push(("input", "witness"));
+        }
+        assert_eq!(reads.len(), expected.len(), "{src}");
+        for (source, access) in expected {
+            assert!(reads.iter().any(|r| r["source"]["kind"] == source && r["access"] == access), "{src} {source} {access}");
+        }
+        // Entry decoding is a wrapper contract, independent of body effects.
+        let params = action["params"].as_array().unwrap();
+        assert_eq!(params.len(), if name == "native" { 2 } else { 0 });
+        assert!(params.iter().all(|arg| arg["source"] == "witness"));
     }
 }

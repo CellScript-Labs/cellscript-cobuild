@@ -1,6 +1,8 @@
 # Transaction Co-Build in CellScript
 
-**Experimental research.** The Type demo agrees with the pinned Rust program on all 25 paired exits. Both Type programs completed the same two-party signed lifecycle on a pinned local CKB node. Do not use these artifacts to control funds.
+**Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
+
+**Experimental research.** The message-first Type demo agrees with the pinned Rust program on all 25 paired exits. Both Type programs completed the same two-party signed lifecycle on a pinned local CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -24,7 +26,7 @@ Until such an arrangement is established, this repository remains an independent
 
 [Witness handling and review](docs/WITNESS.md) · [Recorded layouts](docs/witness.json)
 
-The Type entry reads complete message-first Co-Build witnesses, selects actions by Script hash and checks MINT and BURN. The earlier nine-case experiment exercises a single extracted action separately.
+The custom Type entry reads complete message-first Co-Build witnesses, selects actions by Script hash and checks MINT and BURN. The earlier nine-case experiment exercises a single extracted action separately.
 
 [Type demo](src/message.cell) · [Paired replay](docs/MESSAGES.md) · [Original entry](https://github.com/cryptape/ckb-transaction-cobuild-poc/blob/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0/contracts/transaction-cobuild-type-demo/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
 
@@ -40,7 +42,7 @@ The [staged OTX replay](docs/OTX_EXTENSION.md) verifies a signed first range bef
 
 ## Reproduce
 
-On Linux x86-64, install Git, Bash, Rust via rustup, curl, xz, tar and LLVM tools and standard build tools. The first run needs network access.
+On Linux x86-64, install Node.js 22.18 or later, Git, Bash, Rust via rustup, curl, xz, tar and LLVM tools and standard build tools. The first run needs network access.
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal

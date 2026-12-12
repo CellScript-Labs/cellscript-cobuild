@@ -7,7 +7,7 @@ fn hasher(domain: &[u8]) -> blake2b_simd::State {
     blake2b_simd::Params::new().hash_length(32).personal(domain).to_state()
 }
 
-fn recover(seal: &[u8], digest: &[u8], lock: &packed::Script) -> Result<()> {
+pub(crate) fn recover(seal: &[u8], digest: &[u8], lock: &packed::Script) -> Result<()> {
     ensure!(seal.len() == 65);
     let sig = RecoverableSignature::from_compact(&seal[..64], RecoveryId::try_from(i32::from(seal[64]))?)?;
     let pk = Secp256k1::new().recover_ecdsa(&Message::from_digest(digest.try_into()?), &sig)?;

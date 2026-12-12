@@ -1,5 +1,17 @@
 # CellScript feedback · Transaction Co-Build
 
+## Entry placement collision · High · Interoperability
+
+At `1f465296` run `./scripts/check.sh` and inspect [the signed collision](docs/ENTRY_MODES.md#where-sharing-fails). The Co-Build raw seal and the native Type both select witness 0. A signed entry payload at 1 leaves the Type rejecting with 25. The preflight reproduces the incompatibility without signing. The compiler obeys its declared wrapper ABI. Request a Recipe diagnostic naming the conflicting positions and consumers, plus explicit alternative placement only where the scripts authorize it. The pinned example uses a separate Type and an exact first-extra reader. Track [#144](https://github.com/CellScript-Labs/CellScript/issues/144).
+
+## Small native payload uses more stack · Medium · Cost investigation
+
+Same compiler and command. [Two deployments](docs/ENTRY_MODES.md#evidence-and-limits) give 6,800 observed stack bytes for the 44-byte native payload, 2,864 for the explicit extra reader and 1,808 for Rust. The native wrapper has a 4,096-byte decode buffer. Measure bounded decoding separately before attributing the difference to the buffer. Preserve full envelope validation, group selection and rejection behavior when reducing the reservation.
+
+## Wrapper reads and signing coverage · High · Integration requirement
+
+At the same pin, compare the generated `native.elf.meta.json` and `extra.elf.meta.json` under `target/artifacts`. The native body has five context reads and two witness parameters. The explicit reader has seven context reads, including the witness access. Both require signed action bytes. Derive signer coverage from the entry placement and the body together. The [harness](src/main.rs) checks both metadata sources. No incorrect checker acceptance is claimed. Track [#145](https://github.com/CellScript-Labs/CellScript/issues/145).
+
 ## Evidence boundary · High · Open
 
 Run `./scripts/check.sh` for the [25 paired Type examples](docs/messages.json) and [9 projected action examples](docs/measurements.json). The [signed replay](docs/SIGNED_NODE.md) now exercises the original Lock demos, OTX and both Type implementations. Independent Lock translations and both ProtocolBundle assurance modes remain open.
