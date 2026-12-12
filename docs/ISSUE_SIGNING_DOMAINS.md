@@ -42,3 +42,7 @@ The byte streams `a` followed by `bc` and `ab` followed by `c` produce identical
 ## Transaction and signer identity
 
 The [ten-project inventory](SIGNING_COVERAGE.md) checks 91 application transactions. Nine contain distinct signers sharing a digest. The Co-Build mint controls produce three messages for the same raw transaction. The two recorded Fiber revocations produce one message for different raw transactions and Lock hashes. Check the complete signing request before dispatch even when a digest has already been computed.
+
+## Signed range extension
+
+[Four independently signed OTX settlements](OTX_EXTENSION.md) retain their first signature across a transaction hash change. The reference verifier reconstructs the same message for the retained segment. All four first candidates pass dry runs. Only the extended transactions are submitted. This tests an explicitly programmed application flow with the original OTX Lock.

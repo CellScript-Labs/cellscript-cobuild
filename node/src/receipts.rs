@@ -202,7 +202,10 @@ fn verify_leg(ctx: &mut Vm, saved: &Value, codes: &[String], translated: bool) -
         ensure!(body == record["tx"], "unexpected {name} body");
         let tx = packed_tx(&body)?;
         if name == "settlement" {
-            verify::ranges(ctx, &tx)?;
+            let digests = verify::ranges(ctx, &tx, 2)?;
+            if let Some(prefix) = run.get("prefix") {
+                check_extension(ctx, &body, prefix, &digests)?;
+            }
         } else {
             verify::ordinary(ctx, &tx, msg.as_ref().map(|(i, m)| (*i, m.as_slice())), EXTRA)?;
         }
@@ -210,6 +213,65 @@ fn verify_leg(ctx: &mut Vm, saved: &Value, codes: &[String], translated: bool) -
         insert(ctx, record)?;
     }
     verify_controls(ctx, run, &one, &two, codes, ty)
+}
+
+// The segment at absolute slot 1 moves from extra to input-aligned. Its
+// ordinal in the OTX stream and every byte of the signed segment stay fixed.
+fn check_extension(ctx: &Vm, final_tx: &Value, prefix: &Value, digests: &[[u8; 32]]) -> Result<()> {
+    let before = packed_tx(&prefix["tx"])?;
+    let after = packed_tx(final_tx)?;
+    let mut projected = final_tx.clone();
+    for name in ["inputs", "outputs", "outputs_data", "witnesses"] {
+        projected[name].as_array_mut().context("range list")?.pop().context("missing suffix")?;
+    }
+    ensure!(projected == prefix["tx"], "changed prefix or retained seal");
+    ensure!(before.calc_tx_hash() != after.calc_tx_hash());
+    // The prefix projection, OTX decoder and complete-byte hash have different contracts.
+    let prior = before.witnesses().get(1).context("missing original segment")?.raw_data();
+    let retained = after.witnesses().get(1).context("missing retained segment")?.raw_data();
+    ensure!(prior.len() == 181 && prior.first_chunk::<32>().is_some());
+    ensure!(prior.first_chunk::<32>() == retained.first_chunk::<32>());
+    ensure!(ckb_hash(&prior) == ckb_hash(&retained));
+    let first = verify::ranges(ctx, &before, 1)?;
+    ensure!(first == digests[..1] && digests[0] != digests[1]);
+    accept(ctx, &before, &prefix["result"]["cycles"])?;
+    eprintln!(
+        "OTX {} -> {}, retained digest {}, {} -> {} bytes",
+        hex0x(before.calc_tx_hash().as_slice()),
+        hex0x(after.calc_tx_hash().as_slice()),
+        hex0x(&first[0]),
+        before.as_slice().len(),
+        after.as_slice().len()
+    );
+    // Change one covered value, framing byte or seal per trial.
+    for edit in ["since", "data", "output", "deps", "count", "seal", "short"] {
+        let mut changed = final_tx.clone();
+        match edit {
+            "since" => changed["inputs"][0]["since"] = json!("0x1"),
+            "data" => changed["outputs_data"][0] = json!("0x01"),
+            "output" => changed["outputs"][0]["capacity"] = json!("0x2e90edcfff"),
+            "deps" => changed["cell_deps"].as_array_mut().unwrap().swap(0, 1),
+            "short" => {
+                let short = &prior[..31];
+                ensure!(short.first_chunk::<32>().is_none());
+                changed["witnesses"][1] = json!(hex0x(short));
+            }
+            "count" | "seal" => {
+                let mut w = decode_hex(changed["witnesses"][1].as_str().unwrap())?;
+                if edit == "count" {
+                    w[32] ^= 1;
+                } else {
+                    *w.last_mut().unwrap() ^= 1;
+                }
+                ensure!(w.first_chunk::<32>() == prior.first_chunk::<32>());
+                ensure!(ckb_hash(&w) != ckb_hash(&prior));
+                changed["witnesses"][1] = json!(hex0x(&w));
+            }
+            _ => unreachable!(),
+        }
+        ensure!(verify::ranges(ctx, &packed_tx(&changed)?, 2).is_err(), "accepted {edit} change");
+    }
+    Ok(())
 }
 
 pub(crate) fn restore(saved: &mut Value, paths: &[&str]) -> Result<(Vm, Vec<String>)> {
@@ -257,7 +319,30 @@ fn replay_signed_steps_and_controls() -> Result<()> {
 #[ignore = "requires receipts from scripts/node.sh"]
 fn replay_fresh_chain() -> Result<()> {
     let file = Path::new(&std::env::var("RUN_DIR")?).join("signed.json");
-    replay(serde_json::from_slice(&fs::read(file)?)?)
+    replay_staged(serde_json::from_slice(&fs::read(file)?)?)
+}
+
+fn replay_staged(data: Value) -> Result<()> {
+    for arm in ["original", "cellscript"] {
+        ensure!(data[arm]["prefix"].is_object(), "missing signed prefix");
+    }
+    replay(data)
+}
+
+#[test]
+fn signed_prefix_survives_otx_extension() -> Result<()> {
+    let data: Value = serde_json::from_str(include_str!("../../docs/otx-staged.json"))?;
+    let repeat: Value = serde_json::from_str(include_str!("../../docs/otx-repeat.json"))?;
+    for arm in ["original", "cellscript"] {
+        ensure!(data[arm]["settlement"]["tx_hash"] != repeat[arm]["settlement"]["tx_hash"]);
+        ensure!(data[arm]["prefix"]["tx"]["witnesses"][1] != repeat[arm]["prefix"]["tx"]["witnesses"][1]);
+    }
+    replay_staged(data.clone())?;
+    replay_staged(repeat)?;
+    let mut changed = data;
+    changed["original"]["prefix"]["tx"]["witnesses"][1] = changed["cellscript"]["prefix"]["tx"]["witnesses"][1].clone();
+    ensure!(replay_staged(changed).is_err(), "accepted a different signed prefix");
+    Ok(())
 }
 
 #[test]

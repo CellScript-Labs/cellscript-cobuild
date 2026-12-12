@@ -76,12 +76,19 @@ pub fn check_signers(
     Ok(())
 }
 
-pub fn ranges(ctx: &Vm, tx: &packed::Transaction) -> Result<()> {
+pub fn ranges(ctx: &Vm, tx: &packed::Transaction, count: usize) -> Result<Vec<[u8; 32]>> {
     let raw = tx.raw();
-    ensure!(raw.inputs().len() == 2 && raw.outputs().len() == 2 && raw.header_deps().is_empty());
-    ensure!(tx.witnesses().len() == 3 && witness_data(tx, 0)?.as_ref() == start());
+    ensure!((1..=2).contains(&count));
+    ensure!(
+        raw.inputs().len() == count
+            && raw.outputs().len() == count
+            && raw.outputs_data().len() == count
+            && raw.header_deps().is_empty()
+    );
+    ensure!(tx.witnesses().len() == count + 1 && witness_data(tx, 0)?.as_ref() == start());
     let mut cursor = 0;
-    for i in 0..2 {
+    let mut digests = vec![];
+    for i in 0..count {
         let w = witness_data(tx, i + 1)?;
         let sig = w.last_chunk::<65>().context("OTX seal")?;
         let input = raw.inputs().get(i).unwrap();
@@ -100,10 +107,12 @@ pub fn ranges(ctx: &Vm, tx: &packed::Transaction) -> Result<()> {
             cursor += 1;
         }
         h.update(&0u32.to_le_bytes());
-        recover(sig, h.finalize().as_bytes(), &cell.lock())?;
+        let digest = h.finalize();
+        recover(sig, digest.as_bytes(), &cell.lock())?;
+        digests.push(digest.as_bytes().try_into()?);
     }
     ensure!(cursor == raw.cell_deps().len());
-    Ok(())
+    Ok(digests)
 }
 
 #[test]

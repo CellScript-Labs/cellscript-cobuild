@@ -106,32 +106,50 @@ pub fn start() -> Vec<u8> {
     [word(START), table(&[word(0), word(0), word(0), word(0)])].concat()
 }
 
-// Two disjoint ranges of one input and one output. The first range includes the dependencies.
-pub fn sign_ranges(tx: &mut Value, sources: &[Source<'_>], keys: [&SecretKey; 2]) -> Result<()> {
+// One OTX segment, one signing key. The prefix exists before a second range is proposed.
+pub fn sign_segment(tx: &Value, source: Source<'_>, i: usize, key: &SecretKey) -> Result<String> {
     let raw = packed_tx(tx)?.raw();
-    ensure!(sources.len() == 2 && raw.inputs().len() == 2 && raw.outputs().len() == 2 && raw.header_deps().is_empty());
-    let mut witnesses = vec![hex0x(&start())];
-    for (i, key) in keys.into_iter().enumerate() {
-        let (cell, data) = resolved(sources[i])?;
-        let lock = cell.lock().calc_script_hash();
-        let msg = message(&[])?;
-        let deps = if i == 0 { raw.cell_deps().len() } else { 0 };
-        let mut digest = msg.clone();
-        digest.extend(word(1));
-        digest.extend(raw.inputs().get(i).unwrap().as_slice());
-        digest.extend(cell.as_slice());
-        digest.extend(bytes(&data));
-        digest.extend(word(1));
-        digest.extend(raw.outputs().get(i).unwrap().as_slice());
-        digest.extend(raw.outputs_data().get(i).unwrap().as_slice());
-        digest.extend(word(deps));
-        for dep in raw.cell_deps().into_iter().take(deps) {
-            digest.extend(dep.as_slice());
-        }
-        digest.extend(word(0));
-        let signature = seal(b"ckb-tcob-otxhash", &digest, key);
-        witnesses.push(hex0x(&segment(&msg, lock.as_slice(), &signature, deps)));
+    ensure!(i < 2 && raw.inputs().len() == i + 1 && raw.outputs().len() == i + 1 && raw.outputs_data().len() == i + 1);
+    ensure!(raw.header_deps().is_empty() && raw.cell_deps().len() == 3);
+    ensure!(tx["inputs"][i]["previous_output"] == funding_cell_out_point(&input(source.0, source.1 as u64))?);
+    let (cell, data) = resolved(source)?;
+    ensure!(cell.lock().args().raw_data().as_ref() == &ckb_hash(&key.public_key(&Secp256k1::new()).serialize())[..20]);
+    let lock = cell.lock().calc_script_hash();
+    let msg = message(&[])?;
+    let deps = if i == 0 { raw.cell_deps().len() } else { 0 };
+    let mut digest = msg.clone();
+    digest.extend(word(1));
+    digest.extend(raw.inputs().get(i).unwrap().as_slice());
+    digest.extend(cell.as_slice());
+    digest.extend(bytes(&data));
+    digest.extend(word(1));
+    digest.extend(raw.outputs().get(i).unwrap().as_slice());
+    digest.extend(raw.outputs_data().get(i).unwrap().as_slice());
+    digest.extend(word(deps));
+    for dep in raw.cell_deps().into_iter().take(deps) {
+        digest.extend(dep.as_slice());
     }
-    tx["witnesses"] = json!(witnesses);
-    Ok(())
+    digest.extend(word(0));
+    let signature = seal(b"ckb-tcob-otxhash", &digest, key);
+    Ok(hex0x(&segment(&msg, lock.as_slice(), &signature, deps)))
+}
+
+// Explicit profile for two agreed orders. The second participant receives the
+// first signed prefix and the agreed final body, never the first private key.
+pub fn extend_order(prefix: &Value, mut body: Value, source: Source<'_>, key: &SecretKey) -> Result<Value> {
+    let first = packed_tx(prefix)?;
+    let approved = first.witnesses();
+    ensure!(approved.len() == 2 && approved.get(0).unwrap().raw_data().as_ref() == start());
+    ensure!(body["witnesses"] == json!([]));
+    let mut smaller = body.clone();
+    for field in ["inputs", "outputs", "outputs_data"] {
+        let values = smaller[field].as_array_mut().context("OTX list")?;
+        ensure!(values.len() == 2);
+        values.pop();
+    }
+    smaller["witnesses"] = prefix["witnesses"].clone();
+    ensure!(smaller == *prefix, "extension changes the original segment");
+    let seal = sign_segment(&body, source, 1, key)?;
+    body["witnesses"] = json!([prefix["witnesses"][0], prefix["witnesses"][1], seal]);
+    Ok(body)
 }

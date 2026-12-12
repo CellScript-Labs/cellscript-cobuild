@@ -132,19 +132,28 @@ pub fn run(
     let paid = commit(net, &pay, "fund two OTX ranges with SighashAllOnly")?;
 
     let inputs = [(&paid, 0), (&paid, 1)];
-    let mut settle = build(
+    let ordered = [dep(deployed, 0), dep(base, 3), dep(deployed, 2)];
+    let mut prefix = build(&inputs[..1], vec![output(2 * UNIT, &alice)], vec![hex0x(b"settled A")], &ordered)?;
+    let first = sign_segment(&prefix, inputs[0], 0, &keys[0])?;
+    prefix["witnesses"] = json!([hex0x(&wire::start()), first]);
+    // Check the actual first authorization before asking the next signer.
+    let check = net.dry_run(&prefix)?;
+    let body = build(
         &inputs,
         vec![output(2 * UNIT, &alice), output(UNIT, &bob)],
         vec![hex0x(b"settled A"), hex0x(b"settled B")],
-        &[dep(deployed, 0), dep(base, 3), dep(deployed, 2)],
+        &ordered,
     )?;
-    sign_ranges(&mut settle, &inputs, [&keys[0], &keys[1]])?;
+    let settle = extend_order(&prefix, body, inputs[1], &keys[1])?;
+    ensure!(packed_tx(&prefix)?.calc_tx_hash() != packed_tx(&settle)?.calc_tx_hash());
     for (i, label, source) in [(0, "first OTX output", "Inputs[0].Lock"), (1, "second OTX output", "Inputs[1].Lock")] {
         let mut changed = settle.clone();
         changed["outputs_data"][i] = json!(hex0x(b"other"));
         reject(label, changed, source, otx)?;
     }
     let settled = commit(net, &settle, "settle two ordered ranges")?;
-    Ok(json!({"mint":minted,"rotate":rotated,"burn":burned,"payment":paid,"settlement":settled,
-        "rejected":rejected,"resigned_message":changed_message,"resigned_extra":extra_cycles}))
+    Ok(
+        json!({"mint":minted,"rotate":rotated,"burn":burned,"payment":paid,"prefix":{"tx":prefix,"result":check},"settlement":settled,
+        "rejected":rejected,"resigned_message":changed_message,"resigned_extra":extra_cycles}),
+    )
 }

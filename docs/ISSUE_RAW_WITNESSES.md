@@ -34,3 +34,7 @@ This is a serialization test with two independently compiled settlement Locks as
 ## Empty and absent fields
 
 Preserve a missing slot, a present zero-byte slot, an absent optional field and a present empty field as distinct states. The [MessageAll controls](SIGNING_COVERAGE.md#covered-bytes) change only a present empty output type to an absent one. All 24 digests change. The signing contract must identify the encoded field and all its readers even when its application payload is empty.
+
+## Independent interpretation of an absolute position
+
+In the [staged OTX test](OTX_EXTENSION.md), raw index 1 stays byte-identical while the first-extra position moves from index 1 to index 2. The same 181 bytes support a 32-byte projection, a full OTX interpretation and a complete-payload hash. Recompute positional relationships and validate each requested view when the candidate changes. Native transport requires none of these parsing conventions.

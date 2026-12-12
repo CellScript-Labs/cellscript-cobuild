@@ -36,6 +36,8 @@ The [joint Spore study](docs/JOINT.md) combines both message revisions in separa
 
 The [ten-project signing inventory](docs/SIGNING_COVERAGE.md) checks 126 Lock groups from 91 recorded transactions. It separates shared signing digests from signer identity and checks which witness edits change each MessageAll digest.
 
+The [staged OTX replay](docs/OTX_EXTENSION.md) verifies a signed first range before a second participant extends the transaction. Both original OTX signatures verify on the final transaction.
+
 ## Reproduce
 
 On Linux x86-64, install Git, Bash, Rust via rustup, curl, xz, tar and LLVM tools and standard build tools. The first run needs network access.
