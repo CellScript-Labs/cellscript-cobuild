@@ -12,6 +12,8 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.97.1 --profile minimal
       - run: rustup toolchain install 1.71.1 --profile minimal --target riscv64imac-unknown-none-elf
+      - run: rustup toolchain install 1.74.0 --profile minimal --target riscv64imac-unknown-none-elf
       - run: sudo apt-get update && sudo apt-get install -y clang llvm
       - run: ./scripts/check.sh
       - run: ./scripts/upstream.sh
+      - run: ./scripts/joint.sh --saved

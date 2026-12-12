@@ -15,7 +15,7 @@ pub fn typed(cap: u64, lock: &Value, ty: &Value) -> Value {
     cell
 }
 
-fn build(sources: &[Source<'_>], outputs: Vec<Value>, data: Vec<String>, deps: &[Value]) -> Result<Value> {
+pub(super) fn build(sources: &[Source<'_>], outputs: Vec<Value>, data: Vec<String>, deps: &[Value]) -> Result<Value> {
     let inputs = sources.iter().map(|&(receipt, index)| input(receipt, index as u64)).collect::<Vec<_>>();
     transaction(&inputs, outputs, data, deps.to_vec(), vec![], vec![])
 }
@@ -57,7 +57,8 @@ pub fn run(
 
     // Alice's inputs occupy positions 0 and 2. Bob carries the unique Message at 1.
     let inputs = [(deployment, start), (deployment, start + 1), (deployment, start + 2)];
-    let mut mint = build(&inputs, vec![typed(2 * UNIT, &alice, &one), output(UNIT, &bob)], vec![hex0x(FIRST), "0x".into()], &deps)?;
+    let mut mint =
+        build(&inputs, vec![typed(2 * UNIT, &alice, &one), output(UNIT, &bob)], vec![hex0x(FIRST), "0x".into()], &deps)?;
     let mint_msg = message(&[(&one, b"MINT")])?;
     sign(&mut mint, &inputs, &groups, Some((1, &mint_msg)), EXTRA)?;
     // Valid layout and length in every negative case. Check the selected Script group and exit.
@@ -89,7 +90,8 @@ pub fn run(
 
     // Two distinct Type groups in a single transaction. Each matches its own Script hash.
     let inputs = [(&minted, 0), (&minted, 1)];
-    let mut rotate = build(&inputs, vec![output(2 * UNIT, &alice), typed(UNIT, &bob, &two)], vec!["0x".into(), hex0x(SECOND)], &deps)?;
+    let mut rotate =
+        build(&inputs, vec![output(2 * UNIT, &alice), typed(UNIT, &bob, &two)], vec!["0x".into(), hex0x(SECOND)], &deps)?;
     for (label, a, b, source) in
         [("old action", b"MINT", b"MINT", "Inputs[0].Type"), ("new action", b"BURN", b"BURN", "Outputs[1].Type")]
     {

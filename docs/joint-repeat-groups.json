@@ -1,0 +1,642 @@
+[
+  {
+    "arm": "original",
+    "cycles": 6401236,
+    "groups": [
+      {
+        "cycles": 3116966,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3127901,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 39783,
+        "file": "target/upstream.elf",
+        "role": "first",
+        "script": "0x69563d30d632bd4196c31b50e776271a13b71c6878656fea410488edc1a49304",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 116586,
+        "file": ".deps/cellscript-spore/target/upstream.elf",
+        "role": "spore",
+        "script": "0x6cd506787d63f36692833a108eb6f717e9ed41563a62d17ec80127e5fb762682",
+        "sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "stack_bytes": 2560,
+        "touched_bytes": 3166208
+      }
+    ],
+    "step": "mint",
+    "tx_bytes": 1430,
+    "tx_hash": "0x1ed0d6c45e56f068ddc75e1caf7c76ad2d36a3e2884c208b60ffe89ecf78b0c9",
+    "witness_lengths": [
+      81,
+      189,
+      0,
+      281
+    ]
+  },
+  {
+    "arm": "original",
+    "cycles": 6402973,
+    "groups": [
+      {
+        "cycles": 3104666,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3108269,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 43809,
+        "file": "target/upstream.elf",
+        "role": "first",
+        "script": "0x69563d30d632bd4196c31b50e776271a13b71c6878656fea410488edc1a49304",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 43817,
+        "file": "target/upstream.elf",
+        "role": "second",
+        "script": "0x7e2ab8b4f4e32af635e47921ba74839076ee38a6fbd109a571fe6701c228802d",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 102412,
+        "file": ".deps/cellscript-spore/target/upstream.elf",
+        "role": "spore",
+        "script": "0x6cd506787d63f36692833a108eb6f717e9ed41563a62d17ec80127e5fb762682",
+        "sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "stack_bytes": 2464,
+        "touched_bytes": 3166208
+      }
+    ],
+    "step": "transfer",
+    "tx_bytes": 1515,
+    "tx_hash": "0xc0b37b920b3dd938f8c1840672109bc61294e59b120c2a7342483a7191b4f7dc",
+    "witness_lengths": [
+      81,
+      281,
+      326
+    ]
+  },
+  {
+    "arm": "original",
+    "cycles": 6307282,
+    "groups": [
+      {
+        "cycles": 3093736,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3096075,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 37225,
+        "file": "target/upstream.elf",
+        "role": "second",
+        "script": "0x7e2ab8b4f4e32af635e47921ba74839076ee38a6fbd109a571fe6701c228802d",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 80246,
+        "file": ".deps/cellscript-spore/target/upstream.elf",
+        "role": "spore",
+        "script": "0x6cd506787d63f36692833a108eb6f717e9ed41563a62d17ec80127e5fb762682",
+        "sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "stack_bytes": 2464,
+        "touched_bytes": 3166208
+      }
+    ],
+    "step": "burn",
+    "tx_bytes": 1098,
+    "tx_hash": "0x5358c8590c3e071e328a4402a4cd680702cb1c4790dc517887c5a3d91899d2b7",
+    "witness_lengths": [
+      81,
+      189,
+      245
+    ]
+  },
+  {
+    "arm": "cobuild_only",
+    "cycles": 6383652,
+    "groups": [
+      {
+        "cycles": 3116993,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3135736,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 14337,
+        "file": "target/artifacts/message.elf",
+        "role": "first",
+        "script": "0x90446f2674d1505f552c6d6eeff4bd227c9ae1452afcd0c2b7b66bd1b8f67054",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 116586,
+        "file": ".deps/cellscript-spore/target/upstream.elf",
+        "role": "spore",
+        "script": "0x53424a5b691dacacde76c5224a6816bab6aad6c23800e14447183dc87c3f9811",
+        "sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "stack_bytes": 2560,
+        "touched_bytes": 3166208
+      }
+    ],
+    "step": "mint",
+    "tx_bytes": 1430,
+    "tx_hash": "0x16f454fbf0378a79e7f2af483380f02e9d98263b41566ab8c35019ff2f4c408a",
+    "witness_lengths": [
+      81,
+      189,
+      0,
+      281
+    ]
+  },
+  {
+    "arm": "cobuild_only",
+    "cycles": 6389786,
+    "groups": [
+      {
+        "cycles": 3139964,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3117270,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 15078,
+        "file": "target/artifacts/message.elf",
+        "role": "first",
+        "script": "0x90446f2674d1505f552c6d6eeff4bd227c9ae1452afcd0c2b7b66bd1b8f67054",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 15062,
+        "file": "target/artifacts/message.elf",
+        "role": "second",
+        "script": "0xf44e1fb3976d2ecf531d0ef4f7c4e39a9a8cc5819b50cd9f7ac7cf418cc3b8cb",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 102412,
+        "file": ".deps/cellscript-spore/target/upstream.elf",
+        "role": "spore",
+        "script": "0x53424a5b691dacacde76c5224a6816bab6aad6c23800e14447183dc87c3f9811",
+        "sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "stack_bytes": 2464,
+        "touched_bytes": 3166208
+      }
+    ],
+    "step": "transfer",
+    "tx_bytes": 1515,
+    "tx_hash": "0x2ff2927d8546e7be3a3607febfbc2388ebba9f53bda774e4386f956633d97a3b",
+    "witness_lengths": [
+      81,
+      281,
+      326
+    ]
+  },
+  {
+    "arm": "cobuild_only",
+    "cycles": 6337676,
+    "groups": [
+      {
+        "cycles": 3136298,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3107913,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 13219,
+        "file": "target/artifacts/message.elf",
+        "role": "second",
+        "script": "0xf44e1fb3976d2ecf531d0ef4f7c4e39a9a8cc5819b50cd9f7ac7cf418cc3b8cb",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 80246,
+        "file": ".deps/cellscript-spore/target/upstream.elf",
+        "role": "spore",
+        "script": "0x53424a5b691dacacde76c5224a6816bab6aad6c23800e14447183dc87c3f9811",
+        "sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "stack_bytes": 2464,
+        "touched_bytes": 3166208
+      }
+    ],
+    "step": "burn",
+    "tx_bytes": 1098,
+    "tx_hash": "0x711d4cf44b1b3e141c2522a2c96a816f7c7bdb91e7399b33f76c412a95fe657a",
+    "witness_lengths": [
+      81,
+      189,
+      245
+    ]
+  },
+  {
+    "arm": "spore_only",
+    "cycles": 6365892,
+    "groups": [
+      {
+        "cycles": 3117723,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3138356,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 39783,
+        "file": "target/upstream.elf",
+        "role": "first",
+        "script": "0x69563d30d632bd4196c31b50e776271a13b71c6878656fea410488edc1a49304",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 70030,
+        "file": ".deps/cellscript-spore/target/artifacts/spore.elf",
+        "role": "spore",
+        "script": "0x8caa45efd32227455910b02ea4eb2e57b3c62c70fcfa4bf3e1d3151fe5560947",
+        "sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "stack_bytes": 10752,
+        "touched_bytes": 53248
+      }
+    ],
+    "step": "mint",
+    "tx_bytes": 1430,
+    "tx_hash": "0x04d4f06eb6dc04805fa66f495ba23649fd3df0525d98adfaba9b106a940e2570",
+    "witness_lengths": [
+      81,
+      189,
+      0,
+      281
+    ]
+  },
+  {
+    "arm": "spore_only",
+    "cycles": 6376862,
+    "groups": [
+      {
+        "cycles": 3107213,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3107007,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 43809,
+        "file": "target/upstream.elf",
+        "role": "first",
+        "script": "0x69563d30d632bd4196c31b50e776271a13b71c6878656fea410488edc1a49304",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 43817,
+        "file": "target/upstream.elf",
+        "role": "second",
+        "script": "0x7e2ab8b4f4e32af635e47921ba74839076ee38a6fbd109a571fe6701c228802d",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 75016,
+        "file": ".deps/cellscript-spore/target/artifacts/spore.elf",
+        "role": "spore",
+        "script": "0x8caa45efd32227455910b02ea4eb2e57b3c62c70fcfa4bf3e1d3151fe5560947",
+        "sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "stack_bytes": 10752,
+        "touched_bytes": 53248
+      }
+    ],
+    "step": "transfer",
+    "tx_bytes": 1515,
+    "tx_hash": "0xe55c6eef730487182c12066ef127c495094b2833d6114003e9e785fdc782ca26",
+    "witness_lengths": [
+      81,
+      281,
+      326
+    ]
+  },
+  {
+    "arm": "spore_only",
+    "cycles": 6275728,
+    "groups": [
+      {
+        "cycles": 3082191,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3106068,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 37225,
+        "file": "target/upstream.elf",
+        "role": "second",
+        "script": "0x7e2ab8b4f4e32af635e47921ba74839076ee38a6fbd109a571fe6701c228802d",
+        "sha256": "33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2",
+        "stack_bytes": 1808,
+        "touched_bytes": 585728
+      },
+      {
+        "cycles": 50244,
+        "file": ".deps/cellscript-spore/target/artifacts/spore.elf",
+        "role": "spore",
+        "script": "0x8caa45efd32227455910b02ea4eb2e57b3c62c70fcfa4bf3e1d3151fe5560947",
+        "sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "stack_bytes": 10752,
+        "touched_bytes": 53248
+      }
+    ],
+    "step": "burn",
+    "tx_bytes": 1098,
+    "tx_hash": "0x339dc8f0ca8c6fa5463e8c99ca9eebc618c364582ed4528c6633194ecee536e7",
+    "witness_lengths": [
+      81,
+      189,
+      245
+    ]
+  },
+  {
+    "arm": "cellscript",
+    "cycles": 6304396,
+    "groups": [
+      {
+        "cycles": 3108433,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3111596,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 14337,
+        "file": "target/artifacts/message.elf",
+        "role": "first",
+        "script": "0x90446f2674d1505f552c6d6eeff4bd227c9ae1452afcd0c2b7b66bd1b8f67054",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 70030,
+        "file": ".deps/cellscript-spore/target/artifacts/spore.elf",
+        "role": "spore",
+        "script": "0xdcd5ada4cd8902ef783e9d9131ae4d5614498a4645be22d580ba9017d3df4009",
+        "sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "stack_bytes": 10752,
+        "touched_bytes": 53248
+      }
+    ],
+    "step": "mint",
+    "tx_bytes": 1430,
+    "tx_hash": "0xac5cadedac30a13c2e67bf37cca2f9a23d3b69703e550c6743f9d6100212b073",
+    "witness_lengths": [
+      81,
+      189,
+      0,
+      281
+    ]
+  },
+  {
+    "arm": "cellscript",
+    "cycles": 6358021,
+    "groups": [
+      {
+        "cycles": 3119175,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3133690,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 15078,
+        "file": "target/artifacts/message.elf",
+        "role": "first",
+        "script": "0x90446f2674d1505f552c6d6eeff4bd227c9ae1452afcd0c2b7b66bd1b8f67054",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 15062,
+        "file": "target/artifacts/message.elf",
+        "role": "second",
+        "script": "0xf44e1fb3976d2ecf531d0ef4f7c4e39a9a8cc5819b50cd9f7ac7cf418cc3b8cb",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 75016,
+        "file": ".deps/cellscript-spore/target/artifacts/spore.elf",
+        "role": "spore",
+        "script": "0xdcd5ada4cd8902ef783e9d9131ae4d5614498a4645be22d580ba9017d3df4009",
+        "sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "stack_bytes": 10752,
+        "touched_bytes": 53248
+      }
+    ],
+    "step": "transfer",
+    "tx_bytes": 1515,
+    "tx_hash": "0xa1f0c79b6790e185f70b71e145e980ae54ddc5820ae08769aad3f7ded76d23e3",
+    "witness_lengths": [
+      81,
+      281,
+      326
+    ]
+  },
+  {
+    "arm": "cellscript",
+    "cycles": 6258581,
+    "groups": [
+      {
+        "cycles": 3089975,
+        "file": "target/lock.elf",
+        "role": "alice",
+        "script": "0x8884a05c4c2b7d7581e89150da834ecf5a4ecae7c1ffc81e25adc0abd80e541c",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 3105143,
+        "file": "target/lock.elf",
+        "role": "bob",
+        "script": "0x538fdb0c1c0994c724cfc2649fbb7d52f98f1e802d413d95fc36c9ac31ef3993",
+        "sha256": "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+        "stack_bytes": 1587856,
+        "touched_bytes": 2736128
+      },
+      {
+        "cycles": 13219,
+        "file": "target/artifacts/message.elf",
+        "role": "second",
+        "script": "0xf44e1fb3976d2ecf531d0ef4f7c4e39a9a8cc5819b50cd9f7ac7cf418cc3b8cb",
+        "sha256": "942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694",
+        "stack_bytes": 3504,
+        "touched_bytes": 16384
+      },
+      {
+        "cycles": 50244,
+        "file": ".deps/cellscript-spore/target/artifacts/spore.elf",
+        "role": "spore",
+        "script": "0xdcd5ada4cd8902ef783e9d9131ae4d5614498a4645be22d580ba9017d3df4009",
+        "sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "stack_bytes": 10752,
+        "touched_bytes": 53248
+      }
+    ],
+    "step": "burn",
+    "tx_bytes": 1098,
+    "tx_hash": "0xdcb776e040eb08fb78b244065512d558e2f57bf1077c1eebf03186e9ff67c1e0",
+    "witness_lengths": [
+      81,
+      189,
+      245
+    ]
+  }
+]

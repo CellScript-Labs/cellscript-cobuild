@@ -8,6 +8,9 @@ rust-version = "1.97.1"
 license = "MIT"
 publish = false
 
+[features]
+joint = []
+
 [dependencies]
 anyhow = "1"
 cellscript-tools = { path = "../.deps/cellscript/crates/cellscript-tools" }
@@ -21,3 +24,7 @@ blake2b-ref = "=0.3.1"
 [dev-dependencies]
 blake2b_simd = "=1.0.5"
 ckb-testtool = "=1.1.1"
+serde = { version = "1", features = ["derive"] }
+hex = "0.4"
+ckb-vm = "=0.24.14"
+sha2 = "0.10"

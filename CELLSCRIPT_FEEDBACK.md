@@ -39,3 +39,9 @@ An initial host encoder treated OtxStart as a fixed struct. The node returned 7.
 ## Witness layout and signing coverage · Integration review
 
 With compiler `1f465296` and the [pinned reference](upstream.rev) run `cargo test --locked --test witness` after preparing the project. The [inventory](docs/witness.json) covers 10 application transactions and 30 slots, including 10 extras. The paired layouts, Lock and Type group positions and archived fingerprints pass. The branch-specific [witness policy](docs/WITNESS.md) lists signing and trust boundaries. The tests concern this corpus. Generic read coverage, conflicting writers and the signing order for new combinations still need review. Record any divergence with the exact upstream payload, reader, signing transcript and independent replay before assigning a compiler regression.
+
+## Raw witness slots in ProtocolBundle · High for composition · 2026-12-12
+
+The [joint Spore study](docs/JOINT.md) reproduced a documented SDK limitation on compiler `1f465296`. The two Types and original Locks accept all twelve transactions in each of two runs on CKB 0.207.0. The adapter expects canonical `WitnessArgs` everywhere. All 40 slots in each run fail that decoder, including four empty continuations. Expect an explicitly declared protocol encoding to retain its exact ordered bytes and signer coverage. Run `./scripts/joint.sh --saved` for the [minimal reproduction and issue candidate](docs/ISSUE_RAW_WITNESSES.md). The host builder can construct this study. SDK admission and Recipe verification are open. No existing verification rule was relaxed.
+
+The first measurement attempt expected two VMs per Lock. The original Lock dynamically links auth in one VM. The corrected observer requires one image per group and reconciles all group cycles with the node. This was an assumption in the experiment.

@@ -7,9 +7,16 @@ use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command, thread, time::Duration};
 
 mod chain;
+#[cfg(feature = "joint")]
+mod framing;
+#[cfg(feature = "joint")]
+mod joint;
 mod lifecycle;
 #[cfg(test)]
 mod receipts;
+#[cfg(feature = "joint")]
+#[path = "../../.deps/cellscript-spore/src/wire.rs"]
+mod spore;
 #[cfg(test)]
 mod verify;
 mod wire;
@@ -35,13 +42,13 @@ fn owner(hash: &str, key: &SecretKey) -> Value {
     json!({"code_hash":hash,"hash_type":"data2","args":hex0x(&ckb_hash(&public)[..20])})
 }
 
-fn load_files(root: &Path) -> Result<Vec<Vec<u8>>> {
-    let files = FILES.iter().map(|file| fs::read(root.join(file))).collect::<std::io::Result<Vec<_>>>()?;
+fn load_programs(root: &Path, paths: &[&str]) -> Result<Vec<Vec<u8>>> {
+    let files = paths.iter().map(|file| fs::read(root.join(file))).collect::<std::io::Result<Vec<_>>>()?;
     ensure!(ckb_hash_hex(&files[0]) == AUTH);
     Ok(files)
 }
 
-fn deploy(net: &mut CkbDevnet, base: &str, files: &[Vec<u8>], keys: &[SecretKey; 2]) -> Result<Value> {
+fn deploy(net: &mut CkbDevnet, base: &str, files: &[Vec<u8>], keys: &[SecretKey; 2], legs: usize) -> Result<Value> {
     let mut outputs = vec![];
     let mut data = vec![];
     let mut capacity = 0;
@@ -54,7 +61,7 @@ fn deploy(net: &mut CkbDevnet, base: &str, files: &[Vec<u8>], keys: &[SecretKey;
     }
     let hash = ckb_hash_hex(&files[1]);
     // Each leg has disjoint funding with the same locks, amounts and input data.
-    for _ in 0..2 {
+    for _ in 0..legs {
         for (i, tag) in [(0, b"a".as_slice()), (1, b"b"), (0, b"more")] {
             outputs.push(output(UNIT, &owner(&hash, &keys[i])));
             data.push(hex0x(tag));
@@ -66,17 +73,24 @@ fn deploy(net: &mut CkbDevnet, base: &str, files: &[Vec<u8>], keys: &[SecretKey;
     outputs.push(output(funding["total_capacity"].as_u64().context("total")? - capacity, &miner));
     data.push("0x".into());
     let setup = transaction(inputs, outputs, data, vec![always_success_dep(base)], vec!["0x".into(); inputs.len()], vec![])?;
-    commit(net, &setup, "deploy and fund both legs")
+    commit(net, &setup, "deploy and fund independent cases")
 }
 
 fn main() -> Result<()> {
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    let (paths, legs, filename) = match args.as_slice() {
+        [] => (FILES.as_slice(), 2, "signed.json"),
+        #[cfg(feature = "joint")]
+        [flag] if flag == "--joint" => (joint::PROGRAMS.as_slice(), joint::ARMS.len(), "joint.json"),
+        _ => bail!("unexpected arguments"),
+    };
+    let files = load_programs(Path::new("."), paths)?;
     let repo = Path::new(".deps/ckb").canonicalize()?;
     let binary = Path::new(&std::env::var("CKB_BIN")?).canonicalize()?;
     let version = String::from_utf8(Command::new(&binary).arg("--version").output()?.stdout)?;
     let revision = include_str!("../ckb.rev").trim();
     ensure!(version.starts_with(&format!("ckb 0.207.0 ({} ", &revision[..7])), "unexpected CKB version {version}");
     let dir = fs::canonicalize(std::env::var("RUN_DIR")?)?;
-    let files = load_files(Path::new("."))?;
     let mut net = CkbDevnet::new(repo, binary.clone(), dir.clone())?;
     net.start()?;
     let genesis = net.get_block_by_number(0)?;
@@ -86,18 +100,29 @@ fn main() -> Result<()> {
     ensure!(decode_hex(cellbase["outputs_data"][3].as_str().context("genesis secp data")?)? == secp);
     let keys = [key()?, key()?];
     ensure!(keys[0] != keys[1]);
-    let mut deployment = deploy(&mut net, base, &files, &keys)?;
+    let mut deployment = deploy(&mut net, base, &files, &keys, legs)?;
     let codes: Vec<_> = files.iter().map(|f| ckb_hash_hex(f)).collect();
-    let rust = lifecycle::run(&net, &deployment, base, &codes, &keys, false)?;
-    let translated = lifecycle::run(&net, &deployment, base, &codes, &keys, true)?;
-    // Restore these five code cells from their pins during offline replay.
-    for i in 0..FILES.len() {
+    let mut runs = serde_json::Map::new();
+    if args.is_empty() {
+        for (name, translated) in [("original", false), ("cellscript", true)] {
+            runs.insert(name.into(), lifecycle::run(&net, &deployment, base, &codes, &keys, translated)?);
+        }
+    }
+    #[cfg(feature = "joint")]
+    if !args.is_empty() {
+        for arm in joint::ARMS {
+            runs.insert(arm.name.into(), joint::run(&net, &deployment, base, &codes, &keys, arm)?);
+        }
+    }
+    // Restore the code cells from their pins during offline replay.
+    for i in 0..paths.len() {
         deployment["tx"]["outputs_data"][i] = Value::Null;
     }
-    let report = json!({"revision":revision,"ckb":version.trim(),"binary_sha256":sha256_hex(&fs::read(binary)?),
+    let mut report = json!({"revision":revision,"ckb":version.trim(),"binary_sha256":sha256_hex(&fs::read(binary)?),
         "genesis":genesis["header"]["hash"],"cellbase":base,"secp_data_sha256":sha256_hex(&secp),
-        "files":FILES,"code_hashes":codes,"sha256":files.iter().map(|f|sha256_hex(f)).collect::<Vec<_>>(),
-        "deployment":deployment,"original":rust,"cellscript":translated});
-    fs::write(dir.join("signed.json"), serde_json::to_string_pretty(&report)? + "\n")?;
+        "files":paths,"code_hashes":codes,"sha256":files.iter().map(|f|sha256_hex(f)).collect::<Vec<_>>(),
+        "deployment":deployment});
+    report.as_object_mut().context("report")?.extend(runs);
+    fs::write(dir.join(filename), serde_json::to_string_pretty(&report)? + "\n")?;
     Ok(())
 }

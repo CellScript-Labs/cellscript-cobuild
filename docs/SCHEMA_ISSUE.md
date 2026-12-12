@@ -22,3 +22,7 @@ Run `cargo test --locked --test witness_sharing` after dependency preparation. T
 | Co-Build | 3 | Bob's first group input | 0xff000001 | Message then Seal | 104 | 65 |
 
 Both pass their declared outer layout. Each fails the other's. A local policy admits one whole-slot writer and one matching reader, rejects a second writer, a shifted position, a schema change even with identical bytes, or a different payload even under the same layout. It also rejects all 470 proper prefixes across the two fixtures. The outer framing check does not validate nested actions or signatures. The references were executed on separate transactions. No shared transaction or compiler-side composition guarantee is inferred.
+
+## Joint execution with separate slots
+
+The [four-way signed trial](JOINT.md) places the two messages at different absolute positions in the same transaction. Each pinned parser selects exactly one. The two-owner Locks cover the extra Spore bytes in their signing digest. Both original and translated Types execute on the same signed transaction in each mixed trial. The [adapter limitation](ISSUE_RAW_WITNESSES.md) remains open. The earlier two-mint test still addresses whole-slot conflicts separately.

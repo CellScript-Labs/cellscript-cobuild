@@ -1,0 +1,26 @@
+# Issue candidate · Carry complete witness slots through ProtocolBundle and the CKB adapter
+
+**Status** Draft, unfiled. **Severity** High for using the SDK with these signed transactions. **Category** ProtocolBundle, Recipe and SDK signing. **Compiler** [1f465296](https://github.com/CellScript-Labs/CellScript/tree/1f465296582894c0269e890a6fd05c8f9fc1e1b8).
+
+## Reproduce
+
+Run `./scripts/joint.sh --saved`. Inspect [the signed transactions](joint.json), [the group replay](joint-groups.json) and the test `check_slots_before_and_after_signing` in [replay.rs](../node/src/joint/replay.rs). For a smaller example, use `original.mint.commit.tx.witnesses`. Slot 0 is 81 bytes, slot 1 is 189 bytes, slot 2 is a raw empty continuation, and slot 3 is 281 bytes.
+
+The test feeds each slot to `ckb_types::packed::WitnessArgs::from_slice`. All 40 slots in each twelve-transaction run fail that decoding step. The [second run](joint-repeat.json) uses new signing keys and deployment identities. The independent node replay validates those same transactions including signatures. In each run the 36 nonempty slots use custom Molecule unions. The four empty continuations must remain empty.
+
+## Where the mismatch arises
+
+- [The bundle contract](https://github.com/CellScript-Labs/CellScript/blob/1f465296582894c0269e890a6fd05c8f9fc1e1b8/docs/CELLSCRIPT_PROTOCOL_BUNDLE.md#L70) names the three fields of `WitnessArgs`. It already tracks ABI, ownership, signing domain and commitments.
+- [Materialization](https://github.com/CellScript-Labs/CellScript/blob/1f465296582894c0269e890a6fd05c8f9fc1e1b8/crates/cellscript-ckb-adapter/src/protocol_bundle.rs#L2165) constructs a `WitnessArgs` table for every slot. Wrapping the original union in a field changes the bytes. Even an empty table consumes 16 bytes.
+- [Signing evidence](https://github.com/CellScript-Labs/CellScript/blob/1f465296582894c0269e890a6fd05c8f9fc1e1b8/crates/cellscript-ckb-adapter/src/protocol_bundle.rs#L1170) decodes both vectors as `WitnessArgs` and freezes type fields. This study reproduces the decoder boundary directly. It does not submit a synthetic bundle under false field claims.
+
+The current implementation enforces its documented scope. Native Type code can read both raw unions. The host builder supplies the complete ordered vector. The experiment makes no claim of ProtocolBundle admission, signing through the SDK, Developer or Architect acceptance, or a compiler accepting an ambiguous layout.
+
+## Proposed acceptance criteria
+
+1. Use one explicit current slot representation with distinct variants for canonical `WitnessArgs` and complete protocol bytes. Select the representation before reading the payload. Prohibit mixed ownership of a raw slot and its supposed table fields.
+2. Bind each claim to a resolved schema identity including field order, physical index, writer, readers, signing coverage and byte commitment. Preserve a missing slot, a raw empty slot and an encoded empty table as distinct values. Enforce bounded lengths and disjoint declared signing regions.
+3. On materialization compare exact bytes at every position. On signing check the unchanged raw transaction and the entire ordered witness vector outside declared signing regions. Require independent authorization for any changed seal. Missing signing support must stop admission. Never use a decoding failure to select a different schema.
+4. Rebuild both sets of 12 transactions in both assurance modes. Include the two [opposite layouts](SCHEMA_ISSUE.md) under the same tag, reordered writers, stale seals for each signer, and a changed extra followed by new signatures. Test disjoint positions and the existing standard table path. Exercise the same general model on another raw protocol before adopting it.
+
+Keep signature algorithms, message semantics and historical layouts in their owning protocols. Neither protocol needs a special compiler branch.

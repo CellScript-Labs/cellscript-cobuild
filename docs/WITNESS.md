@@ -15,6 +15,8 @@ Use the [wire and signing rules](SIGNED_NODE.md#what-each-signature-covers) with
 
 The [shared-slot test](SCHEMA_ISSUE.md#reproduction-with-committed-transactions) binds the two mint examples and checks the layout decision before signing.
 
+The [joint transfer](JOINT.md) uses a different vector. Slot 1 carries the Co-Build Message and the first extra carries the entire seal-first Spore witness. Two Co-Build signers cover both. The two separately stored joint deployments add 80 slots across 24 signed transactions. Their [replay](../node/src/joint/replay.rs) checks all slots independently of the original ten-transaction inventory below.
+
 ## Translation rules
 
 1. **Freeze the reference.** Bind each operation to its upstream commit, executable hash, Script role, argument and data codecs, witness schema revision and signing procedure. Use the actual bytes read by that revision. Keep convenience projections, synthetic inputs, adapters and protocol redesigns in separate evidence sets.

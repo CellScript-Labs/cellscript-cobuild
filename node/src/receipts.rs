@@ -4,11 +4,11 @@ use crate::lifecycle::{EXTRA, FIRST, SECOND, dep, typed};
 use ckb_testtool::context::Context as Vm;
 use ckb_types::bytes::Bytes;
 
-const CEILING: u64 = 100_000_000;
+pub(crate) const CEILING: u64 = 100_000_000;
 const BASE: &str = "0xf45444cf5da12e571a468cb521b52ba1e0b79adfb1ca7b42ab925b0c5dc6fc7e";
 const GENESIS: &str = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5";
 
-fn insert(ctx: &mut Vm, receipt: &Value) -> Result<()> {
+pub(crate) fn insert(ctx: &mut Vm, receipt: &Value) -> Result<()> {
     let tx = packed_tx(&receipt["tx"])?;
     ensure!(receipt["status"]["status"] == "committed");
     let hash = tx.calc_tx_hash();
@@ -22,7 +22,7 @@ fn insert(ctx: &mut Vm, receipt: &Value) -> Result<()> {
     Ok(())
 }
 
-fn accept(ctx: &Vm, tx: &packed::Transaction, cycles: &Value) -> Result<()> {
+pub(crate) fn accept(ctx: &Vm, tx: &packed::Transaction, cycles: &Value) -> Result<()> {
     let expected = u64::from_str_radix(cycles.as_str().context("missing cycles")?.trim_start_matches("0x"), 16)?;
     let measured = ctx.verify_tx(&tx.clone().into_view(), CEILING)?;
     ensure!(measured == expected, "observed {measured}, recorded {expected}");
@@ -212,14 +212,18 @@ fn verify_leg(ctx: &mut Vm, saved: &Value, codes: &[String], translated: bool) -
     verify_controls(ctx, run, &one, &two, codes, ty)
 }
 
-fn replay(mut saved: Value) -> Result<()> {
+pub(crate) fn restore(saved: &mut Value, paths: &[&str]) -> Result<(Vm, Vec<String>)> {
     ensure!(saved["revision"] == include_str!("../ckb.rev").trim() && saved["cellbase"] == BASE && saved["genesis"] == GENESIS);
     ensure!(saved["ckb"].as_str().is_some_and(|v| v.starts_with("ckb 0.207.0 (f7fa443 ")));
     ensure!(decode_hex(saved["binary_sha256"].as_str().context("binary hash")?)?.len() == 32);
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-    let files = load_files(root)?;
+    let files = load_programs(root, paths)?;
     let codes: Vec<_> = files.iter().map(|f| ckb_hash_hex(f)).collect();
-    ensure!(saved["files"] == json!(FILES) && saved["code_hashes"] == json!(codes));
+    ensure!(
+        saved["files"] == json!(paths)
+            && saved["sha256"].as_array().is_some_and(|v| v.len() == files.len())
+            && saved["code_hashes"] == json!(codes)
+    );
     for (i, file) in files.iter().enumerate() {
         ensure!(saved["sha256"][i] == sha256_hex(file));
         let setup = &mut saved["deployment"]["tx"];
@@ -233,6 +237,11 @@ fn replay(mut saved: Value) -> Result<()> {
     let genesis = packed::Byte32::from_slice(&decode_hex(BASE)?)?;
     ctx.create_cell_with_out_point(packed::OutPoint::new(genesis, 3), packed::CellOutput::default(), Bytes::from(secp));
     insert(&mut ctx, &saved["deployment"])?;
+    Ok((ctx, codes))
+}
+
+fn replay(mut saved: Value) -> Result<()> {
+    let (mut ctx, codes) = restore(&mut saved, &FILES)?;
     for translated in [false, true] {
         verify_leg(&mut ctx, &saved, &codes, translated)?;
     }

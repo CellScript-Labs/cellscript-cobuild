@@ -18,6 +18,10 @@ checkout() {
 mkdir -p .deps
 checkout .deps/cellscript https://github.com/CellScript-Labs/CellScript.git "$(cat compiler.rev)"
 checkout .deps/cobuild https://github.com/cryptape/ckb-transaction-cobuild-poc.git "$(cat upstream.rev)"
+if [[ ${1:-} == --spore ]]; then
+  checkout .deps/cellscript-spore https://github.com/CellScript-Labs/cellscript-spore.git "$(cat spore.rev)"
+  cmp compiler.rev .deps/cellscript-spore/compiler.rev
+fi
 if [[ ${1:-} == --node ]]; then
   checkout .deps/ckb https://github.com/nervosnetwork/ckb.git "$(cat node/ckb.rev)"
 fi
