@@ -14,6 +14,17 @@ At `1f465296` run `./scripts/check.sh` and inspect [the signed collision](docs/E
 
 The [mixed spend](docs/MIXED_INPUT.md) at `1f465296` commits with the standard Lock first. Both new signatures verify on the reversed inputs, yet the native Type rejects with 25. Run `./scripts/node.sh --mixed`. Resolve the first group input from the planned OutPoints before signing, and check whether the proposed output has an authorized future spend under the protocol. Reordering requires a new authorization review. A second participant or input may be unavailable. The signed extra matches the typed request by host check only. Express the two signer views independently and declare any on-chain equality obligation. Track #144 and #145 in CellScript.
 
+**Confirmed on two deployments at `1f465296`.** The [independent redemption test](docs/MIXED_INPUT.md#can-each-owner-spend-alone)
+spends each issued receipt as the only input in a signed dry run. The 478-byte
+standard case passes. The 535-byte Co-Build case fails at `Inputs[0].Type`
+with exit 25 despite a verified signature covering a correctly addressed
+table in the extra. The 851-byte joint spend commits. Both saved deployments
+run in `./scripts/check.sh`. The research builder checks both future slot
+assignments before signing the mint. For applications promising independent
+redemption, require this check before issuing the Cell. An incompatible
+Lock and Type need a different placement contract chosen before deployment.
+There is no automatic Recipe guarantee of future spendability.
+
 ## Physical entry claims · Medium · Follow-up on #144
 
 With development compiler `c4a998a8`, run [the mixed bundle study](research/mixed-bundle/README.md). Both modes preserve all 886 and 851 bytes. The reversed case reports `witness 0 mixes raw and WitnessArgs claims` when the harness derives and supplies the required entry index. Expose the resolved entry owner, source and conflicting Lock in a structured diagnostic. Retain preflight for future spendability and explicit checks of external signers. This observation concerns diagnostic scope. It does not establish a compiler miscompilation.

@@ -59,7 +59,7 @@ fn with_signatures(mut body: Value, signed: &Value) -> Result<packed::Transactio
     packed_tx(&body)
 }
 
-fn replay(mut report: Value) -> Result<Value> {
+fn replay(mut report: Value, check_solo: bool) -> Result<Value> {
     let (mut ctx, codes) = restore(&mut report, &PROGRAMS)?;
     let base = report["cellbase"].as_str().context("genesis")?;
     let secp = ckb_system_scripts::BUNDLED_CELL.get("specs/cells/secp256k1_blake160_sighash_all")?.into_owned();
@@ -85,6 +85,7 @@ fn replay(mut report: Value) -> Result<Value> {
     let burn = payload(&plan.ty, false)?;
     let issue_body = plan.issue()?;
     ensure!(plan.positions(&[(deployment, Extra.index())], &issue_body)? == (0, 1));
+    check_solo_predictions(&issue_body, &codes)?;
     let mint = with_signatures(issue_body, &issue["tx"])?;
     let m = raw(&ctx, &mint, 0, &extra)?;
     accept(&ctx, &mint, &issue["cycles"])?;
@@ -101,14 +102,18 @@ fn replay(mut report: Value) -> Result<Value> {
 
     let cases = data["rejected"].as_array().context("rejections")?;
     let ty = &codes[Native.code()];
-    let specs = [
+    let mut specs = vec![
         ("edited mint extra", "Inputs[0].Lock", codes[1].as_str(), 5),
         ("stale raw seal", "Inputs[1].Lock", codes[1].as_str(), 5),
         ("stale standard seal", "Inputs[0].Lock", SECP, -31),
         ("both sign opposite operation", "Inputs[0].Type", ty.as_str(), 5),
         ("shared input collision", "Inputs[0].Type", ty.as_str(), 25),
     ];
+    if check_solo {
+        specs.push(("legacy receipt alone", "Inputs[0].Type", ty.as_str(), 25));
+    }
     ensure!(cases.len() == specs.len());
+    ensure!(data.get("standard_alone").is_some() == check_solo);
     let swapped = [order[1], order[0]];
     ensure!(plan.positions(&swapped, &plan.redeem(&order)?).is_err());
     let alternate = plan.redeem(&swapped)?;
@@ -151,8 +156,24 @@ fn replay(mut report: Value) -> Result<Value> {
             "witness_lengths":tx.witnesses().into_iter().map(|s|s.raw_data().len()).collect::<Vec<_>>(),
             "old_lock":traces[0],"native_type":traces[1],"standard_lock":traces.get(2)}));
     }
-    Ok(json!({"steps":steps,"rejections":cases.len(),"signing_digests":{"mint":m,
-        "burn":{"legacy":a,"standard":b},"reversed":{"legacy":x,"standard":y}}}))
+    let mut ledger = json!({"steps":steps,"rejections":cases.len(),"signing_digests":{"mint":m,
+        "burn":{"legacy":a,"standard":b},"reversed":{"legacy":x,"standard":y}}});
+    if check_solo {
+        let solo = &data["standard_alone"];
+        let one = with_signatures(plan.solo(issue, 1)?, &solo["tx"])?;
+        crate::placement::replay::native(&ctx, &one, &burn)?;
+        accept(&ctx, &one, &solo["cycles"])?;
+        let other = plan.solo(issue, 2)?;
+        let err = preflight(&other, (issue, 2), &codes, false).err().context("missed solo conflict")?;
+        ensure!(err.to_string().starts_with("Witness[0] conflict:"));
+        let two = with_signatures(other, &cases[5]["tx"])?;
+        let digest = raw(&ctx, &two, 0, &output_entry(&burn))?;
+        ledger["solo_dry_runs"] = json!({
+            "standard":{"tx_bytes":one.as_slice().len(),"cycles":solo["cycles"],"exit":0},
+            "legacy":{"tx_bytes":two.as_slice().len(),"digest":digest,"failed_group":"Inputs[0].Type","exit":25}
+        });
+    }
+    Ok(ledger)
 }
 
 #[test]
@@ -160,15 +181,33 @@ fn replay(mut report: Value) -> Result<Value> {
 fn fresh() -> Result<()> {
     let path = std::env::var("RUN_DIR")?;
     let dir = Path::new(&path);
-    let records = replay(serde_json::from_slice(&fs::read(dir.join("mixed.json"))?)?)?;
+    let records = replay(serde_json::from_slice(&fs::read(dir.join("mixed.json"))?)?, true)?;
     fs::write(dir.join("mixed-groups.json"), serde_json::to_string_pretty(&records)? + "\n")?;
     Ok(())
 }
 
 #[test]
 fn shared_input() -> Result<()> {
-    let observed = replay(serde_json::from_str(include_str!("../../../../docs/mixed.json"))?)?;
+    let observed = replay(serde_json::from_str(include_str!("../../../../docs/mixed.json"))?, false)?;
     let expected: Value = serde_json::from_str(include_str!("../../../../docs/mixed-groups.json"))?;
     ensure!(observed == expected);
+    Ok(())
+}
+
+#[test]
+fn each_receipt_as_the_only_input() -> Result<()> {
+    let first: Value = serde_json::from_str(include_str!("../../../../docs/mixed-solo.json"))?;
+    let second: Value = serde_json::from_str(include_str!("../../../../docs/mixed-solo-repeat.json"))?;
+    ensure!(first["deployment"]["tx_hash"] != second["deployment"]["tx_hash"]);
+    ensure!(first["code_hashes"] == second["code_hashes"]);
+    for index in [1, 2] {
+        ensure!(first["mixed"]["issued"]["tx"]["outputs"][index]["lock"] != second["mixed"]["issued"]["tx"]["outputs"][index]["lock"]);
+    }
+    for (report, ledger) in [
+        (first, include_str!("../../../../docs/mixed-solo-groups.json")),
+        (second, include_str!("../../../../docs/mixed-solo-repeat-groups.json")),
+    ] {
+        ensure!(replay(report, true)? == serde_json::from_str::<Value>(ledger)?, "solo observations changed");
+    }
     Ok(())
 }

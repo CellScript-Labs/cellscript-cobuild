@@ -36,6 +36,23 @@ impl Plan<'_> {
         )
     }
 
+    fn solo(&self, issue: &Value, index: usize) -> Result<Value> {
+        let owner = match index {
+            1 => &self.standard,
+            2 => &self.old,
+            _ => anyhow::bail!("expected a typed receipt"),
+        };
+        ensure!(issue["tx"]["outputs"][index] == typed(PART, owner, &self.ty));
+        let id = committed_transaction_hash(self.deployment)?;
+        let mut deps = vec![dep(self.base, 3), dep(id, Native.code() as u64)];
+        if index == 1 {
+            deps.push(dep(self.base, 1));
+        } else {
+            deps.extend([dep(id, 0), dep(id, 1)]);
+        }
+        build(&[(issue, index)], vec![output(PART, owner)], vec![hex0x(b"spent")], &deps)
+    }
+
     // For this pair of singleton Locks the standard group owns a table
     // and the old group owns an entire raw slot. Resolve both before signing.
     fn positions(&self, sources: &[Source<'_>], tx: &Value) -> Result<(usize, usize)> {
@@ -69,6 +86,16 @@ impl Plan<'_> {
     }
 }
 
+// The research mint deliberately creates both outputs to test this prediction.
+// A builder promising independent spends must decline the second output.
+fn check_solo_predictions(issue: &Value, codes: &[String]) -> Result<()> {
+    ensure!(issue["witnesses"] == json!([]));
+    ensure!(singleton_placement(&issue["outputs"][1], codes, false)? == Native);
+    let err = singleton_placement(&issue["outputs"][2], codes, false).err().context("missed solo conflict")?;
+    ensure!(err.to_string().contains("GroupInput[0] Type requires WitnessArgs.input_type"));
+    Ok(())
+}
+
 fn sign_pair(mut body: Value, sources: &[Source<'_>], old: usize, action: &[u8], keys: &[SecretKey; 2]) -> Result<Value> {
     // Each signer commits to the same length-framed extra under its own rules.
     let native = native_witness(&packed_tx(&body)?, action, Some(action), &keys[1])?;
@@ -97,6 +124,7 @@ pub fn run(net: &CkbDevnet, deployment: &Value, base: &str, codes: &[String], ke
     let inputs = [(deployment, Extra.index())];
     let mut issue = plan.issue()?;
     let (old, _) = plan.positions(&inputs, &issue)?;
+    check_solo_predictions(&issue, codes)?;
     sign(&mut issue, &inputs, &[(old, &keys[0])], None, &output_entry(&mint))?;
     cases.push(negative(net, "edited mint extra", stale(&issue, Extra)?, "Inputs[0].Lock", &codes[1], 5)?);
     let issued = commit(net, &issue, "mixed mint")?;
@@ -121,8 +149,20 @@ pub fn run(net: &CkbDevnet, deployment: &Value, base: &str, codes: &[String], ke
     ensure!(err.to_string().starts_with("Witness[0] conflict:"));
     let collision = sign_pair(swapped, &reversed, 0, &burn, keys)?;
     cases.push(negative(net, "shared input collision", collision, "Inputs[0].Type", ty, 25)?);
+    // Dry run each real receipt while both are live, then commit their joint spend.
+    let mut standard_alone = plan.solo(&issued, 1)?;
+    ensure!(preflight(&standard_alone, (&issued, 1), codes, false)? == Native);
+    sign_native(&mut standard_alone, &burn, &keys[1])?;
+    let solo = json!({"cycles":net.dry_run(&standard_alone)?["cycles"], "tx":standard_alone});
+    let mut legacy_alone = plan.solo(&issued, 2)?;
+    let singleton = [(&issued, 2)];
+    let err = preflight(&legacy_alone, singleton[0], codes, false).err().context("missed solo conflict")?;
+    ensure!(err.to_string().starts_with("Witness[0] conflict:"));
+    // Even a correctly addressed table in the signed extra cannot move the wrapper.
+    sign(&mut legacy_alone, &singleton, &[(0, &keys[0])], None, &output_entry(&burn))?;
+    cases.push(negative(net, "legacy receipt alone", legacy_alone, "Inputs[0].Type", ty, 25)?);
     let redeemed = commit(net, &valid, "mixed burn")?;
-    Ok(json!({"issued":issued,"redeemed":redeemed,"standard":plan.standard,"rejected":cases}))
+    Ok(json!({"issued":issued,"standard_alone":solo,"redeemed":redeemed,"standard":plan.standard,"rejected":cases}))
 }
 
 #[cfg(test)]

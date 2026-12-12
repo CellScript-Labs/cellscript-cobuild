@@ -18,6 +18,38 @@ Alice's receipt is a real shared input. The Type executes for both receipts as a
 
 The [preflight](../node/src/placement/mixed.rs) resolves the actual OutPoints and group heads before signing. It rejects the reversed plan. A negative dry run deliberately signs that order anew with both keys. [Independent recovery](../node/src/placement/mixed/replay.rs) validates both signatures, then the VM reproduces the node's `Inputs[0].Type` failure with exit 25. The first typed input is present, so the decoder cannot use a different witness.
 
+## Can each owner spend alone?
+
+**Bob can redeem alone. Alice's tested raw-seal spend fails.** Before signing
+the mint, the [placement check](../node/src/placement.rs) treats each proposed
+receipt as the only input of its future burn. The [mixed harness](../node/src/placement/mixed.rs)
+expects a conflict for output 2. It deliberately mints both outputs on the
+disposable chain to test that prediction. An application promising independent
+redemption should decline this output combination before issuance.
+
+| Signed burn from the same mint | Witness 0 | Witness 1 | Result on both deployments |
+| --- | --- | --- | --- |
+| Bob alone, output 1, 478 bytes | Standard seal and BURN table | Absent | Accepted in dry run |
+| Alice alone, output 2, 535 bytes | Raw seal, 81 bytes | BURN table, 64 bytes | Dry run rejected at `Inputs[0].Type` with exit 25 |
+| Both, Bob first, 851 bytes | Standard seal and BURN table | Raw seal | Committed with a third, shared extra |
+
+Both single-input trials return the original 400 CKB to the same Lock with
+zero fee. They run before the joint spend while both outputs are live.
+The [first deployment](mixed-solo.json) and [second deployment](mixed-solo-repeat.json)
+use different keys and the same deployed code hashes. The [first replay](mixed-solo-groups.json)
+and [second replay](mixed-solo-repeat-groups.json) recover the signers from
+resolved inputs, verify the two full transactions in CKB-VM and match the
+node results. Bob's solo dry runs used 1,699,900 and 1,723,860 cycles.
+
+Alice signed the entire extra containing a valid table addressed to this
+Type. The wrapper still selects her first group input, where the raw seal
+occupies the complete slot. The two-owner order solves this instance only.
+The experiment covers the specified signing path and makes no claim about
+every possible transaction under the demo Lock. For an independent spend,
+the [explicit extra or custom reader](ENTRY_MODES.md) worked in separate
+single-owner deployments. They have different Type identities and cannot
+relocate this existing entry.
+
 ## Authorization boundary
 
 The old Lock signs the raw transaction hash, resolved inputs with their data and the extra witness under its own domain and u32 framing. The standard Lock signs its zeroed-seal table and extras with u64 lengths after the raw transaction hash. In the burn both signatures cover the same extra. Only Bob signs the native table directly. The builder and replay check that the copy matches the native action. The Type alone does not check this equality. A protocol requiring this guarantee on chain needs an explicit contract check. Preserve independent transcript definitions and bind each signer to the selected positions before dispatch.

@@ -9,7 +9,7 @@ mod cost_measurement;
 #[path = "../../../.deps/cellscript/tests/support/cost_trace.rs"]
 mod cost_trace;
 
-fn native(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8]) -> Result<()> {
+pub(super) fn native(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8]) -> Result<()> {
     ensure!(tx.witnesses().len() == 1);
     let w = tx.witnesses().get(0).context("entry")?.raw_data();
     let table = packed::WitnessArgs::from_slice(&w)?;

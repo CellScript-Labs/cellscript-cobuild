@@ -137,8 +137,14 @@ fn preflight(tx: &Value, source: Source<'_>, codes: &[String], mint: bool) -> Re
     ensure!(before["lock"] == after["lock"], "owner changed");
     let (typed, plain) = if mint { (after, before) } else { (before, after) };
     ensure!(plain["type"].is_null(), "expected a mint or burn");
+    singleton_placement(typed, codes, mint)
+}
+
+// A proposed output becomes the sole input of its owner's future spend.
+// This check only covers the four explicit deployment profiles in this study.
+fn singleton_placement(typed: &Value, codes: &[String], mint: bool) -> Result<Profile> {
     let profile = PROFILES.into_iter().find(|p| typed["type"] == p.target(codes)).context("unrecognised Type")?;
-    let lock = &before["lock"];
+    let lock = &typed["lock"];
     let legacy = lock["code_hash"] == codes[1] && lock["hash_type"] == "data2";
     if legacy && profile == Native {
         let head = if mint { "GroupOutput" } else { "GroupInput" };
