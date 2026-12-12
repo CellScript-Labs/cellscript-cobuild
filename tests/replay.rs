@@ -164,3 +164,6 @@ fn scenarios() -> Vec<Case> {
     })
     .collect()
 }
+
+#[path = "support/messages.rs"]
+mod messages;

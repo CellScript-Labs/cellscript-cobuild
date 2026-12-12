@@ -10,7 +10,11 @@ The Type demo validates each matched action. The test places the selected action
 
 The proof of concept contains Rust contracts, a separate message library, Molecule schemas and a client dApp. The raw four-byte experiment covers only the demo predicate.
 
-## Experiment
+## Complete message experiment
+
+The [25 paired examples](MESSAGES.md) include the upstream program, Script matching and full SighashAll witnesses. See also the [schema version issue candidate](SCHEMA_ISSUE.md).
+
+## Earlier single-action experiment
 
 Run `./scripts/check.sh` on Linux x86-64. The pinned compiler is `1f465296`, Rust is 1.97.1. Cargo.lock selects ckb-testtool 1.1.1, ckb-script 1.1.0 and ckb-vm 0.24.14. [The fixture](../tests/replay.rs) constructs deterministic cells, code dependencies and witnesses. It checks whole-transaction Script verification and independently replays the selected Type group. Reports require equal scheduler and traced cycles and exits, and verify the exact executing ELF by SHA-256. Each group has one VM and a 100,000,000-cycle measurement ceiling.
 
@@ -26,6 +30,6 @@ The stack measurement is maximum displacement after argv setup. Touched memory c
 
 ## Acceptance boundary
 
-The projection starts after message decoding and Script hash matching. Whole-message traversal, missing messages, SighashAll, seals, ordered partial transactions and both Lock demos still need original ABI replay.
+The earlier projection starts after message decoding and Script hash matching. Only the separate paired test covers message selection. Both Lock demos and OTX remain outstanding.
 
 The independent checker admits structural artifact evidence. Strict ProofPlan issue counts are metadata checks. Review context reads, lifecycle effects and process effects in `target/artifacts/*.elf.meta.json`. No Developer or Architect ProtocolBundle acceptance, signed node run, production authorization, audit or mainnet identity is claimed. A new ELF can change the code hash, Script group identity, dependency path and signing message. A synthetic script hash is fixture-specific. See the [handover checklist](HANDOVER.md).

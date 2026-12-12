@@ -1,0 +1,88 @@
+module cobuild::message_first;
+
+private const NO_MESSAGE: u64 = 0;
+private const ACCEPT: u64 = 1;
+private const INVALID_ACTION: u64 = 2;
+private const MINT: u64 = 0x544e494d;
+private const BURN: u64 = 0x4e525542;
+
+private fn valid_action(tag: u64) -> bool {
+    let before = source::group_input(0);
+    let after = source::group_output(0);
+    if tag == MINT {
+        if ckb::cell_count(before) != 0 { return false; }
+        return ckb::cell_data_size(after) > 0;
+    }
+    if tag == BURN {
+        if ckb::cell_count(after) != 0 { return false; }
+        return ckb::cell_data_size(before) > 0;
+    }
+    return false;
+}
+
+// Classify only a fully decoded SighashAll. A malformed layout is not a message.
+private fn classify(position: u64) -> u64 {
+    let w = source::input(position);
+    let n = witness::size(w);
+    if n < 32 { return NO_MESSAGE; }
+    if witness::u32_le(w, 0) != 0xff000001 { return NO_MESSAGE; }
+    if witness::u32_le(w, 4) != n - 4 { return NO_MESSAGE; }
+    if witness::u32_le(w, 8) != 12 { return NO_MESSAGE; }
+    let seal = witness::u32_le(w, 12) + 4;
+    if seal < 28 { return NO_MESSAGE; }
+    if seal + 4 > n { return NO_MESSAGE; }
+    if witness::u32_le(w, seal) != n - seal - 4 { return NO_MESSAGE; }
+    if witness::u32_le(w, 16) != seal - 16 { return NO_MESSAGE; }
+    if witness::u32_le(w, 20) != 8 { return NO_MESSAGE; }
+    if witness::u32_le(w, 24) != seal - 24 { return NO_MESSAGE; }
+    if seal == 28 { return ACCEPT; }
+    if seal < 32 { return NO_MESSAGE; }
+    let first = witness::u32_le(w, 28);
+    if first < 8 { return NO_MESSAGE; }
+    if first % 4 != 0 { return NO_MESSAGE; }
+    if first + 24 > seal { return NO_MESSAGE; }
+    let count = first / 4 - 1;
+    let mut result = ACCEPT;
+    let self_hash = ckb::current_script_hash();
+    for i in 0..count {
+        let item = 24 + witness::u32_le(w, 28 + i * 4);
+        let mut limit = seal;
+        if i + 1 < count {
+            limit = 24 + witness::u32_le(w, 32 + i * 4);
+        }
+        if limit > seal { return NO_MESSAGE; }
+        if item + 84 > limit { return NO_MESSAGE; }
+        if witness::u32_le(w, item) != limit - item { return NO_MESSAGE; }
+        if witness::u32_le(w, item + 4) != 16 { return NO_MESSAGE; }
+        if witness::u32_le(w, item + 8) != 48 { return NO_MESSAGE; }
+        if witness::u32_le(w, item + 12) != 80 { return NO_MESSAGE; }
+        if witness::u32_le(w, item + 80) != limit - item - 84 { return NO_MESSAGE; }
+        if Hash::from_bytes(witness::bytes32(w, item + 48)) == self_hash {
+            if limit - item != 88 {
+                result = INVALID_ACTION;
+            } else {
+                if !valid_action(witness::u32_le(w, item + 84)) {
+                    result = INVALID_ACTION;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+// The upstream *demo* checks matched actions only for a unique decoded message.
+public action verify() {
+    let count = witness::count();
+    let mut messages: u64 = 0;
+    let mut decision = NO_MESSAGE;
+    for i in 0..count {
+        let current = classify(i);
+        if current != NO_MESSAGE {
+            messages += 1;
+            decision = current;
+        }
+    }
+    if messages == 1 {
+        require decision == ACCEPT;
+    }
+}

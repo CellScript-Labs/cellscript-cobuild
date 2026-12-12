@@ -1,6 +1,6 @@
 # Transaction Co-Build in CellScript
 
-**Experimental research.** A partial translation with 9 CellScript CKB-VM scenarios. Paired original-binary replay is outstanding. Do not use these artifacts to control funds.
+**Experimental research.** The Type demo agrees with the pinned Rust program on all 25 paired exits. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -22,19 +22,20 @@ Until such an arrangement is established, this repository remains an independent
 
 ## What runs today
 
-The Type demo validates each matched action. The test places the selected action data in raw witness zero. MINT requires no group input and nonempty first group output data. BURN reverses those roles. Extra outputs are allowed on mint.
+The Type entry reads complete message-first Co-Build witnesses, selects actions by Script hash and checks MINT and BURN. The earlier nine-case experiment exercises a single extracted action separately.
 
-[CellScript source](src/main.cell) · [Original entry](https://github.com/cryptape/ckb-transaction-cobuild-poc/blob/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0/contracts/transaction-cobuild-type-demo/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
+[Type demo](src/message.cell) · [Paired replay](docs/MESSAGES.md) · [Original entry](https://github.com/cryptape/ckb-transaction-cobuild-poc/blob/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0/contracts/transaction-cobuild-type-demo/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
 
-The projection starts after message decoding and Script hash matching. Whole-message traversal, missing messages, SighashAll, seals, ordered partial transactions and both Lock demos still need original ABI replay.
+The demo checks only a unique decoded message. It provides no authorization by itself. Signature verification, ordered partial transactions, both Lock demos and signed node acceptance remain open.
 
 ## Reproduce
 
-On Linux x86-64, install Git, Bash, Rust via rustup, a C toolchain and standard build tools. The first run needs network access.
+On Linux x86-64, install Git, Bash, Rust via rustup, Clang and LLVM tools and standard build tools. The first run needs network access.
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal
+rustup toolchain install 1.71.1 --profile minimal --target riscv64imac-unknown-none-elf
 ./scripts/check.sh
 ```
 
-The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). See [handover notes](docs/HANDOVER.md) before changing a pin.
+The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The Type test compares `target/messages.json` with [the paired results](docs/messages.json). The earlier replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). See [handover notes](docs/HANDOVER.md) before changing a pin.

@@ -2,9 +2,13 @@
 
 ## Evidence boundary · High · Open
 
-Run `./scripts/check.sh` and examine the [9 selected cases](docs/measurements.json). The independent checker accepts this artifact. The acceptance target also requires the complete original ABI, paired transactions, both assurance modes and a signed node replay. The projection starts after message decoding and Script hash matching. Whole-message traversal, missing messages, SighashAll, seals, ordered partial transactions and both Lock demos still need original ABI replay.
+Run `./scripts/check.sh` for the [25 paired Type examples](docs/messages.json) and [9 projected action examples](docs/measurements.json). Both Lock demos, OTX, signatures, both assurance modes and signed node validation remain open.
 
 Track these as integration gaps. No compiler defect is inferred from an unfinished protocol. Resolve them with generic role and witness bindings and compare against actual reference executions. Record each compiler change separately from the protocol revision.
+
+## Schema revision identity · High · Interoperability
+
+The [issue candidate](docs/SCHEMA_ISSUE.md) documents the two SighashAll layouts, reference exits, paired tests and a generic composition check. No upstream issue has been filed.
 
 ## Native library feature selection · High · Open
 
