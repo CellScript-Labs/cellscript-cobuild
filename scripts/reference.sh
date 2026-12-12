@@ -3,9 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
 ./scripts/prepare.sh
+./scripts/zig.sh
 cd .deps/cobuild
 export RUSTFLAGS="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
-export TARGET_CC=clang TARGET_AR=llvm-ar CFLAGS_riscv64imac_unknown_none_elf='-Wno-unknown-warning-option -Wno-unused-command-line-argument --target=riscv64-unknown-none-elf -march=rv64imac -mabi=lp64'
+export TARGET_CC="$root/scripts/riscv-clang" TARGET_AR=llvm-ar
 unset CARGO_TARGET_DIR
 name=transaction-cobuild-type-demo
 cargo +1.71.1 build --locked --release --target riscv64imac-unknown-none-elf -p "$name"

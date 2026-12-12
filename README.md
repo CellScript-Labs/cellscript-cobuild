@@ -30,7 +30,7 @@ The demo checks only a unique decoded message. It provides no authorization by i
 
 ## Reproduce
 
-On Linux x86-64, install Git, Bash, Rust via rustup, Clang and LLVM tools and standard build tools. The first run needs network access.
+On Linux x86-64, install Git, Bash, Rust via rustup, curl, xz, tar and LLVM tools and standard build tools. The first run needs network access.
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal

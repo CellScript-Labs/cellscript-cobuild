@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Translate the cc crate's bare metal target spelling to Zig's target spelling.
+args=()
+for flag in "$@"; do
+  case "$flag" in
+    --target=riscv64*|-march=rv64*|-mabi=lp64|-nostartfiles) ;;
+    *) args+=("$flag") ;;
+  esac
+done
+exec "$(dirname "$0")/../.deps/zig/zig" cc -target riscv64-freestanding-none \
+  -mcpu=baseline_rv64+i+m+a+c -mabi=lp64 "${args[@]}" -Wno-unknown-warning-option -Wno-unused-command-line-argument
