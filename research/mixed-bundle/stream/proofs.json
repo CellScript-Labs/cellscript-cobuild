@@ -1,0 +1,124 @@
+[
+  {
+    "arm": "native",
+    "old": {
+      "schema": 79,
+      "records": 20,
+      "material": "witness-bounded-raw-blake2b:Witness#0"
+    },
+    "current": {
+      "schema": 80,
+      "records": 17,
+      "material": "witness-bounded-raw-blake2b:Witness#$ckb_cell_count"
+    },
+    "effects": {
+      "context_reads": [
+        {
+          "source": {
+            "kind": "current-script"
+          },
+          "access": "script"
+        },
+        {
+          "source": {
+            "kind": "group-input"
+          },
+          "access": "cardinality"
+        },
+        {
+          "source": {
+            "kind": "group-input"
+          },
+          "access": "cell-data"
+        },
+        {
+          "source": {
+            "kind": "group-output"
+          },
+          "access": "cardinality"
+        },
+        {
+          "source": {
+            "kind": "group-output"
+          },
+          "access": "cell-data"
+        },
+        {
+          "source": {
+            "kind": "input"
+          },
+          "access": "cardinality"
+        },
+        {
+          "source": {
+            "kind": "input"
+          },
+          "access": "witness"
+        }
+      ],
+      "lifecycle_ops": [],
+      "process_ops": []
+    }
+  },
+  {
+    "arm": "extra",
+    "old": {
+      "schema": 79,
+      "records": 26,
+      "material": "witness-bounded-raw-blake2b:Witness#0"
+    },
+    "current": {
+      "schema": 80,
+      "records": 22,
+      "material": "witness-bounded-raw-blake2b:Witness#$tmp"
+    },
+    "effects": {
+      "context_reads": [
+        {
+          "source": {
+            "kind": "current-script"
+          },
+          "access": "script"
+        },
+        {
+          "source": {
+            "kind": "group-input"
+          },
+          "access": "cardinality"
+        },
+        {
+          "source": {
+            "kind": "group-input"
+          },
+          "access": "cell-data"
+        },
+        {
+          "source": {
+            "kind": "group-output"
+          },
+          "access": "cardinality"
+        },
+        {
+          "source": {
+            "kind": "group-output"
+          },
+          "access": "cell-data"
+        },
+        {
+          "source": {
+            "kind": "input"
+          },
+          "access": "cardinality"
+        },
+        {
+          "source": {
+            "kind": "input"
+          },
+          "access": "witness"
+        }
+      ],
+      "lifecycle_ops": [],
+      "process_ops": []
+    }
+  }
+]

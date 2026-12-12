@@ -69,7 +69,14 @@ genesis_hash = "{genesis}"
 }
 
 fn main() {
-    let build = std::env::args().nth(1).as_deref() == Some("build");
+    let arg = std::env::args().nth(1);
+    if matches!(arg.as_deref(), Some("stream-build" | "stream")) {
+        for (profile, index) in [("stream-native", 2), ("stream-extra", 3)] {
+            run(profile, "stream", index, arg.as_deref() == Some("stream-build"));
+        }
+        return;
+    }
+    let build = arg.as_deref() == Some("build");
     for (profile, source, index) in [("extra", "extra", 5), ("custom", "message", 3), ("mixed", "native", 4)] {
         run(profile, source, index, build);
     }
@@ -77,7 +84,12 @@ fn main() {
 
 fn run(profile: &str, source: &str, index: usize, build: bool) {
     let native = profile == "mixed";
-    let path = if native {
+    let streaming = source == "stream";
+    let path = if streaming && !build {
+        "research/mixed-bundle/stream/stream.json"
+    } else if streaming {
+        "docs/stream.json"
+    } else if native {
         "docs/mixed.json"
     } else if build {
         "docs/placement.json"
@@ -92,7 +104,8 @@ fn run(profile: &str, source: &str, index: usize, build: bool) {
     freeze(&pkg, &network, source);
     let path = pkg.canonicalize().unwrap();
     let root = camino::Utf8Path::from_path(&path).unwrap();
-    let entry = EntrySelection::Action("verify".into());
+    let action = if profile == "stream-extra" { "via_extra" } else { "verify" };
+    let entry = EntrySelection::Action(action.into());
     let module = compile_ordinary_module(root, "dev", Default::default(), entry.clone()).unwrap();
     let independent = compile_module(root, "dev", Default::default(), entry).unwrap();
     let [elf, metadata, record, map] = independent.bundle();
@@ -102,6 +115,10 @@ fn run(profile: &str, source: &str, index: usize, build: bool) {
     let strict = cellscript::proof_plan::soundness::check_metadata(module.metadata(), true);
     assert_eq!(strict.issue_count, 0, "{:?}", strict.issues);
     if build {
+        if streaming {
+            fs::write(work.join("receipt.elf"), elf).unwrap();
+            return;
+        }
         if profile == "custom" {
             assert_ne!(hash(elf), saved["code_hashes"][index]);
             assert_eq!(digest, "0x2e41ac5db3e2d580a424f05c06aa61af879febb976f5cb6cefb2def32dff2f2b");
@@ -118,7 +135,9 @@ fn run(profile: &str, source: &str, index: usize, build: bool) {
     fs::write(work.join("record.json"), record).unwrap();
     fs::write(work.join("map.json"), map).unwrap();
     write(&work.join("ordinary.json"), &serde_json::to_value(module.metadata()).unwrap());
-    let ty = if native {
+    let ty = if let Some(arm) = profile.strip_prefix("stream-") {
+        &saved["stream"][arm]["mint"]["commit"]["tx"]["outputs"][0]["type"]
+    } else if native {
         &saved["mixed"]["issued"]["tx"]["outputs"][1]["type"]
     } else {
         &saved[profile]["mint"]["commit"]["tx"]["outputs"][0]["type"]
@@ -132,7 +151,7 @@ fn run(profile: &str, source: &str, index: usize, build: bool) {
             .unwrap();
         assert!(status.success());
         let mut item = json!({"id":"receipt","package_coordinate":module.package_coordinate(),"lock_node_id":module.lock_node_identity(),
-            "entry":{"kind":"action","name":"verify"},"script_role":"type",
+            "entry":{"kind":"action","name":action},"script_role":"type",
             "files":{"artifact":"receipt.elf","metadata":file,"builder_manifest":format!("{name}-sdk/cellscript-builder-manifest.json")},
             "deployment":{"network":network,"artifact_hash":hex::encode(cellscript::ckb_blake2b256(elf)),"script":ty,
             "code_cell_dep":{"out_point":{"tx_hash":saved["deployment"]["tx_hash"],"index":index},"dep_type":"code"}}});
@@ -161,12 +180,12 @@ fn cell(tx: &Value, i: usize) -> Value {
 }
 
 fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &str, profile: &str) -> Value {
-    let study = &saved[profile];
+    let study = if let Some(arm) = profile.strip_prefix("stream-") { &saved["stream"][arm] } else { &saved[profile] };
     let legacy_first = name == "reversed";
     let (parent, receipt, port, table, ins, outs) = match name {
         _ if profile != "mixed" => {
             let parent = if name == "mint" { &saved["deployment"] } else { &study["mint"]["commit"] };
-            (parent, &study[name]["commit"], "owner", None, vec!["owner"], vec!["owner"])
+            (parent, &study[name]["commit"], "owner", (profile == "stream-native").then_some(0), vec!["owner"], vec!["owner"])
         }
         "mint" => (&saved["deployment"], &study["issued"], "standard", Some(1), vec!["legacy"], vec!["change", "standard", "legacy"]),
         "burn" => (&study["issued"], &study["redeemed"], "standard", Some(0), vec!["standard", "legacy"], vec!["standard", "legacy"]),
@@ -235,11 +254,13 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
             slots.push(slot);
         } else {
             let (schema, domain) = match (profile, index) {
-                ("extra", 1) => ("CSARGv1:recipient:Hash,operation:u32le", "ckb-tcob-sgohash"),
+                ("stream-native", 1) => ("bounded-material:8193", "ckb-default-hash"),
+                ("stream-extra", 2) => ("bounded-material:8193", "ckb-tcob-sgohash"),
+                ("extra" | "stream-extra", 1) => ("CSARGv1:recipient:Hash,operation:u32le", "ckb-tcob-sgohash"),
                 ("custom", 0) => ("SighashAll:0xff000001,table(message,seal:Bytes65)", "ckb-tcob-sighash"),
                 ("custom", 1) => ("opaque:additional-witness", "ckb-tcob-sighash"),
                 ("mixed", 2) => ("CSARGv1:recipient:Hash,operation:u32le", "both-owners-extra"),
-                ("mixed", _) | ("extra", 0) => ("SighashAllOnly:0xff000002,table(seal:Bytes65)", "ckb-tcob-sgohash"),
+                ("mixed", _) | ("extra" | "stream-extra", 0) => ("SighashAllOnly:0xff000002,table(seal:Bytes65)", "ckb-tcob-sgohash"),
                 _ => unreachable!(),
             };
             let abi = hash(schema.as_bytes());
@@ -257,10 +278,13 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
     for (mode, item) in ["developer", "architect"].into_iter().zip(items) {
         data["artifacts"] = json!([item]);
         write(&work.join(format!("{name}-{mode}.json")), &data);
-        if table.is_none() {
+        if table.is_none() || profile == "stream-native" {
             // A materializer may copy the signed records. It cannot change their commitments.
-            assert_eq!(slots.len(), 2);
+            assert_eq!(slots.len(), if profile == "stream-extra" { 3 } else { 2 });
             for index in 0..slots.len() {
+                if table == Some(index) {
+                    continue;
+                }
                 let mut changed = data.clone();
                 let mut altered = decode(&slots[index]["raw"]["bytes"]);
                 *altered.last_mut().unwrap() ^= 1;
@@ -303,11 +327,11 @@ fn review(work: &Path, saved: &Value, network: &Value, items: &[Value], name: &s
     assert_eq!(db.fee_shannons, 0);
     assert_eq!(da.raw_transaction_hash, receipt["tx_hash"]);
     assert_eq!(db.raw_transaction_hash, receipt["tx_hash"]);
-    if table.is_none() {
+    if table.is_none() || profile == "stream-native" {
         return json!({"profile":profile,"step":name,"transaction":receipt["tx_hash"],"bytes":original.as_slice().len(),
             "sha256":hex::encode(Sha256::digest(original.as_slice())),"recipe":recipe,"developer":da.artifact_assurance,
             "architect":db.artifact_assurance,"type_head":head,"slot_sizes":original.witnesses().into_iter().map(|s|s.raw_data().len()).collect::<Vec<_>>(),
-            "entry_witness":null, "compiler_artifacts":1,"stale_commitment_rejections_per_mode":2});
+            "entry_witness":table, "compiler_artifacts":1,"stale_commitment_rejections_per_mode":slots.len()-usize::from(table.is_some())});
     }
     json!({"step":name,"transaction":receipt["tx_hash"],"bytes":original.as_slice().len(),
         "sha256":hex::encode(Sha256::digest(original.as_slice())),"recipe":recipe,"developer":da.artifact_assurance,

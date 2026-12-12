@@ -1,0 +1,96 @@
+[
+  {
+    "architect": "independent",
+    "bytes": 8797,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": null,
+    "profile": "stream-extra",
+    "recipe": {
+      "actions": {
+        "mint": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "via_extra"
+            },
+            "location": "output",
+            "port": "owner",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x0c095763faa79f4795e72ec230a73f71c401d154b241ad6238bbaa7a7a146bf4",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "owner"
+          ],
+          "outputs": [
+            "owner"
+          ]
+        }
+      },
+      "roots": [
+        "mint"
+      ]
+    },
+    "sha256": "10b0391ea759336291983aa18bb19837d0187e349e14c67850079fc6fec80141",
+    "slot_sizes": [
+      81,
+      44,
+      8193
+    ],
+    "stale_commitment_rejections_per_mode": 3,
+    "step": "mint",
+    "transaction": "0xc2feed2d77bade96ab416a9dfa05ff855b15375a8b353ee1d2085e174348e60d",
+    "type_head": 0
+  },
+  {
+    "architect": "independent",
+    "bytes": 8716,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": null,
+    "profile": "stream-extra",
+    "recipe": {
+      "actions": {
+        "burn": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "via_extra"
+            },
+            "location": "input",
+            "port": "owner",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x0c095763faa79f4795e72ec230a73f71c401d154b241ad6238bbaa7a7a146bf4",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "owner"
+          ],
+          "outputs": [
+            "owner"
+          ]
+        }
+      },
+      "roots": [
+        "burn"
+      ]
+    },
+    "sha256": "bb9cae660387f975776465c8ebf14d5ce70de7a9b6668c8527099de47e9021b2",
+    "slot_sizes": [
+      81,
+      44,
+      8193
+    ],
+    "stale_commitment_rejections_per_mode": 3,
+    "step": "burn",
+    "transaction": "0x47d5f4c00118082f0e8112df929f32e0ca8eed2c25644a04d492da46d84806c9",
+    "type_head": 0
+  }
+]

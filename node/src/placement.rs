@@ -5,6 +5,7 @@ use ckb_types::bytes::Bytes;
 use lifecycle::{build, dep, typed};
 
 pub mod mixed;
+pub mod stream;
 
 pub const SECP: &str = "0x709f3fda12f561cfacf92273c57a98fede188a3f1a59b1f888d113f9cce08649";
 pub const PROGRAMS: [&str; 6] =
@@ -74,11 +75,15 @@ fn body(deploy: &Value, base: &str, codes: &[String], p: Profile, source: Source
 }
 
 fn payload(ty: &Value, mint: bool) -> Result<Vec<u8>> {
+    sdk_payload(ty, mint, "native")
+}
+
+fn sdk_payload(ty: &Value, mint: bool, builder: &str) -> Result<Vec<u8>> {
     let target = script(ty)?.calc_script_hash();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let out = Command::new("node")
         .current_dir(root)
-        .args(["scripts/entry.mjs", &hex0x(target.as_slice()), if mint { "1" } else { "2" }])
+        .args(["scripts/entry.mjs", &hex0x(target.as_slice()), if mint { "1" } else { "2" }, builder])
         .output()?;
     ensure!(out.status.success(), "generated SDK: {}", String::from_utf8_lossy(&out.stderr));
     let operation = if mint { 1u32 } else { 2 };

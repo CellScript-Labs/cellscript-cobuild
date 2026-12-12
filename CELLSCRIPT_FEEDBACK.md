@@ -1,5 +1,13 @@
 # CellScript feedback · Transaction Co-Build
 
+## Large signed extras · High for signing coverage · Verified with two deployments
+
+Reproduce with `./scripts/check.sh` and `research/mixed-bundle/stream/replay.sh`. [The signed comparison](research/mixed-bundle/stream/) uses compilers `1f465296` and `6e4438686` on the same source. Each Lock signs the full 8,193-byte tail. Changing its last byte under the original signature fails the Lock. A replacement signature over the changed tail passes that Lock and fails the Type digest check. Signed 8,194-byte material fails with Type exit 68. The original wallet path keeps 133 bytes in WitnessArgs. The original Co-Build path keeps 81 raw bytes at the group head and uses two extras of 44 and 8,193 bytes. Both permit spending the receipt alone with its material.
+
+**Medium · Dynamic selector identity.** Compare the [two ProofPlan inventories](research/mixed-bundle/stream/proofs.json). Schema 79 called both hash inputs `Witness#0`. Schema 80 preserves the input count on the native path and `Witness#$tmp` for the input count plus one. Both EffectFacts projections expose the same seven context read classes. A wallet cannot derive the exact second-extra address, the length framing or the signing domain from these labels alone. Keep the resolved slot, domain, ordered bytes and lengths bound to the signer. The generated builders encode parameters. The [wallet and VM harness](node/src/placement/stream/replay.rs) checks signatures separately. No change to the native encoding or its size limit is required for these cases.
+
+**Integration boundary.** The original Lock scans extra bytes for recognized messages. The tested data avoids that encoding. A future automatic composer needs evidence that providing another witness preserves the intended message choice. The digest receipt also requires access to the original material at redemption. The holder should obtain and retain it before accepting the Cell.
+
 ## Fully raw custom entry · High · Verified at the development pin
 
 Run [the two-mode replay](research/mixed-bundle/) at `c4a998a8`. The compiler's entry encoding is empty for both no-parameter readers. Developer and Architect each reproduce four signed mint and burn transactions with two raw witnesses apiece. Both modes reject all eight stale slot commitments. In the custom profile the original Lock and the Type read the same raw SighashAll without any CSARG payload. Keep this case in #144. Preserve transport without granting signing or verifier authority to a byte packer. These bundles still require an active CellScript program.

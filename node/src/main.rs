@@ -60,7 +60,7 @@ fn deploy(
     files: &[Vec<u8>],
     keys: &[SecretKey; 2],
     legs: usize,
-    placement_mode: bool,
+    profiles: &[placement::Profile],
 ) -> Result<Value> {
     let mut outputs = vec![];
     let mut data = vec![];
@@ -81,12 +81,10 @@ fn deploy(
             capacity += UNIT;
         }
     }
-    if placement_mode {
-        for profile in placement::PROFILES {
-            outputs.push(output(UNIT, &profile.owner(&hash, &keys[0])));
-            data.push(hex0x(b"seed"));
-            capacity += UNIT;
-        }
+    for profile in profiles {
+        outputs.push(output(UNIT, &profile.owner(&hash, &keys[0])));
+        data.push(hex0x(b"seed"));
+        capacity += UNIT;
     }
     let funding = net.collect_spendable(capacity + UNIT)?;
     let inputs = funding_cells(&funding);
@@ -100,6 +98,8 @@ fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let (paths, legs, filename) = match args.as_slice() {
         [] => (FILES.as_slice(), 2, "signed.json"),
+        [flag] if flag == "--stream-reviewed" => (placement::stream::REVIEWED.as_slice(), 0, "stream-reviewed.json"),
+        [flag] if flag == "--stream" => (placement::stream::PROGRAMS.as_slice(), 0, "stream.json"),
         [flag] if flag == "--mixed" => (placement::PROGRAMS.as_slice(), 0, "mixed.json"),
         [flag] if flag == "--readers" => (placement::READERS.as_slice(), 0, "readers.json"),
         [flag] if flag == "--placement" => (placement::PROGRAMS.as_slice(), 0, "placement.json"),
@@ -124,10 +124,17 @@ fn main() -> Result<()> {
     let keys = [key()?, key()?];
     ensure!(keys[0] != keys[1]);
     let compare = matches!(filename, "placement.json" | "mixed.json" | "readers.json");
-    if compare {
+    let profiles: &[placement::Profile] = if matches!(filename, "stream.json" | "stream-reviewed.json") {
+        &placement::stream::PROFILES
+    } else if compare {
+        &placement::PROFILES
+    } else {
+        &[]
+    };
+    if !profiles.is_empty() {
         ensure!(ckb_hash_hex(&decode_hex(cellbase["outputs_data"][1].as_str().context("secp code")?)?) == placement::SECP);
     }
-    let mut deployment = deploy(&mut net, base, &files, &keys, legs, compare)?;
+    let mut deployment = deploy(&mut net, base, &files, &keys, legs, profiles)?;
     let codes: Vec<_> = files.iter().map(|f| ckb_hash_hex(f)).collect();
     let mut runs = serde_json::Map::new();
     if args.is_empty() {
@@ -141,7 +148,9 @@ fn main() -> Result<()> {
             runs.insert(arm.name.into(), joint::run(&net, &deployment, base, &codes, &keys, arm)?);
         }
     }
-    if filename == "mixed.json" {
+    if matches!(filename, "stream.json" | "stream-reviewed.json") {
+        runs.insert("stream".into(), placement::stream::run(&net, &deployment, base, &codes, &keys[0])?);
+    } else if filename == "mixed.json" {
         runs.insert("mixed".into(), placement::mixed::run(&net, &deployment, base, &codes, &keys)?);
     } else if compare {
         for profile in placement::PROFILES {

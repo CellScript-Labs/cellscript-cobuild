@@ -33,9 +33,19 @@ pub fn check_signers(
     extra: &[u8],
     stale: Option<usize>,
 ) -> Result<()> {
+    check_extras(ctx, tx, message, &[extra], stale).map(drop)
+}
+
+pub fn check_extras(
+    ctx: &Vm,
+    tx: &packed::Transaction,
+    message: Option<(usize, &[u8])>,
+    extras: &[&[u8]],
+    stale: Option<usize>,
+) -> Result<[u8; 32]> {
     let inputs = tx.raw().inputs();
     let count = inputs.len();
-    ensure!(tx.witnesses().len() == count + 1 && witness_data(tx, count)?.as_ref() == extra);
+    ensure!(tx.witnesses().len() == count + extras.len());
     let mut h = match message {
         Some((_, msg)) => {
             let mut h = hasher(b"ckb-tcob-sighash");
@@ -52,7 +62,11 @@ pub fn check_signers(
         h.update(data.pack().as_slice());
         locks.push(cell.lock());
     }
-    h.update(tx.witnesses().get(count).unwrap().as_slice());
+    for (i, expected) in extras.iter().enumerate() {
+        let item = tx.witnesses().get(count + i).context("missing extra")?;
+        ensure!(item.raw_data().as_ref() == *expected, "unexpected Co-Build extra at witness {}", count + i);
+        h.update(item.as_slice());
+    }
     let digest = h.finalize();
     let mut groups = 0;
     for (i, lock) in locks.iter().enumerate() {
@@ -73,7 +87,7 @@ pub fn check_signers(
         }
     }
     ensure!(groups == if count == 1 { 1 } else { 2 });
-    Ok(())
+    Ok(digest.as_bytes().try_into()?)
 }
 
 pub fn ranges(ctx: &Vm, tx: &packed::Transaction, count: usize) -> Result<Vec<[u8; 32]>> {

@@ -1,0 +1,94 @@
+[
+  {
+    "architect": "independent",
+    "bytes": 8760,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": 0,
+    "profile": "stream-native",
+    "recipe": {
+      "actions": {
+        "mint": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "verify"
+            },
+            "location": "output",
+            "port": "owner",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x09d4ca352805ecffb20c34bca31bb151ffd2fc9ae319920dbc473265d59576db",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "owner"
+          ],
+          "outputs": [
+            "owner"
+          ]
+        }
+      },
+      "roots": [
+        "mint"
+      ]
+    },
+    "sha256": "268a7230f0e16a39a6506e0c1ba3ab4530438c85a5262c598b3906b22829e975",
+    "slot_sizes": [
+      133,
+      8193
+    ],
+    "stale_commitment_rejections_per_mode": 1,
+    "step": "mint",
+    "transaction": "0x4d24005d7fff01ad4cbbf0aa7695782e422be239c6d1aeefc7d7dd1600f0249e",
+    "type_head": 0
+  },
+  {
+    "architect": "independent",
+    "bytes": 8679,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": 0,
+    "profile": "stream-native",
+    "recipe": {
+      "actions": {
+        "burn": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "verify"
+            },
+            "location": "input",
+            "port": "owner",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x09d4ca352805ecffb20c34bca31bb151ffd2fc9ae319920dbc473265d59576db",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "owner"
+          ],
+          "outputs": [
+            "owner"
+          ]
+        }
+      },
+      "roots": [
+        "burn"
+      ]
+    },
+    "sha256": "a348a20c7f7ff26c7f05577d1757fad832f62fdc45dc7410f523957ad704c28f",
+    "slot_sizes": [
+      133,
+      8193
+    ],
+    "stale_commitment_rejections_per_mode": 1,
+    "step": "burn",
+    "transaction": "0x754d0294dc3d54fb78e71b9b67837d2dfa61b8015fd253dd319987a977ded6ed",
+    "type_head": 0
+  }
+]

@@ -69,6 +69,16 @@ pub fn sign(
     action: Option<(usize, &[u8])>,
     extra: &[u8],
 ) -> Result<()> {
+    sign_extras(tx, sources, groups, action, &[extra])
+}
+
+pub fn sign_extras(
+    tx: &mut Value,
+    sources: &[Source<'_>],
+    groups: &[(usize, &SecretKey)],
+    action: Option<(usize, &[u8])>,
+    extras: &[&[u8]],
+) -> Result<()> {
     let p = packed_tx(tx)?;
     ensure!(sources.len() == p.raw().inputs().len());
     let mut preimage = Vec::new();
@@ -85,13 +95,15 @@ pub fn sign(
         preimage.extend(cell.as_slice());
         preimage.extend(bytes(&data));
     }
-    preimage.extend(bytes(extra));
+    for extra in extras {
+        preimage.extend(bytes(extra));
+    }
     let mut w = vec![String::from("0x"); sources.len()];
     for &(index, key) in groups {
         let msg = action.filter(|(at, _)| *at == index).map(|(_, m)| m);
         w[index] = hex0x(&layout(msg, &seal(personal, &preimage, key)));
     }
-    w.push(hex0x(extra));
+    w.extend(extras.iter().map(|extra| hex0x(extra)));
     tx["witnesses"] = json!(w);
     Ok(())
 }

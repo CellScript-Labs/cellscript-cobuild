@@ -2,6 +2,8 @@
 
 Use CellScript Native for new applications. A bundle can include a participant that speaks its own witness format. Determine the requirements of the deployed scripts first. A different Type ELF changes the script identity and requires a deliberate choice at creation or an authorized migration.
 
+The [large witness extension](../research/mixed-bundle/stream/) keeps the 44-byte entry separate from an 8,193-byte signed witness. Each holder burns alone under an explicitly selected deployment.
+
 ## One request, four deployments
 
 The request is to mint an addressed receipt and later burn it. Each path starts with a separate 1,000 CKB Cell owned by the same key. Each move has one input, one output, zero fee, unchanged capacity and an unchanged Lock within the path. Data goes from `seed` to `same receipt` to `spent`. Only the middle Cell has the selected Type. The [replay](../node/src/placement/replay.rs) resolves the actual parent, compares all of these effects and independently recovers the signer. The transaction builder fixes the data and amounts. The Type checks group presence and nonempty data for the indicated action. It does not enforce the entire fixture.

@@ -10,7 +10,11 @@ mod cost_measurement;
 mod cost_trace;
 
 pub(super) fn native(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8]) -> Result<()> {
-    ensure!(tx.witnesses().len() == 1);
+    native_with_extra(ctx, tx, bytes, None).map(drop)
+}
+
+pub(super) fn native_with_extra(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8], extra: Option<&[u8]>) -> Result<[u8; 32]> {
+    ensure!(tx.witnesses().len() == 1 + usize::from(extra.is_some()));
     let w = tx.witnesses().get(0).context("entry")?.raw_data();
     let table = packed::WitnessArgs::from_slice(&w)?;
     let seal = table.lock().to_opt().context("lock")?.raw_data();
@@ -20,9 +24,17 @@ pub(super) fn native(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8]) -> Result
     h.update(tx.calc_tx_hash().as_slice());
     h.update(&(zero.as_slice().len() as u64).to_le_bytes());
     h.update(zero.as_slice());
+    if let Some(expected) = extra {
+        let material = tx.witnesses().get(1).context("material")?.raw_data();
+        ensure!(material.as_ref() == expected, "unexpected standard extra at witness 1");
+        h.update(&(material.len() as u64).to_le_bytes());
+        h.update(&material);
+    }
     let point = tx.raw().inputs().get(0).context("input")?.previous_output();
     let (cell, _) = ctx.get_cell(&point).context("parent")?;
-    verify::recover(&seal, h.finalize().as_bytes(), &cell.lock())
+    let digest = h.finalize();
+    verify::recover(&seal, digest.as_bytes(), &cell.lock())?;
+    Ok(digest.as_bytes().try_into()?)
 }
 
 fn authorization(ctx: &Vm, tx: &packed::Transaction, p: Profile, target: &Value, mint: bool, bad_scope: bool) -> Result<()> {
