@@ -34,6 +34,8 @@ The Type demo checks only a unique decoded message. The original Rust Locks, aut
 
 The [joint Spore study](docs/JOINT.md) combines both message revisions in separately signed transactions for all four Type combinations. Two local deployments committed 24 application transactions. The original Locks remain in use. The [witness study](docs/ISSUE_RAW_WITNESSES.md) tracks [#144](https://github.com/CellScript-Labs/CellScript/issues/144). The [signing study](docs/ISSUE_SIGNING_DOMAINS.md) tracks [#145](https://github.com/CellScript-Labs/CellScript/issues/145) with 54 hash vectors. Use `./scripts/joint.sh --saved` with the additional Rust 1.74.0 target described in that study.
 
+The [ten-project signing inventory](docs/SIGNING_COVERAGE.md) checks 126 Lock groups from 91 recorded transactions. It separates shared signing digests from signer identity and checks which witness edits change each MessageAll digest.
+
 ## Reproduce
 
 On Linux x86-64, install Git, Bash, Rust via rustup, curl, xz, tar and LLVM tools and standard build tools. The first run needs network access.

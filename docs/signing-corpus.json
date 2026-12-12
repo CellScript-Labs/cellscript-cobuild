@@ -1,0 +1,213 @@
+{
+  "bitcoin-spv": {
+    "implementation": "c18590a4e2543ed47368859645b6b231e41025f2",
+    "upstream": "94f5606bf3a80c201dc1bd341d739c32c1a29198",
+    "receipts": {
+      "signed.json": {
+        "sha256": "5a7aeb403125d27bb3d80a03a97ec3eda44fd20298d04c3aed81334e0468feed",
+        "application": [
+          "/cellscript/mainnet_headers/created",
+          "/cellscript/mainnet_headers/destroyed",
+          "/cellscript/mainnet_headers/reorganized",
+          "/cellscript/mainnet_headers/updated",
+          "/cellscript/testnet_genesis/created",
+          "/cellscript/testnet_genesis/destroyed",
+          "/cellscript/testnet_genesis/reset",
+          "/original/mainnet_headers/created",
+          "/original/mainnet_headers/destroyed",
+          "/original/mainnet_headers/reorganized",
+          "/original/mainnet_headers/updated",
+          "/original/testnet_genesis/created",
+          "/original/testnet_genesis/destroyed",
+          "/original/testnet_genesis/reset"
+        ]
+      }
+    }
+  },
+  "cobuild": {
+    "implementation": "b30fb96984aee1296a5f1688ddda850c8da11692",
+    "upstream": "e29514f9b1206b40f2bbc7b97e86c6f35373b0b0",
+    "receipts": {
+      "signed.json": {
+        "sha256": "8d013f80078bd201718029052f2dcf6287ddc4fc1cda5b4d01a9cdc17feb6f89",
+        "application": [
+          "/cellscript/burn",
+          "/cellscript/mint",
+          "/cellscript/payment",
+          "/cellscript/rotate",
+          "/cellscript/settlement",
+          "/original/burn",
+          "/original/mint",
+          "/original/payment",
+          "/original/rotate",
+          "/original/settlement"
+        ]
+      }
+    }
+  },
+  "fiber": {
+    "implementation": "53b6c933dfac3f5519de0f7f9ed8daf5d9b83243",
+    "upstream": "6bfcebfb62f2eee2af2cec881eaa795595268c58",
+    "receipts": {
+      "signed.json": {
+        "sha256": "16f7b9e25bb27177e2b80bab1dc3f4bd1afd08930596a269b129dfb7c8e8627a",
+        "application": [
+          "/cellscript/close",
+          "/cellscript/funded",
+          "/cellscript/partial",
+          "/cellscript/revoked",
+          "/cellscript/second",
+          "/opening",
+          "/original/close",
+          "/original/funded",
+          "/original/partial",
+          "/original/revoked",
+          "/original/second"
+        ]
+      }
+    }
+  },
+  "ickb": {
+    "implementation": "16551435ec9bebed369f90e1a0414162e5f5db3c",
+    "upstream": "567e95c96883b3daa69ba6ad41f89b4df4f1cd46",
+    "receipts": {
+      "signed.json": {
+        "sha256": "42b2fcbff6dcac535aeef2c375d0375a2b81aa6877b57fb7f1db5fae8df8bf89",
+        "application": [
+          "/cellscript/filled",
+          "/cellscript/paid",
+          "/cellscript/posted",
+          "/original/filled",
+          "/original/paid",
+          "/original/posted"
+        ]
+      }
+    }
+  },
+  "mldsa-falcon": {
+    "implementation": "6937d33b7330002b414b5a47dbf5d1f9a8c57a92",
+    "upstream": "7dc89c7f4d1e6c2f48116082e608f40358986c5c",
+    "receipts": {
+      "signed-falcon.json": {
+        "sha256": "36cabb1a825b8d09105ea359c71e9fa4fb7c057c80b9b8f71b892c80ebffa0a3",
+        "application": [
+          "/cellscript/0",
+          "/cellscript/1",
+          "/original/0",
+          "/original/1"
+        ]
+      },
+      "signed-fips204.json": {
+        "sha256": "9d05b99378070ff7b6f563dac5a29f3bbe16f8c19e68ce335e71e5a7436dafdb",
+        "application": [
+          "/cellscript/0",
+          "/cellscript/1",
+          "/original/0",
+          "/original/1"
+        ]
+      },
+      "signed.json": {
+        "sha256": "ba13c45fbe8d5321ed1ae2df82df5390088a6558e23436912c7094c2962a0763",
+        "application": [
+          "/cellscript/0",
+          "/cellscript/1",
+          "/original/0",
+          "/original/1"
+        ]
+      }
+    }
+  },
+  "nervina-dex": {
+    "implementation": "a2894112b50f4030290d9dfa7a59e606e4ea9274",
+    "upstream": "87ad26c74958bbc95d458df9133cdc32bfcd386d",
+    "receipts": {
+      "signed.json": {
+        "sha256": "c8fa82ce2042cd969977a53bd84b55021e0712fa7560daa294491ea391e78204",
+        "application": [
+          "/cellscript/cancelled",
+          "/cellscript/filled",
+          "/cellscript/posted",
+          "/original/cancelled",
+          "/original/filled",
+          "/original/posted"
+        ]
+      }
+    }
+  },
+  "perun": {
+    "implementation": "f274f94b5e9b2af68433cf9b9c68e7e9bb1a5af1",
+    "upstream": "1effe30f6a1ce24dc0b35c0ff33b492a87eb1958",
+    "receipts": {
+      "signed.json": {
+        "sha256": "6b84ded307d61867f6a510860e95050e10b9aee188565a4fe3c8370dbe77e774",
+        "application": [
+          "/cellscript/closed",
+          "/cellscript/funded",
+          "/cellscript/opened",
+          "/original/closed",
+          "/original/funded",
+          "/original/opened"
+        ]
+      }
+    }
+  },
+  "quantum-resistant-lock": {
+    "implementation": "27c69922928c558d5e9ed1654ce8cc49ac44f3ea",
+    "upstream": "082c0a19ce4e0b2c0b00f7b46f423f59a30afc71",
+    "receipts": {
+      "signed.json": {
+        "sha256": "644389a5aaa8f356d29bddbc93e9739cbb96360d9fc3c5eb3cdf47572840628b",
+        "application": [
+          "/cellscript/0",
+          "/cellscript/1",
+          "/original/0",
+          "/original/1"
+        ]
+      }
+    }
+  },
+  "rgbpp": {
+    "implementation": "5143b9240b4bac511802e98a8d294f04b400c886",
+    "upstream": "0c30420bab9e3ce3b7008bcac3cf254adc20df42",
+    "receipts": {
+      "signed.json": {
+        "sha256": "5db96a024987fea22e24070569c36765e8b95bc027013723954736ee79693544",
+        "application": [
+          "/trials/0/cellscript/deployment",
+          "/trials/0/cellscript/locked",
+          "/trials/0/cellscript/released",
+          "/trials/0/cellscript/spent",
+          "/trials/0/original/deployment",
+          "/trials/0/original/locked",
+          "/trials/0/original/released",
+          "/trials/0/original/spent",
+          "/trials/1/cellscript/deployment",
+          "/trials/1/cellscript/locked",
+          "/trials/1/cellscript/released",
+          "/trials/1/cellscript/spent",
+          "/trials/1/original/deployment",
+          "/trials/1/original/locked",
+          "/trials/1/original/released",
+          "/trials/1/original/spent"
+        ]
+      }
+    }
+  },
+  "spore": {
+    "implementation": "e779f6d3b578af584c66867dbcdb6850e510899c",
+    "upstream": "9e577ea6b5f2fb9cbf555e9e86effcc037c78039",
+    "receipts": {
+      "signed.json": {
+        "sha256": "38f6312c7905d973900577ba95d66495d694151581ca41cec098dcd3722b8046",
+        "application": [
+          "/cellscript/burned",
+          "/cellscript/minted",
+          "/cellscript/transferred",
+          "/original/burned",
+          "/original/minted",
+          "/original/transferred"
+        ]
+      }
+    }
+  }
+}

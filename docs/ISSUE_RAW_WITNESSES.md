@@ -30,3 +30,7 @@ Keep signature algorithms, message semantics and historical layouts in their own
 The [two-mode transport test](https://github.com/CellScript-Labs/cellscript-ickb/tree/16551435ec9bebed369f90e1a0414162e5f5db3c/research/witness-transport) on local development revision `c4a998a86` preserved 318 slots from 127 signed transaction vectors. The corpus includes 30 raw Co-Build slots in ten individual transactions and 120 raw slots across 36 joint Spore transactions. Both modes rejected a changed byte or length against each of the 226 raw commitments. All 100 already sealed ranges across the corpus remained frozen.
 
 This is a serialization test with two independently compiled settlement Locks as a carrier. Generating, sequencing and validating the Co-Build and Spore signatures through the SDK remains open. The [signing transcript study](ISSUE_SIGNING_DOMAINS.md) addresses message construction. The [same-tag example](SCHEMA_ISSUE.md) covers the schema compatibility problem.
+
+## Empty and absent fields
+
+Preserve a missing slot, a present zero-byte slot, an absent optional field and a present empty field as distinct states. The [MessageAll controls](SIGNING_COVERAGE.md#covered-bytes) change only a present empty output type to an absent one. All 24 digests change. The signing contract must identify the encoded field and all its readers even when its application payload is empty.
