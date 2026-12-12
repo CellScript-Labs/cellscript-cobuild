@@ -1,0 +1,295 @@
+{
+  "upstream": "e29514f9b1206b40f2bbc7b97e86c6f35373b0b0",
+  "compiler": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+  "files": {
+    "signed.json": {
+      "/cellscript/burn": {
+        "input_count": 1,
+        "lock_group_first": [
+          0
+        ],
+        "type_groups": [
+          {
+            "inputs": [
+              0
+            ],
+            "outputs": []
+          }
+        ],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 189
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "098d90552aa75e715ba27423c9ad3e24530eb9d9d037a4cc8eeef4b843c14bdd"
+      },
+      "/cellscript/mint": {
+        "input_count": 3,
+        "lock_group_first": [
+          0,
+          1,
+          0
+        ],
+        "type_groups": [
+          {
+            "inputs": [],
+            "outputs": [
+              0
+            ]
+          }
+        ],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 189
+          },
+          {
+            "kind": "empty"
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "2ff1b67d4df78cc35ecdc009591a8afc3e825512c1c74bbcfe62677c9d0d2454"
+      },
+      "/cellscript/payment": {
+        "input_count": 2,
+        "lock_group_first": [
+          0,
+          1
+        ],
+        "type_groups": [],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "ea7a41ab07059ad23b2f1a2d317ff5f1e6b98545258eb40ec0f437bcda02fa69"
+      },
+      "/cellscript/rotate": {
+        "input_count": 2,
+        "lock_group_first": [
+          0,
+          1
+        ],
+        "type_groups": [
+          {
+            "inputs": [
+              0
+            ],
+            "outputs": []
+          },
+          {
+            "inputs": [],
+            "outputs": [
+              1
+            ]
+          }
+        ],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 281
+          },
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "e0d37d1a2fb74634fb754108295089e0ac7e6c1079430fad3625adc67b18911d"
+      },
+      "/cellscript/settlement": {
+        "input_count": 2,
+        "lock_group_first": [
+          0,
+          1
+        ],
+        "type_groups": [],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 40
+          },
+          {
+            "kind": "opaque",
+            "bytes": 181
+          },
+          {
+            "kind": "opaque",
+            "bytes": 181
+          }
+        ],
+        "sha256": "1c6b1be1a0232aaa7c7ab81bc565fea49bcc0cc9fdea171e42efadd32ffbc5f9"
+      },
+      "/deployment": {
+        "input_count": 142,
+        "setup": true,
+        "sha256": "75d40ddec2e7632a37171630de78405dc7da89695dc0e177a846ab6ced07be27"
+      },
+      "/original/burn": {
+        "input_count": 1,
+        "lock_group_first": [
+          0
+        ],
+        "type_groups": [
+          {
+            "inputs": [
+              0
+            ],
+            "outputs": []
+          }
+        ],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 189
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "285e16173600aa67dcebc7c8bce1d45e3e8df2c6724e79e6fb1469e5fe42c060"
+      },
+      "/original/mint": {
+        "input_count": 3,
+        "lock_group_first": [
+          0,
+          1,
+          0
+        ],
+        "type_groups": [
+          {
+            "inputs": [],
+            "outputs": [
+              0
+            ]
+          }
+        ],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 189
+          },
+          {
+            "kind": "empty"
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "58aaa9b3d47e51200e239dc9ee9774f5e6b44bfe7ec96f77046af2ce70a722c2"
+      },
+      "/original/payment": {
+        "input_count": 2,
+        "lock_group_first": [
+          0,
+          1
+        ],
+        "type_groups": [],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "4dccda30591546c48cc7e7e3c66b892bc5095111093edffe11303a283b8cbea0"
+      },
+      "/original/rotate": {
+        "input_count": 2,
+        "lock_group_first": [
+          0,
+          1
+        ],
+        "type_groups": [
+          {
+            "inputs": [
+              0
+            ],
+            "outputs": []
+          },
+          {
+            "inputs": [],
+            "outputs": [
+              1
+            ]
+          }
+        ],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 281
+          },
+          {
+            "kind": "opaque",
+            "bytes": 81
+          },
+          {
+            "kind": "opaque",
+            "bytes": 18
+          }
+        ],
+        "sha256": "c7c403d69ace30d58cb42ce1ae022728f994551d2903e0d33b84aa667f077356"
+      },
+      "/original/settlement": {
+        "input_count": 2,
+        "lock_group_first": [
+          0,
+          1
+        ],
+        "type_groups": [],
+        "slots": [
+          {
+            "kind": "opaque",
+            "bytes": 40
+          },
+          {
+            "kind": "opaque",
+            "bytes": 181
+          },
+          {
+            "kind": "opaque",
+            "bytes": 181
+          }
+        ],
+        "sha256": "2dc27d492f9174058111f7b5869f1c3ba7fbbbdcf400812b151dc7e4414be48c"
+      }
+    }
+  }
+}

@@ -22,6 +22,8 @@ Until such an arrangement is established, this repository remains an independent
 
 ## What runs today
 
+[Witness handling and review](docs/WITNESS.md) · [Recorded layouts](docs/witness.json)
+
 The Type entry reads complete message-first Co-Build witnesses, selects actions by Script hash and checks MINT and BURN. The earlier nine-case experiment exercises a single extracted action separately.
 
 [Type demo](src/message.cell) · [Paired replay](docs/MESSAGES.md) · [Original entry](https://github.com/cryptape/ckb-transaction-cobuild-poc/blob/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0/contracts/transaction-cobuild-type-demo/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
