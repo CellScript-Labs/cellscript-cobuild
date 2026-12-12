@@ -18,6 +18,10 @@ A downstream Rust consumer enabling only `vm-runner` with default features disab
 
 See the [unfiled issue candidate and minimal reproducer](https://github.com/CellScript-Labs/cellscript-ickb/blob/main/docs/ISSUE_NATIVE_FEATURES.md). Test the supported library feature combinations in isolation and gate CLI-only imports consistently. The same build configuration is used by all ten initial projects.
 
+### Compiler follow-up · 2026-12-12
+
+The failure remains reproducible on this repository's compiler pin. Local compiler change `af72b53ec` separates the CLI from the native library and adds a standalone VM feature check. A separate Rust consumer with default features disabled compiled with `vm-runner` alone and could reference the compiled ProtocolBundle checker. The native feature matrix and the host build of the WASM feature passed. Recheck at a published revision before retiring the compatibility entry.
+
 ## Signing domains · High for Lock migration · Open
 
 At compiler 1f465296, use the [minimal example and three vectors](docs/ISSUE_SIGNING_DOMAINS.md) with Rust 1.97.1. Two independent BLAKE2b implementations agree on all three digests. The ordinary zero-lock helper has a different preimage and length encoding. A digest built with a byte prefix instead of the BLAKE2b personalization parameter differs in every case. A generic bounded hash operation with explicit domain and ordered resolved input reads would let authors keep this logic in source and preserve auditable evidence. This is an expressiveness request. No compiler miscompilation was observed.
