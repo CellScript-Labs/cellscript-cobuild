@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Bound CPC builders](research/bound-builder/) · Recheck each operation against the manifest, deployed Type and current unsigned transaction, including partial rotations.
+
 [Typed signing arguments](research/typed-arguments/) · Two fresh deployments reject a changed signing domain even when its padded digest stays identical.
 
 [Appending a second signed segment](research/segment-coverage/) · The checker reconstructs all three Co-Build modes and rejects a changed seal even when its message digest stays fixed.

@@ -1,0 +1,63 @@
+--- a/research/signing-stages/src/bundle.rs
++++ b/research/signing-stages/src/bundle.rs
+@@ -87 +87 @@
+-    ) -> Result<Vec<(Preparation, ProtocolBundleMaterializationEvidence)>> {
++    ) -> Result<Vec<(Preparation, ProtocolBundleMaterializationEvidence, signing::SigningSites)>> {
+@@ -179 +179,16 @@
+-            preparations.push((protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?, ev));
++            let prep = protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?;
++            let (admitted, mode, other) = match prep.artifact_assurance {
++                "compiled-source" => (&dev.bundle_hash, "developer", "architect"),
++                "independent" => (&arch.bundle_hash, "architect", "developer"),
++                _ => bail!("unexpected assurance mode"),
++            };
++            let manifest = |name| fs::read(self.dir.join(format!("{name}-sdk/cellscript-builder-manifest.json")));
++            let bytes = manifest(mode)?;
++            ensure!(prep.signing_sites(admitted, "receipt", &manifest(other)?).is_err());
++            ensure!(prep.signing_sites(admitted, "other", &bytes).is_err());
++            let mut edited: Value = serde_json::from_slice(&bytes)?;
++            edited["signing_transcripts"][0]["constraints"]["prefix"]["length"] = json!(31);
++            ensure!(prep.signing_sites(admitted, "receipt", &serde_json::to_vec(&edited)?).is_err());
++            let sites = prep.signing_sites(admitted, "receipt", &bytes)?;
++            ensure!(sites.sites() == self.metadata.runtime.signing_transcripts);
++            preparations.push((prep, ev, sites));
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -130,0 +131 @@
++    sites: &'a cellscript_ckb_adapter::signing::SigningSites,
+@@ -160,0 +162 @@
++            signing_sites: self.sites,
+@@ -206 +208 @@
+-            let site = &self.build.metadata.runtime.signing_transcripts[0];
++            let site = &self.sites.sites()[0];
+@@ -253 +255 @@
+-            r.request.check_packed_site(&self.build.metadata.runtime.signing_transcripts[0], tx)?;
++            r.request.check_packed_site(&self.sites.sites()[0], tx)?;
+@@ -279,0 +282 @@
++                signing_sites: self.sites,
+@@ -428 +431 @@
+-            for (prep, materialization) in &preps {
++            for (prep, materialization, sites) in &preps {
+@@ -433,0 +437 @@
++                    sites,
+@@ -439,0 +444,2 @@
++                let swapped = Review { sites: &preps[usize::from(prep == &preps[0].0)].2, script: review.script.clone(), ..review };
++                ensure!(swapped.plan().is_err());
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -12 +12 @@
+-        let (prep, materialization) = preparations
++        let (prep, materialization, sites) = preparations
+@@ -14 +14 @@
+-            .find(|(p, _)| p.artifact_assurance == self.prep.artifact_assurance)
++            .find(|(p, _, _)| p.artifact_assurance == self.prep.artifact_assurance)
+@@ -16 +16,3 @@
+-        let old = Review { prep, materialization, unsigned: &partial, placeholders: &widths, script: self.script.clone(), ..*self };
++        let stale = Review { prep, materialization, unsigned: &partial, placeholders: &widths, script: self.script.clone(), ..*self };
++        ensure!(stale.plan().is_err());
++        let old = Review { prep, materialization, sites, unsigned: &partial, placeholders: &widths, script: self.script.clone(), ..*self };
+--- a/research/signing-stages/src/main.rs
++++ b/research/signing-stages/src/main.rs
+@@ -198 +198 @@
+-        let preps: Vec<_> = build.prepare(&ctx, &parent, &tx, &ty, mint)?.into_iter().map(|(p, _)| p).collect();
++        let preps: Vec<_> = build.prepare(&ctx, &parent, &tx, &ty, mint)?.into_iter().map(|(p, _, _)| p).collect();

@@ -1,5 +1,15 @@
 # CellScript feedback · Transaction Co-Build
 
+## High · Signing operation and deployment identity
+
+At 3dc1e234e the application selected a hash site. A valid argument
+check by itself could not show that this site came from the transaction's
+admitted builder. Try exchanging the Developer and Architect manifests
+or using a full preparation's sites during a partial rotation. The
+[7a95f19b0 replay](research/bound-builder/) requires both substitutions
+to fail. It also checks a changed argument width and a different artifact
+name. Keep the local bundle admission hash separate from the report.
+
 ## High · A matching digest can hide a changed domain length
 
 At 7c593a89b the signer had to check the source literal independently.
