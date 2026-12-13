@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[SDK checks before and after signing](research/checked-dispatch/) · Two CPC trials compare 44 signed reviews with the final Type executions.
+
 [CPC signer preflight](research/preflight-cpc/) · Two new deployments check the actual verifier and next owner before each signing request.
 
 [CPC signature layout](research/compact-cpc/) · One checked helper dispatches both algorithms. Ten byte-matched CKB-VM cases save 5,773 to 29,184 cycles each. Two isolated deployments exercise the new parent.

@@ -1,0 +1,77 @@
+--- a/research/signing-stages/Cargo.toml
++++ b/research/signing-stages/Cargo.toml
+@@ -32,2 +32,9 @@
+ [features]
+ cpc = []
++
++# Instrumented local execution steps each instruction in the host driver.
++[profile.dev.package.cobuild-signing-stages]
++opt-level = 2
++
++[profile.dev.package.ckb-vm]
++opt-level = 2
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -5,6 +5,6 @@
+     ProtocolBundleLiveCellObservation, ProtocolBundleMaterializationEvidence as Materialization,
+     signing::{
+-        Authority, Frame, Mode, Read, Request, SigningMessage, Response, Seal, Session, Transcript, Writer,
+-        cpc::{Member, Plan, Policy, Rotation, SealEncoding, Transition},
++        Authority, Mode, Request, SigningMessage, Response, Seal, Session, Writer,
++        cpc::{Member, Plan, Policy, Rotation, SealEncoding, Transition, secp_wallet_transcript},
+     },
+ };
+@@ -162,5 +162,5 @@
+ }
+ impl Review<'_> {
+-    fn plan(&self) -> Result<Plan> {
++    fn with_transition<R>(&self, review: impl FnOnce(&Transition<'_>) -> Result<R>) -> Result<R> {
+         let tx = self.unsigned;
+         let out_point = tx.inputs().get(0).context("policy input")?.previous_output();
+@@ -191,5 +191,9 @@
+             input: &input,
+         };
+-        let plan = transition.resolve(self.prep, tx, decode)?;
++        review(&transition)
++    }
++
++    fn plan(&self) -> Result<Plan> {
++        let plan = self.with_transition(|t| t.resolve(self.prep, self.unsigned, decode))?;
+         ensure!(plan.writers.iter().map(|w| w.seal.maximum).eq(WIDTHS[self.step].iter().copied()));
+         for m in &plan.approvals {
+@@ -206,6 +210,4 @@
+         let tx = self.unsigned;
+         let mut writers = self.plan()?.writers;
+-        let first = tx.witnesses().get(0).unwrap().raw_data();
+-        let prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat();
+         writers.push(Writer {
+             owner: self.owners[0],
+@@ -215,10 +217,5 @@
+             interface: self.build.interface,
+             executable: decode_hex(SECP)?.try_into().unwrap(),
+-            transcript: Transcript {
+-                mode: Mode::Blake2b256 { personalization: b"ckb-default-hash".to_vec() },
+-                prefix,
+-                reads: vec![Read::Witness { slot: 1, frame: Frame::U64Le }],
+-                suffix: vec![],
+-            },
++            transcript: secp_wallet_transcript(tx)?,
+             seal: Seal { slot: 0, offset: 0, placeholder: 65, minimum: 65, maximum: 65 },
+             after: Default::default(),
+@@ -385,5 +382,7 @@
+         reordered.reverse();
+         reordered.push(wallet.clone());
+-        let result = new()?.resume(reordered)?.finish()?;
++        let restored = new()?.resume(reordered)?;
++        self.signed(&restored, lane)?;
++        let result = restored.finish()?;
+         ensure!(result.data().as_slice() == live.finish()?.data().as_slice());
+         let first = &plan.writers[0];
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -54,4 +54,5 @@
+             extended.submit(self.respond(ready.remove(0), source, &extended, "extended")?)?;
+         }
++        self.signed(&extended, "extended")?;
+         ensure!(expected.data().as_slice() == extended.finish()?.data().as_slice());
+         Ok(())

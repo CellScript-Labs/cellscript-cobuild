@@ -372,3 +372,21 @@ including the wallet check. That cost and the required order are specific
 to this diagnostic. Retain independent final execution. A general SDK
 needs an authenticated way to select a branch before dispatch and
 recheck its assumptions after the real proof changes the witness.
+
+## Recheck the signed witness after wallet dispatch
+
+**High.** At [4b653752c](research/preflight-cpc/compiler.rev) the
+application constructed the probe and wallet message. Repeat a
+four-member rotation with a compact initial reservation, restore the
+approvals and apply the wallet signature. The policy digest stays the
+same while the packed transaction changes. Reusing the wallet probe as
+the final observation would miss this change.
+
+At [8774afd8b](research/checked-dispatch/compiler.rev) the adapter builds
+the probe and the standard wallet transcript. It rejects the earlier
+transaction hash at signed review. The [two trials](research/checked-dispatch/)
+checked 152 dispatches and matched all 44 signed reviews to the final
+Type executions. Retain separate final authorization and authenticate
+the loaded programs in the observer. This result covers the single-Cell
+unanimous policy. Other policies need their own executable evidence for
+branch selection.
