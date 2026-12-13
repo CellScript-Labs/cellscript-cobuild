@@ -1,0 +1,29 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -67 +67 @@
+-fn digest(tx: &TransactionView, ty: &packed::Script) -> Hash {
++pub(crate) fn digest(tx: &TransactionView, ty: &packed::Script) -> Hash {
+@@ -493,0 +494 @@
++        groups::watch::measure(&ctx, &signed, &ty, name, 0, &logs)?;
+--- a/research/signing-stages/src/cpc/controls.rs
++++ b/research/signing-stages/src/cpc/controls.rs
+@@ -40,0 +41,3 @@
++        if !wallet {
++            groups::watch::measure(self.ctx, &candidate, self.ty, label, i8::try_from(exit)?, &[])?;
++        }
+--- a/research/signing-stages/src/groups.rs
++++ b/research/signing-stages/src/groups.rs
+@@ -8,0 +9 @@
++pub mod watch;
+--- a/target/stages/cellscript/tests/support/cost_trace.rs
++++ b/target/stages/cellscript/tests/support/cost_trace.rs
+@@ -141,0 +142,5 @@
++        let args = args.inspect(|item| {
++            if self.id != 0 {
++                if let Ok(bytes) = item { super::watch::argument(self.id, bytes); }
++            }
++        });
+@@ -162,0 +168,3 @@
++            if self.id == 0 && self.generation == 0 {
++                super::watch::step(&mut self.machine, pc)?;
++            }

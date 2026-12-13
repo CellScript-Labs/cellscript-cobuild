@@ -1,5 +1,16 @@
 # CellScript feedback · Transaction Co-Build
 
+## High · One reviewed digest can reach several independent verifiers
+
+At 4b653752c run the [two-chain CPC replay](research/executed-cpc/).
+Four approval calls for each rotation consume the same digest. Checking
+the digest alone cannot establish which authority was tried, the proof
+extent or the point of failure. Both replays observe 103, 96, 104 and 96
+proof bytes in order. Replacing each proof separately stops after one,
+two, three or four calls. The Type rejects all four with 48. The current
+observer requires an unambiguous helper and an explicit policy mapping.
+Keep signer and verifier identity separate from message identity.
+
 ## High · Wallet review disappeared when the verifier owned the message
 
 At 995ca5b1a, generate a TypeScript builder for the [external approval](research/direct-approval/approval/).
