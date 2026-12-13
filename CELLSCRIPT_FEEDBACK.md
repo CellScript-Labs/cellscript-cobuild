@@ -176,3 +176,15 @@ Run `./research/signing-stages/replay.sh --cpc`. Changing the last reservation i
 Reserve one byte per policy proof for a four-party [joint rotation](research/signing-stages/cpc/#what-happens-when-a-seal-changes-size). The wallet must commit to the final 342-byte extra, including the 322-byte lock. The original planner required a 322-byte reservation. Its general signing session rejected any witness read when a seal could resize. The new planner takes explicit reservations. A logical framed witness read resolves the serialized position and current length only after the required writers finish. The response includes the exact packed transcript. A changed coordinate requires renewed approval even if the message hash happens to match.
 
 Run `./research/signing-stages/replay.sh --cpc`. The [new signed examples](research/signing-stages/cpc/#compact-and-full-width-preparations) compare two reservations and both assurance modes per transaction. Every preparation produces the same final bytes for its transaction. This profile has one length-framed extra. Interleaved framing, direct messages and variable-width verifier formats still need separate coverage.
+
+### Resolved signer review and relocation (P2)
+
+The [mixed replay](research/resolved-coverage/README.md) at 9821163c6
+reproduces five independently recovered digests with exact resolved
+inputs. Running it from a second temporary directory changed both
+materialization hashes and their derived review bindings. Only
+`source_units[0].path` and `source_hash` changed in the native metadata.
+An archive should distinguish reproducible semantic coverage from the
+specific checkout used for admission. Recompute and validate the full local
+binding on each run. A future portable provenance representation should
+retain owner and content checks before claiming cross-checkout equality.

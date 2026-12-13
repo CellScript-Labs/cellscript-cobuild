@@ -1,0 +1,49 @@
+--- a/research/mixed-bundle/src/main.rs
++++ b/research/mixed-bundle/src/main.rs
+@@ -2,0 +3 @@
++mod coverage;
+@@ -72,4 +73,4 @@
+-    let arg = std::env::args().nth(1);
+-    if matches!(arg.as_deref(), Some("stream-build" | "stream")) {
+-        for (profile, index) in [("stream-native", 2), ("stream-extra", 3)] {
+-            run(profile, "stream", index, arg.as_deref() == Some("stream-build"));
++    let build = std::env::args().nth(1).as_deref() == Some("build");
++    if build {
++        for (profile, source, index) in [("extra", "extra", 5), ("custom", "message", 3), ("mixed", "native", 4)] {
++            run(profile, source, index, true);
+@@ -77,5 +78,2 @@
+-        return;
+-    }
+-    let build = arg.as_deref() == Some("build");
+-    for (profile, source, index) in [("extra", "extra", 5), ("custom", "message", 3), ("mixed", "native", 4)] {
+-        run(profile, source, index, build);
++    } else {
++        run("mixed", "native", 4, false);
+@@ -118,9 +116,4 @@
+-        if streaming {
+-            fs::write(work.join("receipt.elf"), elf).unwrap();
+-            return;
+-        }
+-        if profile == "custom" {
+-            assert_ne!(hash(elf), saved["code_hashes"][index]);
+-            assert_eq!(digest, "0x2e41ac5db3e2d580a424f05c06aa61af879febb976f5cb6cefb2def32dff2f2b");
+-        } else {
+-            assert_eq!(digest, saved["sha256"][index]);
++        fs::create_dir_all("target/artifacts").unwrap();
++        fs::write(format!("target/artifacts/{source}.elf"), elf).unwrap();
++        if native {
++            fs::write("target/artifacts/native.elf.meta.json", metadata).unwrap();
+@@ -128 +120,0 @@
+-        fs::write(work.join("receipt.elf"), elf).unwrap();
+@@ -303,0 +296 @@
++        coverage::compare(work, name, &original, parent, None);
+@@ -329,0 +323 @@
++    coverage::compare(work, name, &original, parent, Some((&da, &db)));
+--- a/research/mixed-bundle/Cargo.toml
++++ b/research/mixed-bundle/Cargo.toml
+@@ -13,0 +14 @@
++cellscript-artifact-checker = { path = "../../target/mixed-deps/cellscript/crates/cellscript-artifact-checker" }
+--- a/research/mixed-bundle/Cargo.lock
++++ b/research/mixed-bundle/Cargo.lock
+@@ -841,0 +842 @@
++ "cellscript-artifact-checker",
