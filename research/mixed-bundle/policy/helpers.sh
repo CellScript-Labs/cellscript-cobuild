@@ -33,6 +33,7 @@ CELL
       ' "$file"
     fi
   fi
+  if [[ ${1:-} == --sources-only ]]; then continue; fi
   (
     cd "$dir"
     "$cli" lock

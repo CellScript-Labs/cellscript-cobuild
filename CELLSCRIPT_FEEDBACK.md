@@ -120,3 +120,7 @@ After the [shared-slot replay](research/mixed-bundle/policy/README.md), run [hel
 ## Same positional layout under changed meaning · High for client integration · 6e4438686
 
 Run [the identity comparison](research/mixed-bundle/policy/identity.mjs) after building both SDKs. For the same number and group keys, a byte count and a last-byte index give the same CSPOL payload with the same action tags. All four reviewed identity hashes change. The application rejects a mismatch on any one field before encoding. Retain explicit interface, typed semantics, runtime ABI and deployment checks across upgrades. This is a client obligation demonstrated on a candidate build. No incorrect Checker admission was observed.
+
+## E2101 retest · Fixed admission at b52e7e278 · Medium residual cost
+
+Run [the retained helper replay](research/mixed-bundle/policy/retained/). The policy transaction read list omitted `CkbWitnessCount`. The correction admits the retained function and preserves the inline deployment bytes. Both helper placements reproduce mint, single-holder rotation and burn with all five negative controls. Sharing the count saves 40 ELF bytes and eight cycles per Type group against duplicating it. The retained function still costs 256 stack bytes, 88 ELF bytes and 62–78 cycles per Type group over inline code. Track frame allocation and call overhead separately from the corrected admission rule. Keep precise operation diagnostics for other unsupported calls open.

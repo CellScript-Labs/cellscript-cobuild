@@ -1,0 +1,126 @@
+{
+  "current": {
+    "policy": {
+      "schema": "cellscript-policy-artifact-v2",
+      "declaration": {
+        "name": "stream-policy",
+        "context": {
+          "kind": "type-group"
+        },
+        "bindings": "transaction-absolute",
+        "coverage": "action-defined",
+        "dispatch": "policy-witness-v1",
+        "actions": [
+          {
+            "tag": 10,
+            "action": "mint"
+          },
+          {
+            "tag": 20,
+            "action": "burn"
+          }
+        ]
+      },
+      "max_records": 8,
+      "max_witness_bytes": 4096,
+      "payload_abi": "cellscript-policy-witness-v1",
+      "placement_abi": "cellscript-policy-witnessargs-input-type-v1",
+      "placement_field": "input_type",
+      "placement_source": "group-input[0]-or-output[0]-if-no-inputs"
+    },
+    "parameter": "length",
+    "identity": {
+      "interface_hash": "e2d0de96f8867197e60c5ebb229a74242e5348c515babd522e9b4d1b2f9b6448",
+      "typed_semantics_hash": "69b359a8cf9ebfd6572526cde5cec20ce4780f14b1aa2296d70c573df4da5ad4",
+      "runtime_abi_hash": "c3e78e7decbaa32fc46a3f669851ce4d2537b8c370506ea7d8f5be4d9dfe7225",
+      "artifact_hash": "89455dd108d642de8708f43e059b0f68fb76abefcc55c4066572047e0dadfe68"
+    },
+    "proof_records": 30,
+    "effects": {
+      "mint": {
+        "context_reads": [
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "witness"
+          }
+        ],
+        "lifecycle_ops": [],
+        "process_ops": []
+      },
+      "burn": {
+        "context_reads": [
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "witness"
+          }
+        ],
+        "lifecycle_ops": [],
+        "process_ops": []
+      }
+    }
+  }
+}
