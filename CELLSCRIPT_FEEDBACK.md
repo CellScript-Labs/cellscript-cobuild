@@ -337,3 +337,14 @@ The generated `reviewResolvedLockMessage` accepts authenticated input
 records and an explicit profile. Five complete Rust traces and twenty segment records matched. Sixty changes to signer, OutPoint or personalization were detected in each mode.
 Keep the independent Rust comparisons when changing serialization or
 normalization. Wallets still own the trust decision for resolved cells.
+
+## Bind request kind alongside the complete CPC operation
+
+**High, checked at [e4e1b0984](research/typed-cpc/compiler.rev).** Under
+the former single-variant builder, applications indexed packed operands
+directly. Once a raw operation can coexist with a gather, the operation
+index alone does not identify the policy message. The [pinned replay](research/typed-cpc/)
+requires a packed operation at the expected helper and rejects missing
+tags and a complete raw replacement. Ten transitions succeeded and
+44 controls failed on two new development chains. Regenerate the
+manifest with the compiler and verify the full operation before signing.

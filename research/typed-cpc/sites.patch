@@ -1,0 +1,63 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -228,7 +228,7 @@
+         let i = request.writer;
+         let plan = self.plan()?;
+         if i < plan.approvals.len() {
+-            let site = &self.sites.sites()[0];
++            let site = self.sites.sites()[0].packed().context("expected a packed CPC digest")?;
+             ensure!(site.entry == "helper:policy_digest");
+             request.check_packed_site(site, self.unsigned)?;
+             ensure!(request.transcript.prefix == self.script.calc_script_hash().as_slice());
+@@ -277,7 +277,7 @@
+             ensure!(lock(tx, 0)?.as_ref() == r.seal);
+             ensure!(r.request.message.digest()? == message(tx, 0)? && recovered(r.request.message.digest()?, &r.seal)? == self.owners[0]);
+         } else {
+-            r.request.check_packed_site(&self.sites.sites()[0], tx)?;
++            r.request.check_packed_site(self.sites.sites()[0].packed().context("expected a packed CPC digest")?, tx)?;
+             let hash = digest(tx, &self.script);
+             ensure!(r.request.message.digest()? == hash);
+             check(&self.plan()?.approvals[r.request.writer], hash, &r.seal)?;
+--- a/research/signing-stages/src/bundle.rs
++++ b/research/signing-stages/src/bundle.rs
+@@ -189,6 +189,17 @@
+             let mut edited: Value = serde_json::from_slice(&bytes)?;
+             edited["signing_transcripts"][0]["constraints"]["prefix"]["length"] = json!(31);
+             ensure!(prep.signing_sites(admitted, "receipt", &serde_json::to_vec(&edited)?).is_err());
++            let mut tags: Value = serde_json::from_slice(&bytes)?;
++            let op = &tags["signing_transcripts"][0];
++            ensure!(op["kind"] == "packed");
++            let raw = json!({
++                "kind": "raw-without-cell-deps", "profile": "cellscript-raw-without-cell-deps-blake2b-256-v1",
++                "entry": op["entry"], "block": op["block"], "operation": op["operation"], "digest": op["digest"],
++            });
++            tags["signing_transcripts"][0].as_object_mut().unwrap().remove("kind");
++            ensure!(prep.signing_sites(admitted, "receipt", &serde_json::to_vec(&tags)?).is_err());
++            tags["signing_transcripts"][0] = raw;
++            ensure!(prep.signing_sites(admitted, "receipt", &serde_json::to_vec(&tags)?).is_err());
+             let sites = prep.signing_sites(admitted, "receipt", &bytes)?;
+             ensure!(sites.sites() == self.metadata.runtime.signing_transcripts);
+             preparations.push((prep, ev, sites));
+--- a/research/signing-stages/cpc/check.mjs
++++ b/research/signing-stages/cpc/check.mjs
+@@ -1,10 +1,11 @@
+ // SPDX-License-Identifier: MIT
+ import assert from 'node:assert/strict'
+ import { readFileSync } from 'node:fs'
+-import { encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, reviewSigningMessage, signingTranscripts } from './src/index.ts'
++import { reviewRawTransactionSite, encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, reviewSigningMessage, signingTranscripts } from './src/index.ts'
+
+ const load = file => JSON.parse(readFileSync(file, 'utf8'))
+ assert.equal(signingTranscripts.length, 1)
++assert.equal(signingTranscripts[0].kind, 'packed')
+ assert.equal(signingTranscripts[0].entry, 'helper:policy_digest')
+ assert.deepEqual(signingTranscripts, load('cellscript-builder-manifest.json').signing_transcripts)
+ const vectors = load('../../vector.json')
+@@ -24,6 +25,7 @@
+   assert.notEqual(omitted.descriptor, commitment)
+   assert.notDeepEqual(omitted.message, message)
+   const identity = Buffer.from(script, 'hex')
++  assert.throws(() => reviewRawTransactionSite(0, tx, [], identity), /Expected a raw transaction operation/)
+   const start = tx.readUInt32LE(4)
+   const end = tx.readUInt32LE(8)
+   assert.equal(start, 12)
