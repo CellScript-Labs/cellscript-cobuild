@@ -4,6 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 lab="$PWD/research/signing-transcript"
 pin=$(cat "$lab/compiler.rev")
+unset GTP_REVIEW
+case ${1:-} in
+    --review) pin=$(cat research/signing-stages/cpc/compiler.rev)
+        export GTP_REVIEW=1 ;;
+    --record|"") ;;
+    *) exit 2 ;;
+esac
 [[ $pin =~ ^[0-9a-f]{40}$ ]]
 work="$PWD/target/transcript/$pin"
 mkdir -p "$work"
@@ -32,7 +39,9 @@ cd "$run/cellscript"
 cargo test --locked --target-dir "$work/cargo" -p cellscript --test transcript_replay \
     replay -- --exact --nocapture | tee "$work/result.log"
 grep -Fq 'test result: ok. 1 passed;' "$work/result.log"
-if [[ ${1:-} == --record ]]; then
+if [[ ${1:-} == --review ]]; then
+    node "$lab/review.mjs" "$work/measurements.json" "$lab/measurements.json"
+elif [[ ${1:-} == --record ]]; then
     cp "$work/measurements.json" "$lab/measurements.json"
 else
     cmp "$lab/measurements.json" "$work/measurements.json"

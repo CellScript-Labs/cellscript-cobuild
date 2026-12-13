@@ -8,10 +8,10 @@ const DOMAIN: &[u8] = b"cs-approval-v1";
 fn args(tx: &TransactionView, i: usize) -> Result<packed::WitnessArgs> {
     Ok(packed::WitnessArgs::from_slice(&tx.witnesses().get(i).context("slot")?.raw_data())?)
 }
-fn lock(tx: &TransactionView, i: usize) -> Result<Bytes> {
+pub(super) fn lock(tx: &TransactionView, i: usize) -> Result<Bytes> {
     Ok(args(tx, i)?.lock().to_opt().context("seal")?.raw_data())
 }
-fn replace(tx: &TransactionView, i: usize, seal: Vec<u8>) -> Result<TransactionView> {
+pub(super) fn replace(tx: &TransactionView, i: usize, seal: Vec<u8>) -> Result<TransactionView> {
     let mut witnesses: Vec<_> = tx.witnesses().into_iter().collect();
     let arg = args(tx, i)?.as_builder().lock(Some(Bytes::from(seal)).pack()).build();
     witnesses[i] = arg.as_bytes().pack();
@@ -19,7 +19,7 @@ fn replace(tx: &TransactionView, i: usize, seal: Vec<u8>) -> Result<TransactionV
 }
 
 // Independent message construction for this fixture's singleton input groups.
-fn message(tx: &TransactionView, i: usize) -> Result<[u8; 32]> {
+pub(super) fn message(tx: &TransactionView, i: usize) -> Result<[u8; 32]> {
     if i == 2 {
         let mut digest = [0; 32];
         let mut hash = blake2b_ref::Blake2bBuilder::new(32).personal(DOMAIN).build();
@@ -40,11 +40,11 @@ fn message(tx: &TransactionView, i: usize) -> Result<[u8; 32]> {
     Ok(ckb_hash(&preimage))
 }
 
-fn sign(digest: [u8; 32], key: &SecretKey) -> Vec<u8> {
+pub(super) fn sign(digest: [u8; 32], key: &SecretKey) -> Vec<u8> {
     let (id, sig) = Secp256k1::new().sign_ecdsa_recoverable(&Message::from_digest(digest), key).serialize_compact();
     [sig.as_slice(), &[i32::from(id) as u8]].concat()
 }
-fn recovered(digest: [u8; 32], seal: &[u8]) -> Result<[u8; 32]> {
+pub(super) fn recovered(digest: [u8; 32], seal: &[u8]) -> Result<[u8; 32]> {
     ensure!(seal.len() == 65);
     let sig = RecoverableSignature::from_compact(&seal[..64], RecoveryId::try_from(i32::from(seal[64]))?)?;
     let secp = Secp256k1::new();

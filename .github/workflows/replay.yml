@@ -60,6 +60,7 @@ jobs:
           node-version: "22.18.0"
       - run: rustup toolchain install 1.97.1 --profile minimal
       - run: ./research/signing-transcript/node.sh
+      - run: ./research/signing-transcript/replay.sh --review
 
   signing-stages:
     runs-on: ubuntu-24.04
@@ -76,3 +77,4 @@ jobs:
           node-version: "22.18.0"
       - run: rustup toolchain install 1.97.1 --profile minimal
       - run: ./research/signing-stages/replay.sh
+      - run: ./research/signing-stages/replay.sh --cpc

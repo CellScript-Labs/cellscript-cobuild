@@ -2,6 +2,8 @@
 
 This [#145](https://github.com/CellScript-Labs/CellScript/issues/145) experiment issues a new receipt on a local CKB chain. Two ordinary secp256k1 Lock groups co-sign its issuance. A separate approver signs the packed raw transaction. The holder can retire it alone. The original Co-Build Lock and its OTX rules remain outside this experiment.
 
+The [Cryptographic Policy Cell experiment](cpc/) uses the same two assurance modes with changing membership and algorithm policy. Its approvals precede the wallet signature.
+
 ## Who authorizes which bytes
 
 1. The [Type](approval/src/main.cell) verifies the addressed CSARG operation, group counts and the exact extra WitnessArgs layout on issuance. The approval covers the packed raw transaction under BLAKE2b-256 personalization `cs-approval-v1`. The Type takes the authorized key hash from its own 32-byte args and delegates recoverable ECDSA verification to the [pinned Fiber auth binary](https://github.com/nervosnetwork/fiber-scripts/blob/6bfcebfb62f2eee2af2cec881eaa795595268c58/deps/auth) through SPAWN and WAIT. It checks the 20-byte owner prefix and requires zero padding. The upstream binary stays external.

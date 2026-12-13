@@ -144,3 +144,17 @@ This is an observable source-level distinction. The experiment found no optimize
 The [ten-line reproducer](research/signing-stages/dynamic-prefix.cell) constructs a prefix by appending 32 bytes before calling the native personalized hash. Place it in the [approval package](research/signing-stages/approval/) in a scratch directory, remove the unused external verifier section, then run `cellc lock` and `cellc build --entry-action verify --frozen --artifact-assurance independent`. Expected a checked 32-byte prefix. Observed E2400 / V2420, a write without private stack provenance at 0x103f0. The [signed experiment](research/signing-stages/) initially encountered the same diagnostic at 0x10cc4 when it constructed the verifier payload inside the function that also computed the digest.
 
 The archived implementation isolates the digest in a private helper. The checker remains enabled. Emit guarded stack stores with an independently recognizable lower and upper bound for every scalar width. Test exact capacity and the first excess element with optimizations on and off. Keep original deployment identities and receipts when retesting.
+
+**Retest at 071337a02.** The compiler now bounds scalar vector writes at the write address after control-flow joins. All 21 structured vector tests pass. The [CPC Type](research/signing-stages/cpc/src/main.cell) constructs its prefix and external verifier payloads in loops with independent checking. Both deployments completed all five steps.
+
+## Wallet review · High · Corrected for packed reads at 871f2c9e5
+
+At 2cb110a2f a generated builder could compute a digest but offered no ordered coverage review or canonical descriptor hash. A short domain and a zero-padded domain can have identical digests. A wallet needs to distinguish the two requests. Run `./research/signing-transcript/replay.sh --review` and `./research/signing-stages/replay.sh --cpc`. The generated review agrees with Rust on 152 digest cases and ten signed CPC steps. It reports the complement of direct packed reads. Prefix and suffix provenance, the active policy, signer rights and deployment identity still require separate checks. Bind those inputs to the prepared transaction before requesting a signature.
+
+## Explicit default domain · Medium · 871f2c9e5
+
+Use the [matched replay](research/signing-transcript/#wallet-review-and-vm-costs-at-the-cpc-pin) with one span and an explicit constant `ckb-default-hash`. The target is the cost of the ordinary gather. All 62 pairs cost an extra 995 cycles, 369 instructions, 272 stack bytes and 1,112 ELF bytes. The syscall counts agree. Specialize only when the domain is proven constant, keeping descriptor identity, failure order and independent machine checking.
+
+## CPC authority · High integration boundary · 871f2c9e5
+
+[Rotate both keys](research/signing-stages/cpc/) and try an approval from the previous revision. The Type rejects the replay with 48. The host plan also rejects a different live input or verifier before signing. This relies on the application decoding state, authenticating the deployment and authorizing the single direction of migration. A digest descriptor alone cannot establish these facts. Keep the checked state and verifier contract available to offline reviewers. The measured profile has one input, fixed-width ECDSA and Schnorr proofs and one successor. Multiple policies, variable-length post-quantum proofs and other migration rules need independent evidence.

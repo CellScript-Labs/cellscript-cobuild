@@ -18,6 +18,8 @@ use std::{
 mod bundle;
 #[path = "../../../node/src/chain.rs"]
 mod chain;
+#[cfg(feature = "cpc")]
+mod cpc;
 mod groups;
 mod session;
 use bundle::Build;
@@ -127,7 +129,7 @@ fn start(dir: &Path) -> Result<CkbDevnet> {
 }
 fn main() -> Result<()> {
     let dir = fs::canonicalize(std::env::var("RUN_DIR")?)?;
-    let build = Build::compile(dir.join("bundle"))?;
+    let build = Build::compile(dir.join("bundle"), if cfg!(feature = "cpc") { "cpc" } else { "approval" })?;
     let auth = fs::read(std::env::var("AUTH_BIN")?)?;
     ensure!(ckb_hash_hex(&auth) == AUTH);
     let mut ctx = Vm::default();
@@ -141,6 +143,10 @@ fn main() -> Result<()> {
             packed::CellOutput::default(),
             Bytes::from(bytes),
         );
+    }
+    #[cfg(feature = "cpc")]
+    if cfg!(feature = "cpc") {
+        return cpc::run(dir, build, ctx, auth);
     }
     let mut keys = vec![];
     let mut node = None;
@@ -180,11 +186,11 @@ fn main() -> Result<()> {
         if let Some(net) = &node {
             check_live(net, &ctx, &tx)?;
         }
-        let preps = build.prepare(&ctx, &parent, &tx, &ty, mint)?;
+        let preps: Vec<_> = build.prepare(&ctx, &parent, &tx, &ty, mint)?.into_iter().map(|(p, _)| p).collect();
         let source = if node.is_some() { Source::Live(&keys) } else { Source::Saved(view(&archive[name]["tx"])?) };
         let (signed, logs) = session::run(&tx, &ctx, participants, &ty, &build, &preps, &source)?;
         let measured = ctx.verify_tx(&signed, MAX)?;
-        archive["groups"][name] = groups::measure(&ctx, &signed, &ty, measured)?;
+        archive["groups"][name] = groups::measure(&ctx, &signed, &ty, measured, usize::from(mint))?;
         let exact = rpc(&signed)?;
         if mint {
             fs::write(

@@ -43,9 +43,27 @@ domain messages, the explicit personalized operation costs **995 more
 fixture cycles and 1,112 additional ELF bytes** than the fixed default
 gather on identical inputs. Each operation reads the same one span. The
 [152 measurements](measurements.json) report fixture cycles for accepted
-transactions, ELF size, SHA-256 identities and descriptor hash. Instruction
-and stack deltas for this comparison are unmeasured. Actual authorization
-and legacy protocol verification costs are outside these neutral fixtures.
+transactions, ELF size, SHA-256 identities and descriptor hash. The original pin did
+not measure instruction or stack deltas. Actual authorization and legacy
+protocol verification costs are outside these neutral fixtures.
+
+### Wallet review and VM costs at the CPC pin
+
+Run `./research/signing-transcript/replay.sh --review` from the repository
+root. At the [CPC compiler revision](../signing-stages/cpc/compiler.rev)
+the generated wallet review reproduces the Rust descriptor hash, direct
+reads and excluded ranges. The [comparison](review.mjs) checks the original
+152 records, the SHA-256 of the full trace report and every matched pair.
+Find the report under `target/transcript/<compiler revision>/measurements.json`.
+The original reproduction command and measurements stay pinned.
+
+All 62 matched Type groups used 369 more instructions, 272 more observed
+stack bytes and the same number of touched guest page bytes. The extra
+995 cycles split into 717 instruction cycles and 278 scheduling and loading
+cycles. Syscall counts and synchronous syscall cycles agree. The observed
+1,112 extra ELF bytes and the execution costs miss the [budget](BUDGET.md).
+Page coverage measures guest pages touched during execution. It gives no
+host memory or concurrent VM peak.
 
 ## Signed policy
 

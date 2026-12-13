@@ -14,6 +14,7 @@ pub struct Build {
     pub elf: Vec<u8>,
     pub interface: [u8; 32],
     pub metadata: cellscript::CompileMetadata,
+    package: &'static str,
     identity: Value,
     dir: PathBuf,
 }
@@ -35,11 +36,11 @@ fn cell(tx: &Value, i: usize) -> Result<Value> {
     "capacity":number(&out["capacity"])?,"lock":out["lock"],"type":out["type"],"data":data}))
 }
 impl Build {
-    pub fn compile(dir: PathBuf) -> Result<Self> {
-        let path = dir.join("approval");
+    pub fn compile(dir: PathBuf, package: &'static str) -> Result<Self> {
+        let path = dir.join(package);
         fs::create_dir_all(path.join("src"))?;
         for file in ["src/main.cell", "Cell.toml", "Cell.lock"] {
-            fs::copy(Path::new(LAB).join("approval").join(file), path.join(file))?;
+            fs::copy(Path::new(LAB).join(package).join(file), path.join(file))?;
         }
         let root = camino::Utf8Path::from_path(&path).context("path")?;
         let entry = EntrySelection::Action("verify".into());
@@ -68,7 +69,7 @@ impl Build {
         let identity = json!({"id":"receipt","package_coordinate":module.package_coordinate(),"lock_node_id":module.lock_node_identity(),
             "entry":{"kind":"action","name":"verify"},"script_role":"type"});
         let interface = hex::decode(ordinary["interface_hash"].as_str().context("interface")?)?.try_into().expect("digest");
-        Ok(Self { elf: elf.to_vec(), interface, metadata: module.metadata().clone(), identity, dir })
+        Ok(Self { package, elf: elf.to_vec(), interface, metadata: module.metadata().clone(), identity, dir })
     }
     pub fn entry(&self, ty: &Value, mint: bool) -> Result<Vec<u8>> {
         Ok(self.metadata.actions[0].entry_witness_args(&[
@@ -76,7 +77,14 @@ impl Build {
             EntryWitnessArg::U32(if mint { 1 } else { 2 }),
         ])?)
     }
-    pub fn prepare(&self, ctx: &Vm, parent: &Value, tx: &TransactionView, ty: &Value, mint: bool) -> Result<Vec<Preparation>> {
+    pub fn prepare(
+        &self,
+        ctx: &Vm,
+        parent: &Value,
+        tx: &TransactionView,
+        ty: &Value,
+        mint: bool,
+    ) -> Result<Vec<(Preparation, ProtocolBundleMaterializationEvidence)>> {
         let rpc = rpc(tx)?;
         let mut inputs = vec![];
         let mut live = vec![];
@@ -96,13 +104,19 @@ impl Build {
             .iter()
             .map(|d| Ok(json!({"out_point":point(&d["out_point"])?,"dep_type":"code"})))
             .collect::<Result<Vec<_>>>()?;
-        let (name, location, ins, outs) = if mint {
+        let (name, location, ins, outs) = if self.package == "cpc" {
+            if mint {
+                ("initialize", "output", vec!["funding"], vec!["policy"])
+            } else {
+                ("rotate", "input", vec!["policy"], vec!["successor"])
+            }
+        } else if mint {
             ("mint", "output", vec!["owner", "peer"], vec!["receipt", "refund"])
         } else {
             ("burn", "input", vec!["receipt"], vec!["owner"])
         };
         let recipe = json!({"roots":[name],"actions":{(name):{"inputs":ins,"outputs":outs,
-           "entry":{"entry":self.identity["entry"],"location":location,"port":"receipt","script_role":"type","script":ty}}}});
+           "entry":{"entry":self.identity["entry"],"location":location,"port":if self.package=="cpc" {"policy"} else {"receipt"},"script_role":"type","script":ty}}}});
         let plan = serde_json::from_value::<Recipe>(recipe)?.plan()?;
         let roles =
             |ports: Vec<&str>, cells: Vec<Value>| ports.into_iter().zip(cells).map(|(p, c)| (RecipeRole::new(name, p), c)).collect();
@@ -132,7 +146,7 @@ impl Build {
             item["deployment"] =
                 json!({"network":network(),"artifact_hash":hex::encode(ckb_hash(&self.elf)),"script":ty,"code_cell_dep":deps[3]});
             if mode == "developer" {
-                item["compiled_source"] = json!({"package":"approval","environment":"dev"});
+                item["compiled_source"] = json!({"package":self.package,"environment":"dev"});
             } else {
                 item["files"]["lowering_record"] = json!("record.json");
                 item["files"]["source_map"] = json!("map.json");
@@ -162,7 +176,7 @@ impl Build {
                 dep_group_members: vec![],
             };
             let deps = protocol_bundle_dependency_resolution_evidence(tx, &ev, &resolved, &[observed])?;
-            preparations.push(protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?);
+            preparations.push((protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?, ev));
         }
         Ok(preparations)
     }

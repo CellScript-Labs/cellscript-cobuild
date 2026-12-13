@@ -12,6 +12,33 @@ use std::{collections::BTreeMap, fs, path::PathBuf, process::Command};
 #[allow(dead_code)]
 mod runner;
 
+#[path = "support/cost_measurement.rs"]
+#[allow(dead_code)]
+mod cost_measurement;
+#[path = "support/cost_trace.rs"]
+mod cost_trace;
+
+fn observe(
+    ctx: &ckb_testtool::context::Context,
+    tx: &ckb_testtool::ckb_types::core::TransactionView,
+    script: &packed::Script,
+) -> Value {
+    let trace = cost_trace::measure(ctx, tx, script, ckb_testtool::ckb_script::ScriptGroupType::Type, 10_000_000);
+    assert_eq!(trace.status, "measured", "{:?}", trace.unavailable_reason);
+    assert_eq!(trace.exit_code, Some(0));
+    assert_eq!(trace.vms.len(), 1);
+    let image = &trace.vms[0];
+    let cycles = trace.authoritative_cycles.unwrap();
+    let instructions = image.instructions.values().sum::<u64>();
+    let compute = image.pcs.values().map(|pc| pc.instruction_cycles).sum::<u64>();
+    let synchronous = image.pcs.values().map(|pc| pc.synchronous_syscall_cycles).sum::<u64>();
+    let scheduler = trace.scheduler_and_loading_cycles.unwrap();
+    assert_eq!(cycles, compute + synchronous + scheduler);
+    json!({"cycles":cycles,"instruction_cycles":compute,"syscall_cycles":synchronous,"scheduler_cycles":scheduler,
+        "instructions":instructions,"stack":image.observed_stack_bytes,"pages_bytes":image.touched_guest_page_bytes,
+        "syscalls":image.syscalls,"sha256":image.program_sha256})
+}
+
 #[test]
 fn replay() {
     let work = PathBuf::from(std::env::var_os("GTP_TRANSCRIPT_OUTPUT").unwrap());
@@ -30,6 +57,7 @@ fn replay() {
         }
     }
     assert_eq!(groups.len(), 12);
+    let review = std::env::var_os("GTP_REVIEW").is_some();
     let mut report = vec![];
     let mut sdk_cases = vec![];
     for (personalization, rows) in groups {
@@ -102,8 +130,10 @@ action verify(witness start: u64, witness size: u64, witness expected: Hash) -> 
             receipt["source_sha256"] = hex::encode(Sha256::digest(source.as_bytes())).into();
             receipt["elf_sha256"] = hex::encode(Sha256::digest(&result.artifact_bytes)).into();
             for changed in [false, true] {
-                let execution =
-                    runner::execute_cellscript_script_with_transaction_transform(&result.artifact_bytes, &fixture, |tx, _| {
+                let (execution, measurement) = runner::execute_cellscript_script_with_observer(
+                    &result.artifact_bytes,
+                    &fixture,
+                    |tx, _| {
                         let start = tx.data().as_slice().len() - size;
                         let mut hash = expected;
                         if changed {
@@ -129,22 +159,38 @@ action verify(witness start: u64, witness size: u64, witness expected: Hash) -> 
                                 assert_eq!(padded.digest(packed.as_slice()).unwrap(), expected);
                             }
                             receipt["descriptor"] = plan.descriptor_hash().unwrap().into();
-                            sdk_cases.push(json!({"bytes":hex::encode(packed.as_slice()),"input":plan,"expected":row["digest"]}));
+                            sdk_cases.push(json!({"bytes":hex::encode(packed.as_slice()),"input":plan,"expected":row["digest"],"descriptor":receipt["descriptor"]}));
                         }
                         candidate
-                    });
+                    },
+                    |ctx, tx, script| (review && !changed).then(|| observe(ctx, tx, script)),
+                );
+                if let Some(m) = measurement {
+                    assert_eq!(m["sha256"], receipt["elf_sha256"]);
+                    receipt["personalized"] = m;
+                }
                 assert_eq!(execution.exit_code, if changed { 5 } else { 0 }, "{receipt}: {execution:?}");
                 if let Some(elf) = &baseline {
-                    let reference = runner::execute_cellscript_script_with_transaction_transform(elf, &fixture, |tx, _| {
-                        let start = tx.data().as_slice().len() - size;
-                        let mut hash = expected;
-                        if changed {
-                            hash[0] ^= 1;
-                        }
-                        let mut witnesses: Vec<_> = tx.witnesses().into_iter().collect();
-                        witnesses[0] = witness(start as u64, hash).pack();
-                        tx.as_advanced_builder().set_witnesses(witnesses).build()
-                    });
+                    let (reference, fixed) = runner::execute_cellscript_script_with_observer(
+                        elf,
+                        &fixture,
+                        |tx, _| {
+                            let start = tx.data().as_slice().len() - size;
+                            let mut hash = expected;
+                            if changed {
+                                hash[0] ^= 1;
+                            }
+                            let mut witnesses: Vec<_> = tx.witnesses().into_iter().collect();
+                            witnesses[0] = witness(start as u64, hash).pack();
+                            tx.as_advanced_builder().set_witnesses(witnesses).build()
+                        },
+                        |ctx, tx, script| (review && !changed).then(|| observe(ctx, tx, script)),
+                    );
+                    if let Some(m) = fixed {
+                        assert_eq!(m["sha256"], hex::encode(Sha256::digest(elf)));
+                        receipt["ordinary"] = m;
+                        assert_eq!(receipt["ordinary"]["syscalls"], receipt["personalized"]["syscalls"]);
+                    }
                     assert_eq!(execution.exit_code, reference.exit_code);
                     if !changed {
                         receipt["ordinary_elf"] = elf.len().into();
