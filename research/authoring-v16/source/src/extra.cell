@@ -1,0 +1,24 @@
+module cobuild::external_receipt;
+
+// Explicit interoperability entry for an external Lock signing every extra.
+// The first extra is a single raw native payload. No fallback to another slot.
+pub action verify() {
+    let inputs = ckb::cell_count(source::input(0));
+    require witness::count() == inputs + 1;
+    let envelope = source::input(inputs);
+    require witness::size(envelope) == 44;
+    require witness::u32_le(envelope, 0) == 0x52415343;
+    require witness::u32_le(envelope, 4) == 0x00317647;
+    require Hash::from_bytes(witness::bytes32(envelope, 8)) == ckb::current_script_hash();
+    let operation = witness::u32_le(envelope, 40);
+    let before = source::group_input(0);
+    let after = source::group_output(0);
+    if operation == 1 {
+        require ckb::cell_count(before) == 0;
+        require ckb::cell_data_size(after) > 0;
+    } else {
+        require operation == 2;
+        require ckb::cell_count(after) == 0;
+        require ckb::cell_data_size(before) > 0;
+    }
+}

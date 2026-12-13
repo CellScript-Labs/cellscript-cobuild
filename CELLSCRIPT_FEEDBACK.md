@@ -1,5 +1,9 @@
 # CellScript feedback · Transaction Co-Build
 
+## Authoring v16 · Migration evidence
+
+Two private-node deployments completed ten signed policy transactions and rejected 32 controls. CPC ELF size fell from 24,568 to 24,072 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.
+
 ## Large signed extras · High for signing coverage · Verified with two deployments
 
 Reproduce with `./scripts/check.sh` and `research/mixed-bundle/stream/replay.sh`. [The signed comparison](research/mixed-bundle/stream/) uses compilers `1f465296` and `6e4438686` on the same source. Each Lock signs the full 8,193-byte tail. Changing its last byte under the original signature fails the Lock. A replacement signature over the changed tail passes that Lock and fails the Type digest check. Signed 8,194-byte material fails with Type exit 68. The original wallet path keeps 133 bytes in WitnessArgs. The original Co-Build path keeps 81 raw bytes at the group head and uses two extras of 44 and 8,193 bytes. Both permit spending the receipt alone with its material.

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: MIT
+module cobuild::stream_receipt;
+
+// Commit a bounded raw witness on mint and verify the same material on burn.
+// The Type binds the digest. Authorization stays with the actual input Lock.
+fn check_material(operation: u64, index: u64) -> bool {
+    if !(witness::count() == index + 1) { return false; }
+    let raw = witness::bounded_raw(source::input(index), 8193);
+    let digest = witness::blake2b(raw);
+    let before = source::group_input(0);
+    let after = source::group_output(0);
+    if operation == 1 {
+        if !(ckb::cell_count(before) == 0) { return false; }
+        if !(ckb::cell_count(after) == 1) { return false; }
+        if !(ckb::cell_data_size(after) == 32) { return false; }
+        return Hash::from_bytes(ckb::cell_data_bytes32(after, 0)) == digest;
+    }
+    if !(operation == 2) { return false; }
+    if !(ckb::cell_count(before) == 1) { return false; }
+    if !(ckb::cell_count(after) == 0) { return false; }
+    if !(ckb::cell_data_size(before) == 32) { return false; }
+    return Hash::from_bytes(ckb::cell_data_bytes32(before, 0)) == digest;
+}
+
+pub action verify(witness recipient: Hash, witness operation: u32) {
+    require recipient == ckb::current_script_hash();
+    require check_material(operation as u64, ckb::cell_count(source::input(0)));
+}
+
+// This separate deployment leaves the entire group head to SighashAllOnly.
+// The first extra carries the same CSARG bytes. The second holds the material.
+pub action via_extra() {
+    let inputs = ckb::cell_count(source::input(0));
+    let envelope = source::input(inputs);
+    require witness::size(envelope) == 44;
+    require witness::u32_le(envelope, 0) == 0x52415343;
+    require witness::u32_le(envelope, 4) == 0x00317647;
+    require Hash::from_bytes(witness::bytes32(envelope, 8)) == ckb::current_script_hash();
+    require check_material(witness::u32_le(envelope, 40), inputs + 1);
+}

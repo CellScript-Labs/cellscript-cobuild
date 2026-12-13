@@ -1,0 +1,18 @@
+module cobuild::type_demo;
+
+// One matched action's data is projected into the first raw witness.
+pub action verify() {
+    let view = source::input(0);
+    require witness::size(view) == 4;
+    let tag = witness::u32_le(view, 0);
+    let before = source::group_input(0);
+    let after = source::group_output(0);
+    if tag == 1414416717 {
+        require ckb::cell_count(before) == 0;
+        require ckb::cell_data_size(after) > 0;
+    } else {
+        require tag == 1314018626;
+        require ckb::cell_count(after) == 0;
+        require ckb::cell_data_size(before) > 0;
+    }
+}
