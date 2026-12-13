@@ -1,0 +1,29 @@
+[package]
+name = "cobuild-approval"
+version = "0.1.0"
+edition = "2027"
+cellscript_version = "=0.33.0-alpha.2"
+entry = "src/main.cell"
+
+[dependencies]
+
+[build]
+target = "riscv64-elf"
+target_profile = "ckb"
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"
+
+[[deploy.ckb.trusted_external_verifiers]]
+schema = "cellscript-trusted-external-verifier-v1"
+name = "approval-auth"
+scope = "helper:authenticate"
+operation = "spawn-wait"
+adapter = "hex4-v1"
+code_hash = "24cbc0576afd0bb1e73871363d4724d5a09f428c16090a0f2cb71de6a4221372"
+hash_type = "data"
+source_identity = "nervosnetwork/fiber-scripts 6bfcebfb62f2eee2af2cec881eaa795595268c58 deps/auth"
+applicability = "Algorithm 0 with one recoverable secp256k1 signature over the framed raw transaction under cs-approval-v2"
+trust_basis = "The pinned verifier is selected by its CKB data hash and checked by spawn and wait"
+guarantees = ["Delegate signature verification to the exact upstream ckb-auth binary using four hexadecimal arguments"]

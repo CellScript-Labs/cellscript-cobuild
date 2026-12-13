@@ -1,5 +1,16 @@
 # CellScript feedback · Transaction Co-Build
 
+## High · Framing belongs to each read
+
+At 7a95f19b0 a packed signing request could not insert a u32 before
+its first range and a u64 before another. A local prefix could only
+cover the first position. [The v4 replay](research/framed-approval/)
+uses 995ca5b1a to check all three ranges. Without the empty middle frame
+the intended approver and both wallet keys still recover, but the Type
+rejects at exit 1. Check the admitted operation before dispatch and
+again after resizing. The [rotation replay](research/framed-approval/cpc/)
+keeps the policy's original unframed member message.
+
 ## High · Empty reads with explicit length bytes
 
 With 7a95f19b0 a packed gather could hash a suffix but could not insert

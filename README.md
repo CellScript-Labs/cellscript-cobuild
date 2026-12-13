@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Three-party approval](research/framed-approval/) · A one-byte reservation grows into an external signature. Two wallets then sign in parallel. The [CPC follow-up](research/framed-approval/cpc/) checks algorithm rotation with the same compiler and signing session version.
+
 [Interleaved signing frames](research/interleaved-frames/) · Two deployments check an empty read between two nonempty witness ranges. The Type groups and generated SDK agree on all six signed transactions.
 
 [Bound CPC builders](research/bound-builder/) · Recheck each operation against the manifest, deployed Type and current unsigned transaction, including partial rotations.

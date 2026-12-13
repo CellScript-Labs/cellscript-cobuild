@@ -1,0 +1,188 @@
+--- a/research/signing-stages/src/main.rs
++++ b/research/signing-stages/src/main.rs
+@@ -100 +100 @@
+-                .lock(Some(Bytes::from(vec![0; 65])).pack())
++                .lock(Some(Bytes::from(vec![0; if i == 2 { 1 } else { 65 }])).pack())
+@@ -198 +198 @@
+-        let preps: Vec<_> = build.prepare(&ctx, &parent, &tx, &ty, mint)?.into_iter().map(|(p, _)| p).collect();
++        let preps: Vec<_> = build.prepare(&ctx, &parent, &tx, &ty, mint)?.into_iter().map(|(p, _, sites)| (p, sites)).collect();
+@@ -208 +208 @@
+-                "length":signed.data().raw().as_slice().len(),"digest":logs[0]["digests"][0],
++                "reviews":logs[0]["reviews"],"length":signed.data().raw().as_slice().len(),"digest":logs[0]["digests"][0],
+@@ -214 +214 @@
+-                "wrong approver" => ("Outputs[0].Type", ckb_hash_hex(&build.elf)),
++                "wrong approver" | "missing frame" => ("Outputs[0].Type", ckb_hash_hex(&build.elf)),
+@@ -226,0 +227,2 @@
++                } else if label == "missing frame" {
++                    archive["missing_frame"] = bad;
+--- a/research/signing-stages/src/session.rs
++++ b/research/signing-stages/src/session.rs
+@@ -4 +4 @@
+-use cellscript_artifact_checker::transcript::{PackedTranscript, Span};
++use cellscript_artifact_checker::transcript::Span;
+@@ -6 +6 @@
+-use cellscript_ckb_adapter::signing::{Authority, Response, Seal, Session, Writer};
++use cellscript_ckb_adapter::signing::{Authority, Frame, Mode, Read, Response, Seal, Session, SigningSites, Transcript, Writer};
+@@ -9 +9 @@
+-const DOMAIN: &[u8] = b"cs-approval-v1";
++const DOMAIN: &[u8] = b"cs-approval-v2";
+@@ -28 +28,6 @@
+-        hash.update(tx.data().raw().as_slice());
++        let raw = tx.data().raw();
++        hash.update(&4u32.to_le_bytes());
++        hash.update(&raw.as_slice()[..4]);
++        hash.update(&0u64.to_le_bytes());
++        hash.update(&((raw.as_slice().len() - 4) as u64).to_le_bytes());
++        hash.update(&raw.as_slice()[4..]);
+@@ -65,0 +71 @@
++    sites: &'a SigningSites,
+@@ -83,2 +89,2 @@
+-                    PackedTranscript {
+-                        personalization: DOMAIN.to_vec(),
++                    Transcript {
++                        mode: Mode::Blake2b256 { personalization: DOMAIN.to_vec() },
+@@ -87 +93,5 @@
+-                        spans: vec![Span { offset: 12, length: tx.data().raw().as_slice().len().try_into()? }],
++                        reads: vec![
++                            Read::Packed { span: Span { offset: 12, length: 4 }, frame: Frame::U32Le },
++                            Read::Packed { span: Span { offset: 16, length: 0 }, frame: Frame::U64Le },
++                            Read::Packed { span: Span { offset: 16, length: (tx.data().raw().as_slice().len() - 4).try_into()? }, frame: Frame::U64Le },
++                        ],
+@@ -94,2 +104,2 @@
+-                let mut prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat();
+-                let mut spans = vec![];
++                let prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat();
++                let mut reads = vec![];
+@@ -98,3 +108,2 @@
+-                    ensure!(extra.len() == 85 && tx.data().as_slice().ends_with(&extra));
+-                    prefix.extend_from_slice(&85u64.to_le_bytes());
+-                    spans.push(Span { offset: (tx.data().as_slice().len() - 85).try_into()?, length: 85 });
++                    ensure!(extra.len() == 21 && tx.data().as_slice().ends_with(&extra));
++                    reads.push(Read::Witness { slot: 2, frame: Frame::U64Le });
+@@ -102 +111 @@
+-                (prev.lock(), SECP, PackedTranscript { personalization: b"ckb-default-hash".to_vec(), prefix, spans, suffix: vec![] })
++                (prev.lock(), SECP, Transcript { mode: Mode::Blake2b256 { personalization: b"ckb-default-hash".to_vec() }, prefix, reads, suffix: vec![] })
+@@ -112 +121 @@
+-                seal: Seal { slot: i as u32, offset: 0, placeholder: 65, minimum: 65, maximum: 65 },
++                seal: Seal { slot: i as u32, offset: 0, placeholder: if i == 2 { 1 } else { 65 }, minimum: 65, maximum: 65 },
+@@ -130 +139,5 @@
+-        ensure!(expected == r.request.digest && recovered(expected, &r.seal)? == self.participants[i]);
++        if i == 2 {
++            let site = self.sites.single_type_site(self.prep, w.policy, w.executable, w.interface)?;
++            r.request.check_packed_site(site, tx)?;
++        }
++        ensure!(expected == r.request.message.digest()? && recovered(expected, &r.seal)? == self.participants[i]);
+@@ -147 +160 @@
+-    preps: &[Preparation],
++    preps: &[(Preparation, SigningSites)],
+@@ -154,2 +167,2 @@
+-    for prep in preps {
+-        let review = Review { tx, ctx, participants: owners, interface: build.interface, prep, ty: &ty };
++    for (prep, sites) in preps {
++        let review = Review { tx, ctx, participants: owners, interface: build.interface, prep, ty: &ty, sites };
+@@ -182 +195,16 @@
+-                ensure!(message(session.candidate(), i)? == request.digest);
++                let digest = request.message.digest()?;
++                ensure!(message(session.candidate(), i)? == digest);
++                if i == 2 {
++                    let w = &writers[i];
++                    let site = sites.single_type_site(prep, w.policy, w.executable, w.interface)?;
++                    request.check_packed_site(site, session.candidate())?;
++                    let mut wrong = request.clone();
++                    wrong.transcript.parts[1].frame = Frame::Raw;
++                    wrong.descriptor = wrong.transcript.descriptor_hash()?;
++                    wrong.message = wrong.transcript.evaluate(session.candidate().data().as_slice())?;
++                    ensure!(wrong.check_packed_site(site, session.candidate()).is_err());
++                } else if owners.len() == 3 {
++                    ensure!(request.predecessors.len() == 1 && request.predecessors[0].0 == 2);
++                    ensure!(request.transcript.parts[0].span.length == 85);
++                    ensure!(session.candidate().data().as_slice().len() == tx.data().as_slice().len() + 64);
++                }
+@@ -184 +212 @@
+-                    Source::Live(keys) => sign(request.digest, &keys[i]),
++                    Source::Live(keys) => sign(digest, &keys[i]),
+@@ -206 +234,7 @@
+-        logs.push(json!({"mode":prep.artifact_assurance,"waves":waves,"digests":session.responses().iter().map(|r|hex0x(&r.request.digest)).collect::<Vec<_>>()}));
++        let mut reviews = Vec::new();
++        for response in session.responses() {
++            let req = &response.request;
++            reviews.push(json!({"writer":req.writer, "input":req.transcript, "message":req.message,
++                "descriptor":req.descriptor, "digest":hex0x(&req.message.digest()?)}));
++        }
++        logs.push(json!({"mode":prep.artifact_assurance,"waves":waves,"digests":reviews.iter().map(|r|&r["digest"]).collect::<Vec<_>>(),"reviews":reviews}));
+@@ -213 +247 @@
+-    ensure!(logs.len() == 2);
++    ensure!(logs.len() == 2 && logs[0]["reviews"] == logs[1]["reviews"]);
+@@ -241,0 +276,30 @@
++
++        // The right key approves a different encoding. Sign both wallets
++        // afresh over its actual bytes so that only the Type can reject it.
++        let raw = signed.data().raw();
++        let mut alternate = [0; 32];
++        let mut hash = blake2b_ref::Blake2bBuilder::new(32).personal(DOMAIN).build();
++        hash.update(&4u32.to_le_bytes());
++        hash.update(&raw.as_slice()[..4]);
++        hash.update(&((raw.as_slice().len() - 4) as u64).to_le_bytes());
++        hash.update(&raw.as_slice()[4..]);
++        hash.finalize(&mut alternate);
++        ensure!(alternate != message(signed, 2)?);
++        let missing = match source {
++            Source::Live(keys) => {
++                let mut changed = replace(signed, 2, sign(alternate, &keys[2]))?;
++                for i in 0..2 {
++                    changed = replace(&changed, i, sign(message(&changed, i)?, &keys[i]))?;
++                }
++                changed
++            }
++            Source::Saved(_) => view(&archive["missing_frame"])?,
++        };
++        let mut restored = missing.clone();
++        for i in 0..3 {
++            let hash = if i == 2 { alternate } else { message(&missing, i)? };
++            ensure!(recovered(hash, &lock(&missing, i)?)? == recovered(message(signed, i)?, &lock(signed, i)?)?);
++            restored = replace(&restored, i, lock(signed, i)?.to_vec())?;
++        }
++        ensure!(restored.data().as_slice() == signed.data().as_slice());
++        tests.push(("missing frame", missing));
+--- a/research/signing-stages/src/bundle.rs
++++ b/research/signing-stages/src/bundle.rs
+@@ -87 +87 @@
+-    ) -> Result<Vec<(Preparation, ProtocolBundleMaterializationEvidence)>> {
++    ) -> Result<Vec<(Preparation, ProtocolBundleMaterializationEvidence, signing::SigningSites)>> {
+@@ -179 +179,16 @@
+-            preparations.push((protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?, ev));
++            let prep = protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?;
++            let (admitted, mode, other) = match prep.artifact_assurance {
++                "compiled-source" => (&dev.bundle_hash, "developer", "architect"),
++                "independent" => (&arch.bundle_hash, "architect", "developer"),
++                _ => bail!("unexpected assurance mode"),
++            };
++            let manifest = |name| fs::read(self.dir.join(format!("{name}-sdk/cellscript-builder-manifest.json")));
++            let bytes = manifest(mode)?;
++            ensure!(prep.signing_sites(admitted, "receipt", &manifest(other)?).is_err());
++            ensure!(prep.signing_sites(admitted, "other", &bytes).is_err());
++            let mut edited: Value = serde_json::from_slice(&bytes)?;
++            edited["signing_transcripts"][0]["frames"][1] = json!("raw");
++            ensure!(prep.signing_sites(admitted, "receipt", &serde_json::to_vec(&edited)?).is_err());
++            let sites = prep.signing_sites(admitted, "receipt", &bytes)?;
++            ensure!(sites.sites() == self.metadata.runtime.signing_transcripts);
++            preparations.push((prep, ev, sites));
+--- a/research/signing-stages/replay.sh
++++ b/research/signing-stages/replay.sh
+@@ -122 +122,15 @@
+-  console.log('Two independent deployments, four transactions and twelve rejected controls verified.')
++  for(const r of records){
++    assert.equal(Object.keys(r.controls.mint).length, 6)
++    assert.equal(Object.keys(r.controls.burn).length, 1)
++    assert.equal(r.controls.mint['missing frame'].location, 'Outputs[0].Type')
++    assert.equal(r.controls.mint['missing frame'].exit, 1)
++    for (const tx of [r.mint,r.burn]) {
++      assert.equal(tx.sessions.length,2)
++      const [dev, arch] = tx.sessions
++      assert.equal(dev.mode,'compiled-source')
++      assert.equal(arch.mode,'independent')
++      assert.deepEqual(dev.reviews, arch.reviews)
++      assert.deepEqual(dev.waves, tx === r.mint ? [[2],[0,1]] : [[0]])
++    }
++  }
++  console.log('Two deployments, four transactions and fourteen rejected controls verified.')

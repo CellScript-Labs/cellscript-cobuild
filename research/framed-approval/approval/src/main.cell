@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: MIT
+module cobuild::approval;
+
+fn approval_digest() -> Hash {
+    // The raw transaction is the first of the two Molecule table fields.
+    let tail = ckb::transaction_u32_le(8) - 16;
+    return ckb::transaction_blake2b_personalized(
+        [(12, 4, "u32-le"), (16, 0, "u64-le"), (16, tail, "u64-le")],
+        b"", b"", b"cs-approval-v2",
+    );
+}
+
+// The seal is the lock field of a canonical WitnessArgs with two absent options.
+fn authenticate(digest: Hash) -> u64 {
+    let slot = source::input(2);
+    if witness::size(slot) != 85 { return 1; }
+    if witness::u32_le(slot, 0) != 85 { return 1; }
+    if witness::u32_le(slot, 4) != 16 { return 1; }
+    if witness::u32_le(slot, 8) != 85 { return 1; }
+    if witness::u32_le(slot, 12) != 85 { return 1; }
+    if witness::u32_le(slot, 16) != 65 { return 1; }
+    let key = ckb::cell_type_args32(source::group_output(0));
+    for i in 20..32 { if key[i] != 0 as u8 { return 1; } }
+    let mut payload: Vec<u8> = Vec::new();
+    payload.push(0 as u8);
+    for i in 0..65 { payload.push(witness::byte(slot, 20 + i) as u8); }
+    payload.extend_from_slice(digest.0);
+    for i in 0..20 { payload.push(key[i]); }
+    ckb::trusted_spawn_wait_cell_dep_hex4(2, Hash::from_bytes(b"\x24\xcb\xc0\x57\x6a\xfd\x0b\xb1\xe7\x38\x71\x36\x3d\x47\x24\xd5\xa0\x9f\x42\x8c\x16\x09\x0a\x0f\x2c\xb7\x1d\xe6\xa4\x22\x13\x72"), payload, 1, 65, 32, 20);
+    return 0;
+}
+
+pub action verify(witness recipient: Hash, witness operation: u32) {
+    require recipient == ckb::current_script_hash();
+    let before = ckb::cell_count(source::group_input(0));
+    let after = ckb::cell_count(source::group_output(0));
+    if operation == 1 {
+        require before == 0;
+        require after == 1;
+        require ckb::cell_count(source::input(0)) == 2;
+        require witness::count() == 3;
+        require authenticate(approval_digest()) == 0;
+    } else {
+        // The holder can retire the receipt without the approver or co-signer.
+        require operation == 2;
+        require before == 1;
+        require after == 0;
+    }
+}
