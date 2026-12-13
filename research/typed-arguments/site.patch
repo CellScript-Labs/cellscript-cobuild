@@ -1,0 +1,39 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -204,0 +205,17 @@
++        if i < plan.approvals.len() {
++            let site = &self.build.metadata.runtime.signing_transcripts[0];
++            ensure!(site.entry == "helper:policy_digest");
++            request.check_packed_site(site, self.unsigned)?;
++            ensure!(request.transcript.prefix == self.script.calc_script_hash().as_slice());
++            ensure!(request.message.digest()? == digest(self.unsigned, &self.script));
++            // Recompute the descriptor too. Zero padding is invisible in
++            // the BLAKE2b output but violates the literal in the program.
++            let mut padded = request.clone();
++            let Mode::Blake2b256 { personalization } = &mut padded.transcript.mode else {
++                bail!("expected policy hash");
++            };
++            personalization.push(0);
++            padded.descriptor = padded.transcript.descriptor_hash()?;
++            ensure!(padded.message == padded.transcript.evaluate(self.unsigned.data().as_slice())?);
++            ensure!(padded.check_packed_site(site, self.unsigned).is_err());
++        }
+@@ -235,0 +253 @@
++            r.request.check_packed_site(&self.build.metadata.runtime.signing_transcripts[0], tx)?;
+--- a/research/signing-stages/cpc/check.mjs
++++ b/research/signing-stages/cpc/check.mjs
+@@ -52,0 +53,11 @@
++  const reject = changes => assert.throws(() => reviewPackedTranscript(0, tx, {...input, ...changes}), /typed hash operation/)
++  reject({personalization:Buffer.concat([input.personalization,Buffer.of(0)])})
++  reject({prefix:identity.subarray(1)})
++  reject({suffix:Buffer.of(0)})
++  reject({spans:[]})
++  reject({spans:[...input.spans,...input.spans]})
++  reject({spans:[{offset:start+1,length:end-start}]})
++  reject({spans:[{offset:start,length:end-start-1}]})
++  tx.writeUInt32LE(end-1,8)
++  reject({})
++  tx.writeUInt32LE(end,8)
+@@ -54 +65 @@
+-  assert.notEqual(hash(), digest)
++  reject({})

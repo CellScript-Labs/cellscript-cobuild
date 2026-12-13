@@ -1,5 +1,15 @@
 # CellScript feedback · Transaction Co-Build
 
+## High · A matching digest can hide a changed domain length
+
+At 7c593a89b the signer had to check the source literal independently.
+Append a zero to the policy personalization and recompute the descriptor.
+The hash still matches. A review against this program must reject the
+longer literal. [The 3dc1e234e replay](research/typed-arguments/) now
+rejects this change in Rust and both generated SDKs. It preserves the ELF
+on two new deployments. Keep authenticating the site and checking the Type
+Script hash, since a width constraint alone cannot identify the policy.
+
 ## Authoring v16 · Migration evidence
 
 Two private-node deployments completed ten signed policy transactions and rejected 32 controls. CPC ELF size fell from 24,568 to 24,072 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.

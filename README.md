@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Typed signing arguments](research/typed-arguments/) · Two fresh deployments reject a changed signing domain even when its padded digest stays identical.
+
 [Appending a second signed segment](research/segment-coverage/) · The checker reconstructs all three Co-Build modes and rejects a changed seal even when its message digest stays fixed.
 
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
