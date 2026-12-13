@@ -1,0 +1,60 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -301,0 +302,18 @@
++    fn capture_checkpoint(&self, session: &Session<'_, Review<'_>>, lane: &str) -> Result<()> {
++        let saved = session.checkpoint()?;
++        let progress = session.progress()?;
++        let requests = session.responses().iter()
++            .map(|r| serde_json::to_string(&r.request)).collect::<serde_json::Result<Vec<_>>>()?;
++        // Keep session-dependent bytes local. The SDK checks them before cleanup.
++        preflight::append("private-checkpoints.json", json!({
++            "record":String::from_utf8(saved.bytes)?, "commitment":saved.commitment,
++            "packed":hex::encode(session.candidate().data().as_slice()),
++            "requests":requests, "seals":session.responses().iter().map(|r| hex::encode(&r.seal)).collect::<Vec<_>>()
++        }))?;
++        preflight::append("checkpoints.json", json!({
++            "mode":self.prep.artifact_assurance,"step":STEPS[self.step],"lane":lane,
++            "writers":progress.writers,"stage":progress.stage,"candidate":progress.candidate,
++            "order":session.responses().iter().map(|r| r.request.writer).collect::<Vec<_>>()
++        }))
++    }
++
+@@ -347,0 +366,3 @@
++        let initial = live.checkpoint()?;
++        ensure!(new()?.resume(&initial.bytes, &initial.commitment)?.responses().is_empty());
++        let mut previous = initial;
+@@ -365,2 +386,8 @@
+-            let saved = serde_json::to_vec(live.responses())?;
+-            live = new()?.resume(serde_json::from_slice::<Vec<Response>>(&saved)?)?;
++            let saved = live.checkpoint()?;
++            ensure!(new()?.resume(&previous.bytes, &saved.commitment).is_err());
++            ensure!(new()?.resume(&saved.bytes, &previous.commitment).is_err());
++            let progress = live.progress()?;
++            live = new()?.resume(&saved.bytes, &saved.commitment)?;
++            ensure!(progress == live.progress()? && saved == live.checkpoint()?);
++            self.capture_checkpoint(&live, lane)?;
++            previous = saved;
+@@ -396 +423,7 @@
+-        let restored = new()?.resume(reordered)?;
++        let mut reversed = new()?;
++        for response in reordered { reversed.submit(response)?; }
++        let saved = reversed.checkpoint()?;
++        ensure!(new()?.resume(&previous.bytes, &saved.commitment).is_err());
++        let restored = new()?.resume(&saved.bytes, &saved.commitment)?;
++        ensure!(restored.checkpoint()? == saved);
++        self.capture_checkpoint(&restored, lane)?;
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -29,3 +29,4 @@
+-        let encoded = serde_json::to_vec(pending.responses())?;
+-        let restored = start()?.resume(serde_json::from_slice::<Vec<Response>>(&encoded)?)?;
+-        ensure!(next()?.resume(restored.responses().to_vec()).is_err());
++        let saved = pending.checkpoint()?;
++        let restored = start()?.resume(&saved.bytes, &saved.commitment)?;
++        ensure!(next()?.resume(&saved.bytes, &saved.commitment).is_err());
++        old.capture_checkpoint(&restored, "partial")?;
+@@ -59,0 +61,4 @@
++        let kept = extended.checkpoint()?;
++        ensure!(start()?.resume(&kept.bytes, &kept.commitment).is_err());
++        extended = next()?.resume(&kept.bytes, &kept.commitment)?;
++        self.capture_checkpoint(&extended, "extended")?;

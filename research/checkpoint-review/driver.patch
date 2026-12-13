@@ -1,0 +1,10 @@
+--- a/research/branch-review/replay.sh
++++ b/research/branch-review/replay.sh
+@@ -56,0 +57 @@
++git apply --unidiff-zero --whitespace=error-all "$lab/checkpoints.patch"
+@@ -76,0 +78 @@
++        cmp "$RUN_DIR/checkpoints.json" "$lab/$id-checkpoints.json"
+@@ -86,0 +89 @@
++    node --experimental-strip-types "$lab/checkpoints.mjs" "$RUN_DIR"
+@@ -111,0 +115 @@
++        cp "$tmp/$id/checkpoints.json" "$evidence/$id-checkpoints.json"
