@@ -213,3 +213,11 @@ the wallet transcript in both generated SDKs and refuses an omitted
 frame. Every historical signed byte and measured cycle count reproduced
 for this pair of deployments. Existing senders must prepare a new plan.
 The session format change leaves the deployed CPC format unchanged.
+
+## CPC provenance on compiler 48f9aa41b
+
+Using a new compiler identity with the original session receipts failed
+the revision check even though the ELF matched. The [dual-mode study](research/dual-sdk/)
+keeps the original records intact and uses two fresh deployments to bind
+the new compiler, generated builders and signing requests. Both runs
+preserve the parent stack peak and the same rejection positions.
