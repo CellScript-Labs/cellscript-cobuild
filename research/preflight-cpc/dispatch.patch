@@ -1,0 +1,63 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -16,0 +17 @@
++mod preflight;
+@@ -227 +228,2 @@
+-    fn respond(&self, request: Request, source: &Source) -> Result<Response> {
++    fn respond(&self, request: Request, source: &Source, live: &Session<'_, Review<'_>>, lane: &str) -> Result<Response> {
++        self.before_dispatch(live, &request, lane)?;
+@@ -343,2 +345,3 @@
+-        for request in wave.into_iter().rev() {
+-            let response = self.respond(request, source)?;
++        let lane = if self.placeholders == WIDTHS[self.step] { "full" } else { "compact" };
++        for request in wave {
++            let response = self.respond(request, source, &live, lane)?;
+@@ -373 +376 @@
+-        let wallet = self.respond(request, source)?;
++        let wallet = self.respond(request, source, &live, lane)?;
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -23 +23 @@
+-            pending.submit(old.respond(request, source)?)?;
++            pending.submit(old.respond(request, source, &pending, "partial")?)?;
+@@ -54 +54 @@
+-            extended.submit(self.respond(ready.remove(0), source)?)?;
++            extended.submit(self.respond(ready.remove(0), source, &extended, "extended")?)?;
+--- a/research/signing-stages/src/groups/watch.rs
++++ b/research/signing-stages/src/groups/watch.rs
+@@ -109,2 +109,14 @@
+-    let pc = begin(&root, &script)?;
+-    let trace = cost_trace::measure(ctx, tx, &script, ScriptGroupType::Type, MAX);
++    ensure!(exit != 0 || reviews.len() == 2);
++    let observation = inspect(ctx, tx, &script, exit, reviews)?;
++    let out = root.join("observed.json");
++    let mut report: Value = if out.exists() { serde_json::from_slice(&fs::read(&out)?)? } else { json!({}) };
++    ensure!(report.get(label).is_none());
++    report[label] = observation;
++    fs::write(out, serde_json::to_string_pretty(&report)? + "\n")?;
++    Ok(())
++}
++
++pub fn inspect(ctx: &Vm, tx: &TransactionView, script: &packed::Script, exit: i8, reviews: &[Value]) -> Result<Value> {
++    let root = PathBuf::from(std::env::var("RUN_DIR")?);
++    let pc = begin(&root, script)?;
++    let trace = cost_trace::measure(ctx, tx, script, ScriptGroupType::Type, MAX);
+@@ -113 +125 @@
+-    ensure!(trace.status == "measured" && trace.exit_code == Some(exit), "{label}: {:?}", trace.unavailable_reason);
++    ensure!(trace.status == "measured" && trace.exit_code == Some(exit), "Type execution {:?}", trace.unavailable_reason);
+@@ -116 +128 @@
+-    let hash = crate::cpc::digest(tx, &script);
++    let hash = crate::cpc::digest(tx, script);
+@@ -129 +141 @@
+-    if exit == 0 {
++    if exit == 0 && !reviews.is_empty() {
+@@ -165,7 +177,2 @@
+-    let out = root.join("observed.json");
+-    let mut report: Value = if out.exists() { serde_json::from_slice(&fs::read(&out)?)? } else { json!({}) };
+-    ensure!(report.get(label).is_none());
+-    report[label] = json!({"exit":exit,"call":call,"verifier":ckb_hash_hex(&verifier),"children":children,
+-        "transaction":ckb_hash_hex(tx.data().as_slice()),"type_cycles":trace.authoritative_cycles});
+-    fs::write(out, serde_json::to_string_pretty(&report)? + "\n")?;
+-    Ok(())
++    Ok(json!({"exit":exit,"call":call,"verifier":ckb_hash_hex(&verifier),"children":children,
++        "transaction":ckb_hash_hex(tx.data().as_slice()),"type_cycles":trace.authoritative_cycles}))

@@ -359,3 +359,16 @@ requires a packed operation at the expected helper and rejects missing
 tags and a complete raw replacement. Ten transitions succeeded and
 44 controls failed on two new development chains. Regenerate the
 manifest with the compiler and verify the full operation before signing.
+
+## Confirm the next verifier before dispatch
+
+**High, measured at [4b653752c](research/preflight-cpc/compiler.rev).**
+In a four-approval rotation every member signs the same digest. Matching
+that digest alone would miss an incorrect verifier or swapped owner.
+The [two trials](research/preflight-cpc/) checked all 152 requests against
+the deployed policy in CKB-VM before signing. Repeating the prefix for
+each owner costs over 38 million local Type cycles per full rotation
+including the wallet check. That cost and the required order are specific
+to this diagnostic. Retain independent final execution. A general SDK
+needs an authenticated way to select a branch before dispatch and
+recheck its assumptions after the real proof changes the witness.

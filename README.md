@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[CPC signer preflight](research/preflight-cpc/) · Two new deployments check the actual verifier and next owner before each signing request.
+
 [CPC signature layout](research/compact-cpc/) · One checked helper dispatches both algorithms. Ten byte-matched CKB-VM cases save 5,773 to 29,184 cycles each. Two isolated deployments exercise the new parent.
 
 [Direct approval](research/direct-approval/) and [variable-length DER](research/direct-approval/der/) · Four isolated deployments verify raw Schnorr messages and two valid ECDSA signature lengths. The two wallet requests cover the final witness after resizing.
