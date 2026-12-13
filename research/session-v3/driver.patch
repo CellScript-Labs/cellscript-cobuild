@@ -1,0 +1,82 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -7 +7 @@
+-        Authority, Read, Request, Response, Seal, Session, Transcript, Writer,
++        Authority, Frame, Mode, Read, Request, SigningMessage, Response, Seal, Session, Transcript, Writer,
+@@ -192 +192 @@
+-                personalization: b"ckb-default-hash".to_vec(),
++                mode: Mode::Blake2b256 { personalization: b"ckb-default-hash".to_vec() },
+@@ -194 +194 @@
+-                reads: vec![Read::FramedWitness { slot: 1 }],
++                reads: vec![Read::Witness { slot: 1, frame: Frame::U64Le }],
+@@ -207,2 +207,2 @@
+-                Some(m) => proof(m.algorithm, request.digest, &keys[self.key_index(m)?])?,
+-                None => sign(request.digest, &keys[0]),
++                Some(m) => proof(m.algorithm, request.message.digest()?, &keys[self.key_index(m)?])?,
++                None => sign(request.message.digest()?, &keys[0]),
+@@ -234 +234 @@
+-            ensure!(r.request.digest == message(tx, 0)? && recovered(r.request.digest, &r.seal)? == self.owners[0]);
++            ensure!(r.request.message.digest()? == message(tx, 0)? && recovered(r.request.message.digest()?, &r.seal)? == self.owners[0]);
+@@ -237 +237 @@
+-            ensure!(r.request.digest == hash);
++            ensure!(r.request.message.digest()? == hash);
+@@ -253 +253 @@
+-    fn execute(&self, source: &Source, stale: &mut Option<Response>) -> Result<(TransactionView, Value)> {
++    fn execute(&self, source: &Source, stale: &mut Option<Response>) -> Result<(TransactionView, Value, Value)> {
+@@ -315 +315 @@
+-            [self.unsigned.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first, &(extra.len() as u64).to_le_bytes()]
++            [self.unsigned.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first]
+@@ -317 +317 @@
+-        ensure!(request.transcript.prefix == expected && request.digest == message(live.candidate(), 0)?);
++        ensure!(request.transcript.prefix == expected && request.message.digest()? == message(live.candidate(), 0)?);
+@@ -320 +320 @@
+-        ensure!(chunks == [expected.as_slice(), extra.as_ref(), &[]]);
++        ensure!(chunks.iter().map(|c| c.as_ref()).eq([expected.as_slice(), &(extra.len() as u64).to_le_bytes(), extra.as_ref(), &[]]));
+@@ -323 +323 @@
+-        stale_size.request.digest = message(self.unsigned, 0)?;
++        stale_size.request.message = SigningMessage::Blake2b256 { digest: message(self.unsigned, 0)? };
+@@ -338,2 +338,4 @@
+-            "digest":hex0x(&digest(&result,&self.script)),"wallet":hex0x(&wallet.request.digest)});
+-        Ok((result, log))
++            "digest":hex0x(&digest(&result,&self.script)),"wallet":hex0x(&wallet.request.message.digest()?)});
++        let req = wallet.request;
++        let review = json!({"input":req.transcript,"descriptor":req.descriptor,"message":req.message});
++        Ok((result, log, review))
+@@ -402,0 +405 @@
++        let mut wallet_check = None;
+@@ -419 +422,5 @@
+-                let (candidate, log) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
++                let (candidate, log, check) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
++                if let Some(value) = wallet_check.as_ref() {
++                    ensure!(value == &check);
++                }
++                wallet_check = Some(check);
+@@ -439 +446 @@
+-            "descriptor":logs[0]["descriptor"],"operation":if step==0 {1}else{2},"script":hex::encode(script(&ty)?.calc_script_hash().as_slice()),
++            "wallet_review":wallet_check,"descriptor":logs[0]["descriptor"],"operation":if step==0 {1}else{2},"script":hex::encode(script(&ty)?.calc_script_hash().as_slice()),
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -39 +39 @@
+-            ensure!(prior.seal == current.seal && prior.request.digest == current.request.digest);
++            ensure!(prior.seal == current.seal && prior.request.message == current.request.message);
+@@ -50 +50 @@
+-                ensure!(ready[0].digest == last.request.digest && ready[0] != last.request);
++                ensure!(ready[0].message == last.request.message && ready[0] != last.request);
+--- a/research/signing-stages/cpc/check.mjs
++++ b/research/signing-stages/cpc/check.mjs
+@@ -4 +4 @@
+-import { encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, signingTranscripts } from './src/index.ts'
++import { encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, reviewSigningMessage, signingTranscripts } from './src/index.ts'
+@@ -15 +15 @@
+-for (const {packed, script, operation, digest, entry, descriptor} of vectors) {
++for (const {packed, script, operation, digest, entry, descriptor, wallet_review} of vectors) {
+@@ -16,0 +17,9 @@
++  const {input: wallet, descriptor: commitment, message} = wallet_review
++  assert.deepEqual(reviewSigningMessage(tx, wallet), {descriptor:commitment, message})
++  assert.equal(wallet.parts.length, 1)
++  const [{frame, span}] = wallet.parts
++  assert.equal(frame, 'u64-le')
++  assert.equal(span.offset + span.length, tx.length)
++  const omitted = reviewSigningMessage(tx, {...wallet, parts:[{span, frame:'raw'}]})
++  assert.notEqual(omitted.descriptor, commitment)
++  assert.notDeepEqual(omitted.message, message)

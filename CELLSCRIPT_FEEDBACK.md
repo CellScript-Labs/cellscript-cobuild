@@ -202,3 +202,14 @@ each compiler revision and compares the entire raw report, including
 the executable digest. The [signed CPC runs](research/paired-spans/cpc/README.md)
 retain the earlier first failures and parent stack size. A compiler
 change still requires a new deployment identity.
+
+### Structural identity of witness frames (P1)
+
+The prior session let the first length word become part of an opaque
+prefix. A second length after a witness was inexpressible. A wallet
+reviewer should see the frame next to the selected witness. The
+[session replay](research/session-v3/README.md) at db1f3b86c checks
+the wallet transcript in both generated SDKs and refuses an omitted
+frame. Every historical signed byte and measured cycle count reproduced
+for this pair of deployments. Existing senders must prepare a new plan.
+The session format change leaves the deployed CPC format unchanged.
