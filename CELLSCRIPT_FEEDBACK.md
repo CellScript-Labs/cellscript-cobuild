@@ -323,3 +323,17 @@ with 47. A properly framed but truncated DER proof fails with 48.
 Both deployments committed all five transitions. A changed encoding
 requires a new verifier binding, a new policy deployment and fresh signing
 requests. The two verifiers have different contracts and execution costs.
+
+## P2 · Resolved Lock review in a generated wallet
+
+At CellScript `b833c00f7`, generate a TypeScript builder and try to
+reconstruct a signing digest from a packed transaction and its resolved
+inputs for Co-Build and mixed Lock groups. The packed-span API lacks previous outputs
+and the external Lock's witness normalization. Applications had to
+duplicate the update order to reproduce the reference digest.
+
+At `758b09883`, run the [wallet replay](research/wallet-coverage/).
+The generated `reviewResolvedLockMessage` accepts authenticated input
+records and an explicit profile. Five complete Rust traces and twenty segment records matched. Sixty changes to signer, OutPoint or personalization were detected in each mode.
+Keep the independent Rust comparisons when changing serialization or
+normalization. Wallets still own the trust decision for resolved cells.
