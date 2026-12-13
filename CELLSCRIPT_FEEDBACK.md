@@ -188,3 +188,17 @@ An archive should distinguish reproducible semantic coverage from the
 specific checkout used for admission. Recompute and validate the full local
 binding on each run. A future portable provenance representation should
 retain owner and content checks before claiming cross-checkout equality.
+
+### Paired ranges and reproducible builds (P2)
+
+At d99d9bfed a private span literal retained two extra load cycles per
+one-span transaction compared with explicit columns. The compiler now
+initializes each private column at its first push. The [152-case replay](research/paired-spans/README.md)
+at 0669ae95e removes the excess and reproduces the 62 fixed-domain ELF
+files exactly. A first reproduction shared a Cargo target between two
+Git archives of the same package version. Cargo rebuilt the harness
+without rebuilding the changed compiler library. The driver now isolates
+each compiler revision and compares the entire raw report, including
+the executable digest. The [signed CPC runs](research/paired-spans/cpc/README.md)
+retain the earlier first failures and parent stack size. A compiler
+change still requires a new deployment identity.

@@ -1,0 +1,23 @@
+--- a/replay.rs
++++ b/replay.rs
+@@ -65,0 +66 @@
++        let literal = name.replace(char::from(0), r"\x00");
+@@ -69,7 +70,2 @@
+-action verify(witness start: u64, witness size: u64, witness expected: Hash) -> u64 {{
+-    let offsets: Vec<u64> = [start];
+-    let sizes: Vec<u64> = [size];
+-    let prefix: Vec<u8> = [];
+-    let suffix: Vec<u8> = [];
+-    let domain: Vec<u8> = {domain:?};
+-    require ckb::transaction_blake2b_personalized(offsets, sizes, prefix, suffix, domain) == expected;
++pub action verify(witness start: u64, witness size: u64, witness expected: Hash) -> u64 {{
++    require ckb::transaction_blake2b_personalized([(start, size)], b"", b"", b"{literal}") == expected;
+@@ -89,3 +85,3 @@
+-            let fixed = source.lines().filter(|l| !l.contains("let domain:")).collect::<Vec<_>>().join("\n").replace(
+-                "transaction_blake2b_personalized(offsets, sizes, prefix, suffix, domain)",
+-                "transaction_blake2b_gather(offsets, sizes, prefix, suffix)",
++            let fixed = source.replace(
++                r#"transaction_blake2b_personalized([(start, size)], b"", b"", b"ckb-default-hash")"#,
++                r#"transaction_blake2b_gather([(start, size)], b"", b"")"#,
+@@ -92,0 +89 @@
++            assert_ne!(fixed, source);

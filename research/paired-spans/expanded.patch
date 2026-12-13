@@ -1,0 +1,13 @@
+--- a/replay.rs
++++ b/replay.rs
+@@ -69 +69 @@
+-action verify(witness start: u64, witness size: u64, witness expected: Hash) -> u64 {{
++pub action verify(witness start: u64, witness size: u64, witness expected: Hash) -> u64 {{
+@@ -75 +75 @@
+-    require ckb::transaction_blake2b_personalized(offsets, sizes, prefix, suffix, domain) == expected;
++    require ckb::transaction_blake2b_personalized((offsets, sizes), prefix, suffix, domain) == expected;
+@@ -90,2 +90,2 @@
+-                "transaction_blake2b_personalized(offsets, sizes, prefix, suffix, domain)",
+-                "transaction_blake2b_gather(offsets, sizes, prefix, suffix)",
++                "transaction_blake2b_personalized((offsets, sizes), prefix, suffix, domain)",
++                "transaction_blake2b_gather((offsets, sizes), prefix, suffix)",
