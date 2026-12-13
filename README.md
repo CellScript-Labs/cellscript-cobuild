@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[CPC Lock reservations](research/explicit-fields/) · Reconstruct both rotations with explicit signing fields and check the wallet and member intervals.
+
 [Signing checkpoints](research/checkpoint-review/) · Two fresh CPC deployments covered 136 checkpoints. Both SDKs recomputed the ordered approval commitments and the packed transaction at each stage.
 
 [Reviewing a CPC rotation](research/extension-review/) · Two SDKs reconstructed 64 rotation requests. Three approvals carried over, the changed fourth reservation required fresh approval and the wallet signed last.

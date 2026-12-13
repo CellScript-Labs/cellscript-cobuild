@@ -1,5 +1,16 @@
 # CellScript feedback · Transaction Co-Build
 
+## Medium · Declare the signed field even for ordinary wallets
+
+The [recorded rotations](research/checkpoint-review/) use one standard
+wallet and four CPC members. Their earlier plans only named the slot,
+relative offset and width. A raw witness uses a different offset origin.
+At [7ccba5e20](https://github.com/CellScript-Labs/CellScript/commit/7ccba5e205329d34b6e612d484cc3821e41f7c92)
+old writer literals fail to build until they name the field. The
+[explicit field experiment](research/explicit-fields/) declares Lock on
+every writer and checks both SDKs against a missing field and an
+incorrect raw declaration. The recorded transaction bytes stay fixed.
+
 ## Measured · A correct digest can come from a different caller
 
 At f5323133c run the [proof-dependent CPC replay](research/branch-review/).
