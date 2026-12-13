@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+module cobuild::stream_policy;
+
+public action mint(witness length: u32) {
+    let inputs = ckb::cell_count(source::input(0));
+    require witness::count() == inputs + 1;
+    require witness::size(source::input(inputs)) == length as u64;
+    require length == 8193;
+    let offsets: Vec<u64> = [ckb::transaction_u32_le(0) - 8193];
+    let sizes: Vec<u64> = [8193];
+    let prefix: Vec<u8> = [];
+    let suffix: Vec<u8> = [];
+    let domain: Vec<u8> = [99, 115, 45, 101, 120, 116, 114, 97, 45, 100, 101, 109, 111, 45, 118, 49];
+    let digest = ckb::transaction_blake2b_personalized(offsets, sizes, prefix, suffix, domain);
+    require ckb::cell_count(source::group_input(0)) == 0;
+    require ckb::cell_count(source::group_output(0)) == 1;
+    let receipt = source::group_output(0);
+    require ckb::cell_data_size(receipt) == 32;
+    require Hash::from_bytes(ckb::cell_data_bytes32(receipt, 0)) == digest;
+}
+
+public action burn(witness length: u32) {
+    let inputs = ckb::cell_count(source::input(0));
+    require witness::count() == inputs + 1;
+    require witness::size(source::input(inputs)) == length as u64;
+    require length == 8193;
+    let offsets: Vec<u64> = [ckb::transaction_u32_le(0) - 8193];
+    let sizes: Vec<u64> = [8193];
+    let prefix: Vec<u8> = [];
+    let suffix: Vec<u8> = [];
+    let domain: Vec<u8> = [99, 115, 45, 101, 120, 116, 114, 97, 45, 100, 101, 109, 111, 45, 118, 49];
+    let digest = ckb::transaction_blake2b_personalized(offsets, sizes, prefix, suffix, domain);
+    require ckb::cell_count(source::group_input(0)) == 1;
+    require ckb::cell_count(source::group_output(0)) == 0;
+    let receipt = source::group_input(0);
+    require ckb::cell_data_size(receipt) == 32;
+    require Hash::from_bytes(ckb::cell_data_bytes32(receipt, 0)) == digest;
+}

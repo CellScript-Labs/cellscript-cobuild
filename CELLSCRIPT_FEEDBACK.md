@@ -67,6 +67,14 @@ See the [unfiled issue candidate and minimal reproducer](https://github.com/Cell
 
 The failure remains reproducible on this repository's compiler pin. Local compiler change `af72b53ec` separates the CLI from the native library and adds a standalone VM feature check. A separate Rust consumer with default features disabled compiled with `vm-runner` alone and could reference the compiled ProtocolBundle checker. The native feature matrix and the host build of the WASM feature passed. Recheck at a published revision before retiring the compatibility entry.
 
+## Personalized transaction reads · #145 · Partial implementation
+
+At [99f05c375](https://github.com/CellScript-Labs/CellScript/commit/99f05c3753516c0dd2d7020bfcc36b8b8d6aa1b6), run [the native replay](research/signing-transcript/). All 98 historical digests and 54 controls match the host reference, generated TypeScript and guest operation. The signed receipt additionally binds an 8,193-byte extra to the Cell data. Legacy input resolution remains on the host in the digest probes. The high-priority gap for complete legacy signing remains open.
+
+**Medium · Explicit default domain cost.** In [the matched controls](research/signing-transcript/measurements.json), compare transaction gather to the personalized call with the literal default domain under the same compiler. Across the 62 comparable cases, the expected zero extra cycles and bytes become 995 additional transaction cycles and 1,112 extra ELF bytes each. Preserve the existing default helper. Consider specializing proven immutable domains while retaining typed descriptor identity, ordered failures and independent verification. Short and zero-padded domain declarations require distinct descriptors even when their digests match.
+
+**Medium · Standalone builder source discovery.** At the same revision, place the one-file probe above an extracted compiler checkout in the same directory and run the generated builder command from [the harness](research/signing-transcript/replay.rs). It encounters an unrelated negative syntax seed under the extracted tree. A dedicated source directory resolves this. Document discovery scope when generating single-source builders.
+
 ## Signing domains · High for Lock migration · Open
 
 At compiler 1f465296, use the [minimal example and three vectors](docs/ISSUE_SIGNING_DOMAINS.md) with Rust 1.97.1. Two independent BLAKE2b implementations agree on all three digests. The ordinary zero-lock helper has a different preimage and length encoding. A digest built with a byte prefix instead of the BLAKE2b personalization parameter differs in every case. A generic bounded hash operation with explicit domain and ordered resolved input reads would let authors keep this logic in source and preserve auditable evidence. This is an expressiveness request. No compiler miscompilation was observed.

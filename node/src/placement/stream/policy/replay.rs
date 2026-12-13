@@ -97,6 +97,26 @@ fn verify(mut saved: Value, overlap: Option<(&str, &Path)>) -> Result<Value> {
         let bytes = entry(a, b)?;
         let digest = native_with_extra(&ctx, &tx, &bytes, Some(&data))?;
         accept(&ctx, &tx, &commit["cycles"])?;
+        if personalized() {
+            let mut plan = blake2b_simd::Params::new();
+            plan.hash_length(32).personal(b"cs-extra-demo-v1");
+            ensure!(tx.as_slice().ends_with(&data));
+            ensure!(hex0x(plan.hash(&data).as_bytes()) == commitment(&data));
+            ensure!(rows["resigned"].is_object());
+            if step == "rotate" {
+                let record = &rows["resigned"];
+                let mut candidate = stale_tail(&valid)?;
+                candidate["witnesses"][0] = record["first"].clone();
+                let rejected = packed_tx(&candidate)?;
+                native_with_extra(&ctx, &rejected, &bytes, Some(&changed(&data)))?;
+                let at = if script(a)?.calc_script_hash().as_slice() < script(b)?.calc_script_hash().as_slice() {
+                    "Inputs[0].Type"
+                } else {
+                    "Outputs[0].Type"
+                };
+                refused(&ctx, rejected, &record["result"], "signed wrong material", at, &codes[1], 5)?;
+            }
+        }
         if step == "rotate" {
             let cases = controls(a, b)?;
             let controls_log = rows["controls"].as_array().context("controls")?;
@@ -126,7 +146,7 @@ fn verify(mut saved: Value, overlap: Option<(&str, &Path)>) -> Result<Value> {
         ensure!(commit["cycles"] == format!("0x{cycles:x}"));
         results.push(json!({"step":step,"tx_hash":commit["tx_hash"],"cycles":cycles,"groups":groups,
             "tx_bytes":tx.as_slice().len(),"witness_lengths":tx.witnesses().into_iter().map(|w|w.raw_data().len()).collect::<Vec<_>>(),
-            "digest":hex0x(&digest),"material_digest":ckb_hash_hex(&data),"policy":hex0x(&bytes)}));
+            "digest":hex0x(&digest),"material_digest":commitment(&data),"policy":hex0x(&bytes)}));
         insert(&mut ctx, commit)?;
     }
     Ok(json!(results))
@@ -143,6 +163,13 @@ fn reviewed() -> Result<()> {
     let overlap = variant.as_deref().map(|v| v.to_str().context("policy variant")).transpose()?;
     let evidence =
         verify(serde_json::from_slice(&fs::read(root.join("policy.json"))?)?, overlap.map(|v| (v, output.as_path())))?;
+    if personalized() {
+        let saved: Value = serde_json::from_slice(&fs::read(root.join("policy.json"))?)?;
+        for step in STEPS {
+            let tx = packed_tx(&saved["policy"][step]["tx"])?;
+            fs::write(root.join(format!("{step}.packed")), tx.as_slice())?;
+        }
+    }
     if root == archive {
         let expected: Value = serde_json::from_slice(&fs::read(archive.join("groups.json"))?)?;
         ensure!(evidence == expected);

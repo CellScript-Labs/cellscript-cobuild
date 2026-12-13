@@ -22,8 +22,22 @@ const CKB: &[u8] = b"ckb-default-hash";
 fn decode(v: &Value) -> Vec<u8> {
     hex::decode(v.as_str().unwrap().strip_prefix("0x").unwrap()).unwrap()
 }
+// Retain only opt-in, test-local inputs. Export the messages that survive
+// the pinned receipt and signer checks below.
+thread_local! {
+    static PREIMAGES: std::cell::RefCell<BTreeMap<Hash, (Vec<u8>,Vec<u8>)>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
 fn hash(domain: &[u8], data: &[u8]) -> Hash {
-    blake2b_simd::Params::new().hash_length(32).personal(domain).hash(data).as_bytes().try_into().unwrap()
+    let digest = blake2b_simd::Params::new().hash_length(32).personal(domain).hash(data).as_bytes().try_into().unwrap();
+    if std::env::var_os("GTP_TRANSCRIPT_INPUTS").is_some() {
+        PREIMAGES.with_borrow_mut(|map| {
+            let pair = (domain.to_vec(), data.to_vec());
+            let saved = map.entry(digest).or_insert_with(|| pair.clone());
+            assert_eq!(*saved, pair);
+        });
+    }
+    digest
 }
 fn recover(sig: &[u8], digest: Hash) -> [u8; 33] {
     assert_eq!(sig.len(), 65);
@@ -249,9 +263,7 @@ fn channel(t: &Trial, tx: &Value, name: &str, people: &Value) -> Hash {
         let tail = w.last_chunk::<96>().unwrap();
         assert_eq!(&hash(CKB, &tail[..32])[..20], &args[..20]);
         let pk = XOnlyPublicKey::from_slice(&tail[..32]).unwrap();
-        Secp256k1::verification_only()
-            .verify_schnorr(&schnorr::Signature::from_slice(&tail[32..]).unwrap(), &digest, &pk)
-            .unwrap();
+        Secp256k1::verification_only().verify_schnorr(&schnorr::Signature::from_slice(&tail[32..]).unwrap(), &digest, &pk).unwrap();
     }
     digest
 }
@@ -291,9 +303,7 @@ fn load(slug: &str, rev: &str, file: &str, expected: &str) -> Value {
         Command::new("git").current_dir(Path::new(&root).join(&repo)).args(["show", &format!("{rev}:{path}")]).output()
     } else {
         let url = format!("https://raw.githubusercontent.com/CellScript-Labs/{repo}/{rev}/{path}");
-        Command::new("curl")
-            .args(["-q", "--fail", "--silent", "--show-error", "--max-time", "60", "--retry", "2", &url])
-            .output()
+        Command::new("curl").args(["-q", "--fail", "--silent", "--show-error", "--max-time", "60", "--retry", "2", &url]).output()
     }
     .unwrap();
     assert!(result.status.success(), "{repo}/{path} {}", String::from_utf8_lossy(&result.stderr));
@@ -420,5 +430,18 @@ fn compare_ten_projects() {
     assert_eq!(observed["transactions"].as_array().unwrap().len(), expected["transactions"].as_array().unwrap().len());
     for (actual, pin) in observed["transactions"].as_array().unwrap().iter().zip(expected["transactions"].as_array().unwrap()) {
         assert_eq!(actual, pin)
+    }
+    if let Some(path) = std::env::var_os("GTP_TRANSCRIPT_INPUTS") {
+        let rows: Vec<_> = PREIMAGES.with_borrow(|map| {
+            digest_uses
+                .keys()
+                .map(|digest| {
+                    let (domain, bytes) = &map[digest];
+                    json!({"digest":hex::encode(digest),"personalization":hex::encode(domain),"preimage":hex::encode(bytes)})
+                })
+                .collect()
+        });
+        assert_eq!(rows.len(), 98);
+        std::fs::write(path, serde_json::to_vec(&rows).unwrap()).unwrap();
     }
 }

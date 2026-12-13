@@ -27,10 +27,25 @@ fn groups(code: &str) -> [Value; 4] {
     [Value::Null, ty("0x01"), ty("0x02"), Value::Null]
 }
 
+fn personalized() -> bool {
+    std::env::var_os("POLICY_PERSONALIZED").is_some()
+}
+
+fn commitment(data: &[u8]) -> String {
+    if !personalized() {
+        return ckb_hash_hex(data);
+    }
+    let mut digest = [0; 32];
+    let mut h = blake2b_ref::Blake2bBuilder::new(32).personal(b"cs-extra-demo-v1").build();
+    h.update(data);
+    h.finalize(&mut digest);
+    hex0x(&digest)
+}
+
 fn body(deploy: &Value, base: &str, source: Source<'_>, before: &Value, after: &Value) -> Result<Value> {
     let input = &source.0["tx"]["outputs"][source.1];
     ensure!(input["type"] == *before && input["lock"]["code_hash"] == SECP);
-    let digest = ckb_hash_hex(&material());
+    let digest = commitment(&material());
     if !before.is_null() {
         ensure!(source.0["tx"]["outputs_data"][source.1] == digest);
     }
@@ -117,6 +132,19 @@ pub fn run(net: &CkbDevnet, deploy: &Value, base: &str, codes: &[String], key: &
                 negative.push(json!({"first":tx["witnesses"][0],"result":result}));
             }
             rows["controls"] = json!(negative);
+            if personalized() {
+                let wrong = changed(&data);
+                let first = native_witness(&packed_tx(&raw)?, &entry(a, b)?, Some(&wrong), key)?;
+                let mut candidate = raw.clone();
+                candidate["witnesses"] = json!([hex0x(&first), hex0x(&wrong)]);
+                let location = if script(a)?.calc_script_hash().as_slice() < script(b)?.calc_script_hash().as_slice() {
+                    "Inputs[0].Type"
+                } else {
+                    "Outputs[0].Type"
+                };
+                let rejection = net.dry_run_rejects(&candidate, "signed wrong material", Some(location), Some(&codes[1]), Some(5))?;
+                rows["resigned"] = json!({"first":hex0x(&first),"result":rejection});
+            }
             if let Some(profile) = std::env::var_os("POLICY_OVERLAP") {
                 let variant = profile.to_str().context("policy variant")?;
                 let mut samples = vec![];

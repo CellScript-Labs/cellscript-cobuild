@@ -1,0 +1,64 @@
+{
+  "current": {
+    "identity": {
+      "interface_hash": "eef3f6e1ac0b7d53e2ef9239b6dc88bae2a65a2257c84a1701151661f68fa4f9",
+      "typed_semantics_hash": "3f47a625c00f28c1b42131a7fb7224a17f44de2021fe003509e20b0c2b34181e",
+      "runtime_abi_hash": "8d83fb406d441d536ca1fa3d91acd631edf46b2c4835fbcc34e19b4fe823cd38",
+      "artifact_hash": "2a17a3d7001c4b544f8a442b33344b85a77db90d83db0fc033b2ab07b4d423e6"
+    },
+    "policy": {
+      "declaration": {
+        "actions": [
+          {
+            "action": "mint",
+            "tag": 10
+          },
+          {
+            "action": "burn",
+            "tag": 20
+          }
+        ],
+        "bindings": "transaction-absolute",
+        "context": {
+          "kind": "type-group"
+        },
+        "coverage": "action-defined",
+        "dispatch": "policy-witness-v1",
+        "name": "stream-policy"
+      },
+      "max_records": 8,
+      "max_witness_bytes": 4096,
+      "payload_abi": "cellscript-policy-witness-v1",
+      "placement_abi": "cellscript-policy-witnessargs-input-type-v1",
+      "placement_field": "input_type",
+      "placement_source": "group-input[0]-or-output[0]-if-no-inputs",
+      "schema": "cellscript-policy-artifact-v2"
+    },
+    "signing_transcripts": [
+      {
+        "block": 5,
+        "digest": 18,
+        "entry": "action:burn",
+        "lengths": 14,
+        "offsets": 11,
+        "operation": 25,
+        "personalization": 17,
+        "prefix": 15,
+        "profile": "cellscript-packed-transaction-blake2b-256-v1",
+        "suffix": 16
+      },
+      {
+        "block": 5,
+        "digest": 18,
+        "entry": "action:mint",
+        "lengths": 14,
+        "offsets": 11,
+        "operation": 25,
+        "personalization": 17,
+        "prefix": 15,
+        "profile": "cellscript-packed-transaction-blake2b-256-v1",
+        "suffix": 16
+      }
+    ]
+  }
+}
