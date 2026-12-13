@@ -13,9 +13,11 @@ use session::{lock, message, recovered, replace, sign};
 use std::collections::BTreeSet;
 
 mod controls;
+mod extension;
 
 type Hash = [u8; 32];
-const PIN: &str = include_str!("../cpc/reframed.rev");
+const PIN: &str = include_str!("../cpc/optimized.rev");
+const REFRAMED: &str = include_str!("../cpc/reframed.rev");
 const ORIGINAL: &str = include_str!("../cpc/compiler.rev");
 const WIDTHS: [&[u32]; 5] = [&[65], &[65, 96], &[96, 65], &[65, 96, 65, 96], &[65, 96]];
 const STEPS: [&str; 5] = ["initialize", "migrate", "hybrid", "rotate", "exercise"];
@@ -363,8 +365,14 @@ pub(super) fn run(dir: PathBuf, build: Build, mut ctx: Vm, auth: Vec<u8>) -> Res
             "genesis":GENESIS,"owners":owners,"deployment":deployment,"verifier":AUTH,"node":include_str!("../../../node/ckb.rev").trim()});
         node = Some(net);
     }
+    let recorded = match std::env::args().nth(2).as_deref() {
+        Some("--original") => ORIGINAL,
+        Some("--reframed") => REFRAMED,
+        None => PIN,
+        _ => anyhow::bail!("unknown CPC receipt series"),
+    };
     ensure!(
-        archive["compiler"] == if std::env::args().nth(2).as_deref() == Some("--original") { ORIGINAL.trim() } else { PIN.trim() }
+        archive["compiler"] == recorded.trim()
             && archive["elf"] == ckb_hash_hex(&build.elf)
             && archive["elf_bytes"] == build.elf.len()
     );
@@ -409,6 +417,9 @@ pub(super) fn run(dir: PathBuf, build: Build, mut ctx: Vm, auth: Vec<u8>) -> Res
                     step,
                 };
                 let (candidate, log) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
+                if step == 3 && placeholders == WIDTHS[step] {
+                    review.check_extension(&parent, &ty, &source, &candidate)?;
+                }
                 if let Some(prior) = &signed {
                     ensure!(prior.data().as_slice() == candidate.data().as_slice());
                 }

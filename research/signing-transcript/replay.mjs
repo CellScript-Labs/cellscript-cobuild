@@ -21,5 +21,10 @@ for (const {bytes,input,expected,descriptor} of cases) {
     assert.deepEqual(info.excluded,[{offset:0,length:input.spans[0].offset}])
   }
   input.personalization[0] ^= 1
-  assert.notEqual(hash(),expected)
+  if (process.env.GTP_OPTIMIZED && signingTranscripts[0].personalization.kind === 'ckb-default-hash') {
+    assert.throws(hash, /fixed transcript domain/)
+    assert.throws(() => sdk.reviewPackedTranscript(0,packed,input), /fixed transcript domain/)
+  } else {
+    assert.notEqual(hash(),expected)
+  }
 }

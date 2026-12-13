@@ -65,6 +65,33 @@ cycles. Syscall counts and synchronous syscall cycles agree. The observed
 Page coverage measures guest pages touched during execution. It gives no
 host memory or concurrent VM peak.
 
+### Default-domain specialization
+
+Run `./research/signing-transcript/replay.sh --optimized` from the repository
+root. The [compiler change](https://github.com/CellScript-Labs/CellScript/commit/202614e869501825a016c84fee7f240eda5705e3)
+uses the fixed gather for a private 16-byte literal immediately before its
+only consuming hash call. The [comparison](optimized.mjs) pins the complete
+[earlier traces](review.json) and checks every [new measurement](optimized.json).
+The same source, digest descriptor and input bytes drive both evaluations.
+For each default-domain input the compiler also builds the direct gather.
+
+| Measure | Explicit domain before | Explicit domain after | Direct gather |
+| --- | ---: | ---: | ---: |
+| ELF bytes | 11,152 | 10,040 | 10,040 |
+| Observed stack bytes | 13,776 | 13,504 | 13,504 |
+| Executed instructions above gather | 369 | 0 | 0 |
+| Cycles above gather | 995 | 0 | 0 |
+| Touched guest page bytes | 28,672 | 28,672 | 28,672 |
+
+All 62 matched cases meet the [budget](BUDGET.md). The optimized and
+direct operations emit byte-identical ELF files. Their fixed-domain site
+records agree, and a changed domain now fails wallet review. Accepted and
+one-bit-wrong digest verdicts agree in CKB-VM. The other 90 records are
+unchanged across compiler pins, including their descriptors and measured
+execution. This result covers a single packed range per message. General
+dynamic assembly, signer authorization and verifier calls have separate
+costs.
+
 ## Signed policy
 
 The [native policy](receipt.cell) commits to the last 8,193 witness bytes

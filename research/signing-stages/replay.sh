@@ -9,7 +9,7 @@ work=$root/target/stages
 features=()
 if [[ ${1:-} == --cpc ]]; then
     study=$lab/cpc
-    work=$root/target/cpc
+    work=$root/target/cpc/$(cat research/signing-transcript/optimized.rev)
     features=(--features cpc)
     shift
 fi
@@ -28,10 +28,11 @@ cp -R "$lab"/{src,approval,Cargo.toml,Cargo.lock,compiler.rev,examples} "$temp/$
 pin=$(cat "$study/compiler.rev")
 ids=(a b)
 if [[ $study != "$lab" ]]; then
-    pin=$(cat "$study/reframed.rev")
-    ids=(c d)
-    if [[ ${1:-} != --fresh ]]; then ids=(a b c d); fi
+    pin=$(cat research/signing-transcript/optimized.rev)
+    ids=(e f)
+    if [[ ${1:-} != --fresh ]]; then ids=(a b c d e f); fi
     mkdir "$temp/$study"
+    cp research/signing-transcript/optimized.rev "$temp/$study/"
     cp -R "$study"/{src,Cell.toml,Cell.lock,compiler.rev,reframed.rev} "$temp/$study/"
 fi
 cp node/ckb.rev "$temp/node/"
@@ -67,7 +68,12 @@ for id in "${ids[@]}"; do
         cp "$RUN_DIR/receipt.json" "$work/fresh-$id.json"
     else
         flags=()
-        if [[ $study != "$lab" && $id =~ ^[ab]$ ]]; then flags=(--original); fi
+        if [[ $study != "$lab" ]]; then
+            case $id in
+                a|b) flags=(--original) ;;
+                c|d) flags=(--reframed) ;;
+            esac
+        fi
         "$CARGO_TARGET_DIR/debug/cobuild-signing-stages" "$root/$study/$id.json" "${flags[@]}"
         cmp "$RUN_DIR/receipt.json" "$root/$study/$id.json"
     fi
@@ -111,7 +117,7 @@ if (cpc) {
       }
     }
   }
-  console.log(records.length, 'CPC deployments,', records.length*5, 'transactions and', records.length*16, 'rejected controls verified with compact and full placeholders.')
+  console.log(records.length, 'CPC deployments,', records.length*5, 'transactions and', records.length*16, 'rejected controls verified with compact and full placeholders plus partial rotation extension.')
 } else {
   console.log('Two independent deployments, four transactions and twelve rejected controls verified.')
 }

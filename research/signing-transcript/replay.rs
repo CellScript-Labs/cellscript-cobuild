@@ -98,7 +98,12 @@ action verify(witness start: u64, witness size: u64, witness expected: Hash) -> 
             .unwrap();
             compiled.validate().unwrap();
             cellscript::proof_plan::soundness::validate_metadata(&compiled.metadata, true).unwrap();
-            assert!(compiled.metadata.runtime.signing_transcripts.is_empty());
+            if std::env::var_os("GTP_OPTIMIZED").is_some() {
+                assert_eq!(compiled.metadata.runtime.signing_transcripts, result.metadata.runtime.signing_transcripts);
+                assert!(compiled.artifact_bytes == result.artifact_bytes, "default gather and optimized ELF differ");
+            } else {
+                assert!(compiled.metadata.runtime.signing_transcripts.is_empty());
+            }
             compiled.artifact_bytes
         });
         let sdk = tempfile::tempdir_in(&work).unwrap();

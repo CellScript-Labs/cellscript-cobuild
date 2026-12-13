@@ -2,9 +2,11 @@
 
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
 
-[Cryptographic Policy Cell rotations](research/signing-stages/cpc/) · Four local CKB deployments follow one policy each through ECDSA, Schnorr, hybrid authorization and joint key replacement. Twenty signed transactions committed. The node and VM agree on all 64 refusal cases. One-byte reservations and full-width placeholders reproduce identical signed bytes.
+[Cryptographic Policy Cell rotations](research/signing-stages/cpc/) · Six local CKB deployments follow one policy each through ECDSA, Schnorr, hybrid authorization and joint key replacement. Thirty signed transitions committed. The node and VM agree on all 96 refusal cases. During joint rotation a partial preparation retains three verified approvals and reissues the fourth request. One-byte reservations and full-width placeholders reproduce identical signed bytes.
 
 [Three-party signing](research/signing-stages/) · Two independent local deployments reproduce an approval followed by two parallel wallet requests. Both assurance modes agree on four committed transactions and the node rejects twelve controls.
+
+[Default-domain measurements](research/signing-transcript/#default-domain-specialization) · All 62 matched operations emit the same ELF and incur the same guest costs as the ordinary gather. The 90 other records remain unchanged.
 
 [Native signing transcripts](research/signing-transcript/) · 98 historical message digests and 54 control vectors agree across the native VM, Rust and generated TypeScript. A new signed receipt exercises a personalized commitment to an 8,193-byte extra alongside an ordinary wallet signature.
 

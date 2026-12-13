@@ -61,6 +61,7 @@ jobs:
       - run: rustup toolchain install 1.97.1 --profile minimal
       - run: ./research/signing-transcript/node.sh
       - run: ./research/signing-transcript/replay.sh --review
+      - run: ./research/signing-transcript/replay.sh --optimized
 
   signing-stages:
     runs-on: ubuntu-24.04

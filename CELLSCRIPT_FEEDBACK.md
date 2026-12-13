@@ -151,9 +151,17 @@ The archived implementation isolates the digest in a private helper. The checker
 
 At 2cb110a2f a generated builder could compute a digest but offered no ordered coverage review or canonical descriptor hash. A short domain and a zero-padded domain can have identical digests. A wallet needs to distinguish the two requests. Run `./research/signing-transcript/replay.sh --review` and `./research/signing-stages/replay.sh --cpc`. The generated review agrees with Rust on 152 digest cases and ten signed CPC steps. It reports the complement of direct packed reads. Prefix and suffix provenance, the active policy, signer rights and deployment identity still require separate checks. Bind those inputs to the prepared transaction before requesting a signature.
 
+## Default-domain follow-up · Medium · 202614e86
+
+The [matched experiment](research/signing-transcript/#default-domain-specialization) now meets its four guest budgets on all 62 cases. Run `./research/signing-transcript/replay.sh --optimized` to check the earlier report, same-source comparisons and direct gather controls. A one-use literal before the call permits the compiler to remove its temporary vector. The fixed gather exposes its domain to the wallet and rejects a different one. Keep shared or mutable inputs on the dynamic path unless their value, lifetime and failure order can be proved.
+
 ## Explicit default domain · Medium · 871f2c9e5
 
 Use the [matched replay](research/signing-transcript/#wallet-review-and-vm-costs-at-the-cpc-pin) with one span and an explicit constant `ckb-default-hash`. The target is the cost of the ordinary gather. All 62 pairs cost an extra 995 cycles, 369 instructions, 272 stack bytes and 1,112 ELF bytes. The syscall counts agree. Specialize only when the domain is proven constant, keeping descriptor identity, failure order and independent machine checking.
+
+## Partial preparation extension · High integration boundary · 202614e86
+
+Run `./research/signing-stages/replay.sh --cpc`. Changing the last reservation in a [four-approval rotation](research/signing-stages/cpc/#partial-rotation-extension) leaves the policy digest unchanged. Blindly importing the earlier responses must fail. The SDK rejects direct import, rechecks the first three authorizations under explicit application permission and requires a new fourth request. The wallet waits for the completed witness. The application still owns the precise list of permitted edits. These results cover witness layout and leave broader transaction extensions open.
 
 ## CPC authority · High integration boundary · 871f2c9e5
 

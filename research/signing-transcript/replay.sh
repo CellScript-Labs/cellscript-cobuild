@@ -4,8 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 lab="$PWD/research/signing-transcript"
 pin=$(cat "$lab/compiler.rev")
-unset GTP_REVIEW
+unset GTP_REVIEW GTP_OPTIMIZED
 case ${1:-} in
+    --optimized) pin=$(cat "$lab/optimized.rev")
+        export GTP_REVIEW=1 GTP_OPTIMIZED=1 ;;
     --review) pin=$(cat research/signing-stages/cpc/compiler.rev)
         export GTP_REVIEW=1 ;;
     --record|"") ;;
@@ -41,6 +43,9 @@ cargo test --locked --target-dir "$work/cargo" -p cellscript --test transcript_r
 grep -Fq 'test result: ok. 1 passed;' "$work/result.log"
 if [[ ${1:-} == --review ]]; then
     node "$lab/review.mjs" "$work/measurements.json" "$lab/measurements.json"
+elif [[ ${1:-} == --optimized ]]; then
+    node "$lab/optimized.mjs" "$work/measurements.json" "$lab/review.json"
+    cmp "$lab/optimized.json" "$work/measurements.json"
 elif [[ ${1:-} == --record ]]; then
     cp "$work/measurements.json" "$lab/measurements.json"
 else
