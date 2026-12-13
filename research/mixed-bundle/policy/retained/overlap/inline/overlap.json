@@ -1,0 +1,53 @@
+[
+  {
+    "case": "absent material",
+    "exit": 5,
+    "first": "Outputs[0].Type",
+    "groups": {
+      "burn": {
+        "cycles": 11498,
+        "exit": 5,
+        "script": "0x8d1ed45ef0325f8132732537a3ab4237ad5d6536e49c9b4fa368b46bcfcabae0"
+      },
+      "mint": {
+        "cycles": 12526,
+        "exit": 5,
+        "script": "0x4685d4e8b5a11de985f4a7bbc1c6c39596b9a105c3321f73ac161c7a7a33140d"
+      }
+    }
+  },
+  {
+    "case": "absent material and burn record",
+    "exit": 5,
+    "first": "Outputs[0].Type",
+    "groups": {
+      "burn": {
+        "cycles": 6865,
+        "exit": 25,
+        "script": "0x8d1ed45ef0325f8132732537a3ab4237ad5d6536e49c9b4fa368b46bcfcabae0"
+      },
+      "mint": {
+        "cycles": 10956,
+        "exit": 5,
+        "script": "0x4685d4e8b5a11de985f4a7bbc1c6c39596b9a105c3321f73ac161c7a7a33140d"
+      }
+    }
+  },
+  {
+    "case": "absent material and mint record",
+    "exit": 25,
+    "first": "Outputs[0].Type",
+    "groups": {
+      "burn": {
+        "cycles": 9928,
+        "exit": 5,
+        "script": "0x8d1ed45ef0325f8132732537a3ab4237ad5d6536e49c9b4fa368b46bcfcabae0"
+      },
+      "mint": {
+        "cycles": 7897,
+        "exit": 25,
+        "script": "0x4685d4e8b5a11de985f4a7bbc1c6c39596b9a105c3321f73ac161c7a7a33140d"
+      }
+    }
+  }
+]

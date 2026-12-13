@@ -7,7 +7,7 @@ use ckb_testtool::{ckb_script::ScriptGroupType, context::Context as Vm};
 #[path = "../../../.deps/cellscript/tests/support/cost_measurement.rs"]
 mod cost_measurement;
 #[path = "../../../.deps/cellscript/tests/support/cost_trace.rs"]
-mod cost_trace;
+pub(super) mod cost_trace;
 
 pub(super) fn native(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8]) -> Result<()> {
     native_with_extra(ctx, tx, bytes, None).map(drop)

@@ -1,0 +1,53 @@
+[
+  {
+    "case": "absent material",
+    "exit": 1,
+    "first": "Inputs[0].Type",
+    "groups": {
+      "burn": {
+        "cycles": 10997,
+        "exit": 1,
+        "script": "0x217dc69819dec10299bde75b62f41bbdc61a51332799b1760c73ccd290028330"
+      },
+      "mint": {
+        "cycles": 12025,
+        "exit": 1,
+        "script": "0xb07f226a07a42a5f4e69efe9c7747a96f0c640a4958faa9f309d23668d87223b"
+      }
+    }
+  },
+  {
+    "case": "absent material and burn record",
+    "exit": 25,
+    "first": "Inputs[0].Type",
+    "groups": {
+      "burn": {
+        "cycles": 6887,
+        "exit": 25,
+        "script": "0x217dc69819dec10299bde75b62f41bbdc61a51332799b1760c73ccd290028330"
+      },
+      "mint": {
+        "cycles": 10455,
+        "exit": 1,
+        "script": "0xb07f226a07a42a5f4e69efe9c7747a96f0c640a4958faa9f309d23668d87223b"
+      }
+    }
+  },
+  {
+    "case": "absent material and mint record",
+    "exit": 1,
+    "first": "Inputs[0].Type",
+    "groups": {
+      "burn": {
+        "cycles": 9427,
+        "exit": 1,
+        "script": "0x217dc69819dec10299bde75b62f41bbdc61a51332799b1760c73ccd290028330"
+      },
+      "mint": {
+        "cycles": 7919,
+        "exit": 25,
+        "script": "0xb07f226a07a42a5f4e69efe9c7747a96f0c640a4958faa9f309d23668d87223b"
+      }
+    }
+  }
+]

@@ -5,7 +5,15 @@ use crate::placement::replay::{group, native_with_extra};
 use crate::receipts::{CEILING, accept, insert, restore};
 use ckb_testtool::{ckb_script::ScriptGroupType, context::Context as Vm};
 
-fn refused(ctx: &Vm, tx: packed::Transaction, report: &Value, label: &str, source: &str, hash: &str, exit: i64) -> Result<()> {
+fn refused(
+    ctx: &Vm,
+    tx: packed::Transaction,
+    report: &Value,
+    label: &str,
+    source: &str,
+    hash: &str,
+    exit: i64,
+) -> Result<()> {
     ensure!(report["status"] == "rejected" && report["matched_expected"] == true && report["label"] == label);
     ensure!(report["expected"] == json!({"source":source,"data_hash":hash,"error_code":exit}));
     let message = ctx.verify_tx(&tx.into_view(), CEILING).expect_err("refusal accepted").to_string();
@@ -18,7 +26,51 @@ fn refused(ctx: &Vm, tx: packed::Transaction, report: &Value, label: &str, sourc
     Ok(())
 }
 
-fn verify(mut saved: Value) -> Result<Value> {
+// Reconstruct every rejected transaction from the valid rotation. The
+// wallet must sign this exact witness vector before any Type can reject it.
+fn verify_overlap(ctx: &Vm, valid: &Value, saved: &Value, variant: &str, destination: &Path) -> Result<()> {
+    let rows = &saved["policy"];
+    let code = saved["code_hashes"][1].as_str().context("policy deployment")?;
+    let [_, a, b, _] = groups(code);
+    let tx = packed_tx(valid)?;
+    let cases = overlaps(&a, &b, variant)?;
+    let sample = &rows["overlap"];
+    ensure!(sample["variant"] == variant);
+    let records = sample["samples"].as_array().context("overlap samples")?;
+    ensure!(records.len() == cases.len());
+    let mut observations = vec![];
+    for (case, record) in cases.iter().zip(records) {
+        let mut body = valid.clone();
+        body["witnesses"] = json!([record["first"]]);
+        let candidate = packed_tx(&body)?;
+        ensure!(candidate.raw().as_slice() == tx.raw().as_slice());
+        native_with_extra(ctx, &candidate, &case.payload, None)?;
+        let mut observed = json!({});
+        for (i, (name, ty)) in [("burn", &a), ("mint", &b)].into_iter().enumerate() {
+            let script = script(ty)?;
+            let trace = crate::placement::replay::cost_trace::measure(
+                ctx,
+                &candidate.clone().into_view(),
+                &script,
+                ScriptGroupType::Type,
+                CEILING,
+            );
+            ensure!(trace.status == "measured", "{:?}", trace.unavailable_reason);
+            ensure!(trace.exit_code.map(i64::from) == Some(case.exits[i]));
+            let [vm] = trace.vms.as_slice() else { bail!("expected one policy image") };
+            ensure!(saved["sha256"][1] == format!("0x{}", vm.program_sha256));
+            observed[name] = json!({"exit":trace.exit_code, "cycles":trace.authoritative_cycles.context("cycles")?,
+                "script":hex0x(script.calc_script_hash().as_slice())});
+        }
+        let (at, exit) = case.expected();
+        refused(ctx, candidate, &record["result"], case.name, at, code, exit)?;
+        observations.push(json!({"case":case.name, "first":at, "exit":exit, "groups":observed}));
+    }
+    fs::write(destination, serde_json::to_string_pretty(&observations)? + "\n")?;
+    Ok(())
+}
+
+fn verify(mut saved: Value, overlap: Option<(&str, &Path)>) -> Result<Value> {
     let (mut ctx, codes) = restore(&mut saved, &FILES)?;
     let base = saved["cellbase"].as_str().context("base")?;
     let genesis = packed::Byte32::from_slice(&decode_hex(base)?)?;
@@ -47,14 +99,17 @@ fn verify(mut saved: Value) -> Result<Value> {
         accept(&ctx, &tx, &commit["cycles"])?;
         if step == "rotate" {
             let cases = controls(a, b)?;
-            let saved = rows["controls"].as_array().context("controls")?;
-            ensure!(saved.len() == cases.len());
-            for ((name, at, exit, payload), record) in cases.into_iter().zip(saved) {
+            let controls_log = rows["controls"].as_array().context("controls")?;
+            ensure!(controls_log.len() == cases.len());
+            for ((name, at, exit, payload), record) in cases.into_iter().zip(controls_log) {
                 let mut rejected = valid.clone();
                 rejected["witnesses"][0] = record["first"].clone();
                 let candidate = packed_tx(&rejected)?;
                 native_with_extra(&ctx, &candidate, &payload, Some(&data))?;
                 refused(&ctx, candidate, &record["result"], name, at, &codes[1], exit)?;
+            }
+            if let Some((variant, destination)) = overlap {
+                verify_overlap(&ctx, &valid, &saved, variant, destination)?;
             }
             let stale = packed_tx(&stale_tail(&valid)?)?;
             let err = native_with_extra(&ctx, &stale, &bytes, Some(&changed(&data))).unwrap_err();
@@ -83,12 +138,16 @@ fn reviewed() -> Result<()> {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let archive = repo.join("research/mixed-bundle/policy");
     let root = std::env::var_os("POLICY_RUN").map(std::path::PathBuf::from).unwrap_or_else(|| archive.clone());
-    let evidence = verify(serde_json::from_slice(&fs::read(root.join("policy.json"))?)?)?;
+    let variant = std::env::var_os("POLICY_OVERLAP");
+    let output = root.join("overlap.json");
+    let overlap = variant.as_deref().map(|v| v.to_str().context("policy variant")).transpose()?;
+    let evidence =
+        verify(serde_json::from_slice(&fs::read(root.join("policy.json"))?)?, overlap.map(|v| (v, output.as_path())))?;
     if root == archive {
         let expected: Value = serde_json::from_slice(&fs::read(archive.join("groups.json"))?)?;
         ensure!(evidence == expected);
         let repeat = archive.join("repeat");
-        let second = verify(serde_json::from_slice(&fs::read(repeat.join("policy.json"))?)?)?;
+        let second = verify(serde_json::from_slice(&fs::read(repeat.join("policy.json"))?)?, None)?;
         let measured: Value = serde_json::from_slice(&fs::read(repeat.join("groups.json"))?)?;
         ensure!(second == measured);
         for i in 0..STEPS.len() {

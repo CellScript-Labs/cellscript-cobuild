@@ -124,3 +124,9 @@ Run [the identity comparison](research/mixed-bundle/policy/identity.mjs) after b
 ## E2101 retest · Fixed admission at b52e7e278 · Medium residual cost
 
 Run [the retained helper replay](research/mixed-bundle/policy/retained/). The policy transaction read list omitted `CkbWitnessCount`. The correction admits the retained function and preserves the inline deployment bytes. Both helper placements reproduce mint, single-holder rotation and burn with all five negative controls. Sharing the count saves 40 ELF bytes and eight cycles per Type group against duplicating it. The retained function still costs 256 stack bytes, 88 ELF bytes and 62–78 cycles per Type group over inline code. Track frame allocation and call overhead separately from the corrected admission rule. Keep precise operation diagnostics for other unsupported calls open.
+
+## Guard order under missing material · Medium for diagnostics · 731a4af52
+
+Run the [retained helper replay](research/mixed-bundle/policy/retained/#simultaneous-failures-on-a-signed-rotation). On the same raw rotation, sign a single entry witness with no material. Repeat with either CSPOL record removed. Expect every proposal to fail and the verifier to report the first failing group. All nine dry runs reject. All 18 isolated Type exits agree with source order and dispatch. An absent action key gives 25. A count assertion gives 5, while a size query before the count gives 1. Changing the script hash can also change which Type reports first.
+
+This is an observable source-level distinction. The experiment found no optimizer reordering. Keep the caller's guard order when extracting shared helpers if an application depends on its rejection numbers. Test per-group and transaction results separately. No encoding change is indicated.

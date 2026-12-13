@@ -21,7 +21,7 @@ const wrapper = [
 const orders = new Set()
 const transactions = new Set()
 let material
-for (const archive of ['..', '../repeat', 'shared', 'outside']) {
+for (const archive of ['..', '../repeat', 'shared', 'outside', 'overlap/inline', 'overlap/shared', 'overlap/outside']) {
   const { policy: signed } = read(archive + '/policy.json')
   const rows = read(archive + '/groups.json')
   assert.deepEqual(rows.map(row => row.step), ['mint', 'rotate', 'burn'])
@@ -59,6 +59,6 @@ for (const archive of ['..', '../repeat', 'shared', 'outside']) {
     assert.deepEqual(row.witness_lengths, [rotation ? 255 : 178, 8193])
   }
 }
-assert.equal(transactions.size, 12)
+assert.equal(transactions.size, 21)
 assert.equal(orders.size, 2)
-console.log('Verified 12 signed CSARG and CSPOL fixtures in both script-hash orders.')
+console.log('Verified 21 signed CSARG and CSPOL fixtures in both script-hash orders.')

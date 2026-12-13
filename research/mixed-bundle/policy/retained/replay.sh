@@ -49,12 +49,20 @@ for arm in inline shared outside; do
   cp "$archive/policy.json" "$arm/"
   verify "$study/$arm"
   cmp "$archive/groups.json" "$arm/groups.json"
-  if [[ ${1:-} == --fresh && $arm != inline ]]; then
+  baseline="$trial/overlap/$arm"
+  mkdir "$arm/signed"
+  cp "$baseline/policy.json" "$arm/signed/"
+  POLICY_OVERLAP="$arm" verify "$study/$arm/signed"
+  cmp "$baseline/groups.json" "$arm/signed/groups.json"
+  cmp "$baseline/overlap.json" "$arm/signed/overlap.json"
+  node "$trial/check.mjs" "$arm" "$archive" "$study/$arm/signed"
+  if [[ ${1:-} == --fresh ]]; then
     export RUN_DIR="$study/$arm/live"
     mkdir -p "$RUN_DIR"
-    cargo run --locked --manifest-path node/Cargo.toml -- --policy
-    verify "$RUN_DIR"
+    POLICY_OVERLAP="$arm" cargo run --locked --manifest-path node/Cargo.toml -- --policy
+    POLICY_OVERLAP="$arm" verify "$RUN_DIR"
     node "$trial/check.mjs" "$arm" "$archive" "$RUN_DIR"
+    cmp "$baseline/overlap.json" "$RUN_DIR/overlap.json"
     echo "New signed evidence in $RUN_DIR"
   fi
   mv target/policy "target/$arm"

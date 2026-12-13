@@ -35,7 +35,8 @@ fn body(deploy: &Value, base: &str, source: Source<'_>, before: &Value, after: &
         ensure!(source.0["tx"]["outputs_data"][source.1] == digest);
     }
     let lock = &input["lock"];
-    let (next, data) = if after.is_null() { (output(UNIT, lock), hex0x(b"spent")) } else { (typed(UNIT, lock, after), digest) };
+    let (next, data) =
+        if after.is_null() { (output(UNIT, lock), hex0x(b"spent")) } else { (typed(UNIT, lock, after), digest) };
     let deps = [dep(base, 1), dep(base, 3), dep(committed_transaction_hash(deploy)?, 1)];
     build(&[source], vec![next], vec![data], &deps)
 }
@@ -62,6 +63,38 @@ fn controls(a: &Value, b: &Value) -> Result<Vec<Refusal>> {
     Ok(cases)
 }
 
+// The absent extra fails both count and size. Removing a keyed record
+// additionally fails dispatch for that group before its action can run.
+struct Overlap {
+    name: &'static str,
+    payload: Vec<u8>,
+    exits: [i64; 2],
+    first: usize,
+}
+
+impl Overlap {
+    fn expected(&self) -> (&'static str, i64) {
+        (["Inputs[0].Type", "Outputs[0].Type"][self.first], self.exits[self.first])
+    }
+}
+
+fn overlaps(a: &Value, b: &Value, variant: &str) -> Result<Vec<Overlap>> {
+    let absent = match variant {
+        "inline" | "outside" => 5,
+        "shared" => 1,
+        _ => bail!("unknown policy variant {variant}"),
+    };
+    let burn = script(a)?.calc_script_hash();
+    let mint = script(b)?.calc_script_hash();
+    ensure!(burn != mint);
+    let first = usize::from(mint.as_slice() < burn.as_slice());
+    Ok(vec![
+        Overlap { name: "absent material", payload: entry(a, b)?, exits: [absent, absent], first },
+        Overlap { name: "absent material and burn record", payload: entry(&Value::Null, b)?, exits: [25, absent], first },
+        Overlap { name: "absent material and mint record", payload: entry(a, &Value::Null)?, exits: [absent, 25], first },
+    ])
+}
+
 pub fn run(net: &CkbDevnet, deploy: &Value, base: &str, codes: &[String], key: &SecretKey) -> Result<Value> {
     let mut rows = json!({});
     let types = groups(&codes[1]);
@@ -84,6 +117,18 @@ pub fn run(net: &CkbDevnet, deploy: &Value, base: &str, codes: &[String], key: &
                 negative.push(json!({"first":tx["witnesses"][0],"result":result}));
             }
             rows["controls"] = json!(negative);
+            if let Some(profile) = std::env::var_os("POLICY_OVERLAP") {
+                let variant = profile.to_str().context("policy variant")?;
+                let mut samples = vec![];
+                for case in overlaps(a, b, variant)? {
+                    let mut tx = raw.clone();
+                    sign_native(&mut tx, &case.payload, key)?;
+                    let (at, exit) = case.expected();
+                    let result = net.dry_run_rejects(&tx, case.name, Some(at), Some(&codes[1]), Some(exit))?;
+                    samples.push(json!({"first":tx["witnesses"][0],"result":result}));
+                }
+                rows["overlap"] = json!({"variant":variant,"samples":samples});
+            }
             rows["stale"] =
                 net.dry_run_rejects(&stale_tail(&valid)?, "stale material", Some("Inputs[0].Lock"), Some(SECP), Some(-31))?;
         }
