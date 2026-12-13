@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "cpc-verifier"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+publish = false
+license = "MIT"
+
+[dependencies]
+ckb-std = { version = "=1.1.0", default-features = false, features = ["ckb-types","allocator"] }
+k256 = { version = "=0.13.4", default-features = false, features = ["ecdsa","schnorr"] }
+blake2b-ref = "=0.3.1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

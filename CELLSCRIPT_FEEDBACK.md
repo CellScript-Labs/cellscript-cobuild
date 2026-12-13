@@ -305,3 +305,21 @@ and explicit selector check avoid that increase. The typed constant
 declaration uses a literal. An explicit cast in that initializer reached
 a lowering error at the use site on this compiler. Diagnose the excluded
 expression at the declaration.
+
+## Independent variable-length CPC approvals · High · b833c00f7
+
+With the [previous driver](research/compact-cpc)
+at compiler 6b5848227, one policy member could declare only a fixed
+seal width. A single hard-coded offset cannot cover incumbent and
+successor ECDSA responses of different lengths within the same rotation.
+The generic session already supported resizing. The CPC decoder and
+writer contract needed explicit framing to establish each boundary.
+
+The [new experiment](research/framed-cpc) uses
+[the updated adapter](https://github.com/CellScript-Labs/CellScript/commit/b833c00f7339d0f7695348da051abe2381203d3e).
+Run its replay to check a 407-byte payload with two independent length
+prefixes and two fixed approvals. Editing only the second length fails
+with 47. A properly framed but truncated DER proof fails with 48.
+Both deployments committed all five transitions. A changed encoding
+requires a new verifier binding, a new policy deployment and fresh signing
+requests. The two verifiers have different contracts and execution costs.

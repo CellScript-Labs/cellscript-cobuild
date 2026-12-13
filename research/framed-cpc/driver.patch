@@ -1,0 +1,173 @@
+--- a/research/signing-stages/src/main.rs
++++ b/research/signing-stages/src/main.rs
+@@ -33 +33 @@
+-const AUTH: &str = "0x24cbc0576afd0bb1e73871363d4724d5a09f428c16090a0f2cb71de6a4221372";
++const AUTH: &str = "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3";
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -8 +8 @@
+-        cpc::{Member, Plan, Policy, Rotation, Transition},
++        cpc::{Member, Plan, Policy, Rotation, SealEncoding, Transition},
+@@ -20,3 +20,2 @@
+-const REFRAMED: &str = include_str!("../cpc/reframed.rev");
+-const ORIGINAL: &str = include_str!("../cpc/compiler.rev");
+-const WIDTHS: [&[u32]; 5] = [&[65], &[65, 96], &[96, 65], &[65, 96, 65, 96], &[65, 96]];
++const DER: SealEncoding = SealEncoding::U32Le { minimum: 41, maximum: 104 };
++const WIDTHS: [&[u32]; 5] = [&[108], &[108, 96], &[96, 108], &[108, 96, 108, 96], &[108, 96]];
+@@ -48 +47 @@
+-        members.push(Member { algorithm: 0, key: e, verifier, seal_bytes: 65 });
++        members.push(Member { algorithm: 0, key: e, verifier, encoding: DER });
+@@ -51 +50 @@
+-        members.push(Member { algorithm: 7, key: s, verifier, seal_bytes: 96 });
++        members.push(Member { algorithm: 7, key: s, verifier, encoding: SealEncoding::Fixed { bytes: 96 } });
+@@ -76 +75 @@
+-fn proof(algorithm: u32, hash: Hash, secret: &SecretKey) -> Result<Vec<u8>> {
++fn proof(algorithm: u32, hash: Hash, secret: &SecretKey, der_bytes: usize) -> Result<Vec<u8>> {
+@@ -79 +78,13 @@
+-        0 => Ok(sign(hash, secret)),
++        0 => {
++            // Pin two different genuine DER widths within the rotation.
++            let key = secret.public_key(&secp).serialize();
++            for attempt in 0..128u8 {
++                let mut extra = [0; 32];
++                extra[0] = attempt;
++                let sig = secp.sign_ecdsa_with_noncedata(&Message::from_digest(hash), secret, &extra).serialize_der();
++                if sig.as_ref().len() == der_bytes {
++                    return DER.encode(&[key.as_slice(),sig.as_ref()].concat());
++                }
++            }
++            bail!("no signature with the requested fixture length");
++        }
+@@ -90 +101,2 @@
+-    ensure!(member.verifier.as_slice() == decode_hex(AUTH)? && seal.len() == member.seal_bytes as usize);
++    ensure!(member.verifier.as_slice() == decode_hex(AUTH)?);
++    let seal = member.encoding.decode(seal)?;
+@@ -92 +104,12 @@
+-        0 => recovered(hash, seal)?,
++        0 => {
++            let (key, der) = seal.split_at_checked(33).context("compressed key")?;
++            let public = secp256k1::PublicKey::from_slice(key)?;
++            ensure!(public.serialize().as_slice() == key);
++            let sig = secp256k1::ecdsa::Signature::from_der(der)?;
++            ensure!(sig.serialize_der().as_ref() == der);
++            let mut normalized = sig;
++            normalized.normalize_s();
++            ensure!(normalized == sig);
++            Secp256k1::new().verify_ecdsa(&Message::from_digest(hash), &sig, &public)?;
++            ckb_hash(key)
++        }
+@@ -113 +136 @@
+-    let witnesses = [65, [65, 161, 161, 322, 161][step]]
++    let witnesses = [65, WIDTHS[step].iter().sum::<u32>() as usize]
+@@ -170 +193 @@
+-        ensure!(plan.approvals.iter().map(|m| m.seal_bytes).eq(WIDTHS[self.step].iter().copied()));
++        ensure!(plan.writers.iter().map(|w| w.seal.maximum).eq(WIDTHS[self.step].iter().copied()));
+@@ -226 +249,4 @@
+-                Some(m) => proof(m.algorithm, request.message.digest()?, &keys[self.key_index(m)?])?,
++                Some(m) => {
++                    let slot = self.key_index(m)?;
++                    proof(m.algorithm, request.message.digest()?, &keys[slot], if slot == 3 { 71 } else { 70 })?
++                }
+@@ -229 +255 @@
+-            Source::Saved(tx) => extract(tx, &plan.approvals, i)?,
++            Source::Saved(tx) => extract(tx, &plan, i)?,
+@@ -234,2 +260,2 @@
+-fn extract(tx: &TransactionView, approvals: &[Member], i: usize) -> Result<Vec<u8>> {
+-    if i == approvals.len() {
++fn extract(tx: &TransactionView, plan: &Plan, i: usize) -> Result<Vec<u8>> {
++    if i == plan.approvals.len() {
+@@ -238,2 +264 @@
+-    let m = approvals.get(i).context("unknown member")?;
+-    let offset = approvals[..i].iter().map(|m| m.seal_bytes as usize).sum::<usize>();
++    let m = plan.approvals.get(i).context("unknown member")?;
+@@ -241 +266 @@
+-    Ok(bytes.get(offset..offset + m.seal_bytes as usize).context("seal extent")?.to_vec())
++    m.encoding.encode(plan.proofs(&bytes)?[i])
+@@ -266 +291 @@
+-            check(member, digest(tx, &self.script), &extract(tx, &plan.approvals, i)?)?;
++            check(member, digest(tx, &self.script), &extract(tx, &plan, i)?)?;
+@@ -321 +346,7 @@
+-            bad.seal[0] ^= 1;
++            if plan.approvals[response.request.writer].algorithm == 0 {
++                bad.seal[0] ^= 1;
++                let before = live.candidate().data();
++                ensure!(live.submit(bad).is_err() && live.candidate().data().as_slice() == before.as_slice());
++                bad = response.clone();
++            }
++            *bad.seal.last_mut().context("signature")? ^= 1;
+@@ -358 +389 @@
+-            "members":plan.approvals.iter().map(|m|json!({"algorithm":m.algorithm,"key":hex0x(&m.key),"verifier":hex0x(&m.verifier),"width":m.seal_bytes})).collect::<Vec<_>>(),
++            "members":plan.approvals.iter().map(|m|json!({"algorithm":m.algorithm,"key":hex0x(&m.key),"verifier":hex0x(&m.verifier),"encoding":m.encoding})).collect::<Vec<_>>(),
+@@ -391,6 +421,0 @@
+-    let recorded = match std::env::args().nth(2).as_deref() {
+-        Some("--original") => ORIGINAL,
+-        Some("--reframed") => REFRAMED,
+-        None => PIN,
+-        _ => anyhow::bail!("unknown CPC receipt series"),
+-    };
+@@ -398 +423 @@
+-        archive["compiler"] == recorded.trim()
++        archive["compiler"] == PIN.trim()
+--- a/research/signing-stages/src/cpc/controls.rs
++++ b/research/signing-stages/src/cpc/controls.rs
+@@ -59 +59 @@
+-            Source::Live(keys) => [proof(0, hash, &keys[3])?, proof(7, hash, &keys[4])?].concat(),
++            Source::Live(keys) => [proof(0, hash, &keys[3], 71)?, proof(7, hash, &keys[4], 0)?].concat(),
+@@ -62 +62 @@
+-        ensure!(seals.len() == 161);
++        ensure!(seals.len() == 204);
+@@ -64,2 +64,2 @@
+-        check(&prev.members[0], hash, &seals[..65])?;
+-        check(&prev.members[1], hash, &seals[65..])?;
++        check(&prev.members[0], hash, &seals[..108])?;
++        check(&prev.members[1], hash, &seals[108..])?;
+@@ -74 +74,12 @@
+-                self.reject("missing initial proof", &replace(signed, 1, vec![0; 65])?, 48, true)?;
++                ensure!(bytes.len() == 107);
++                let mut bad = bytes.to_vec();
++                bad[4..].fill(0);
++                self.reject("missing initial proof", &replace(signed, 1, bad)?, 48, true)?;
++                for (name, length) in [("zero extent", 0u32), ("short frame", 102), ("long frame", 104), ("overflow", u32::MAX)] {
++                    let mut bad = bytes.to_vec();
++                    bad[..4].copy_from_slice(&length.to_le_bytes());
++                    self.reject(name, &replace(signed, 1, bad)?, 47, true)?;
++                }
++                let mut truncated = bytes[..106].to_vec();
++                truncated[..4].copy_from_slice(&102u32.to_le_bytes());
++                self.reject("truncated DER", &replace(signed, 1, truncated)?, 48, true)?;
+@@ -77 +88 @@
+-                self.reject("missing outgoing algorithm", &replace(signed, 1, bytes[65..].to_vec())?, 47, false)?;
++                self.reject("missing outgoing algorithm", &replace(signed, 1, bytes[107..].to_vec())?, 47, false)?;
+@@ -79 +90 @@
+-                bad[65..].fill(0);
++                bad[107..].fill(0);
+@@ -87,0 +99,5 @@
++                ensure!(bytes.len() == 407);
++                ensure!(bytes[0..4] == 103u32.to_le_bytes() && bytes[203..207] == 104u32.to_le_bytes());
++                let mut damaged = bytes.to_vec();
++                damaged[203] -= 1;
++                self.reject("changed second length", &replace(signed, 1, damaged)?, 47, false)?;
+@@ -89 +105 @@
+-                    [("old ECDSA", 0..65), ("old Schnorr", 65..161), ("new ECDSA", 161..226), ("new Schnorr", 226..322)]
++                    [("old ECDSA", 4..107), ("old Schnorr", 107..203), ("new ECDSA", 207..311), ("new Schnorr", 311..407)]
+@@ -96 +112 @@
+-                bad.rotate_left(161);
++                bad.rotate_left(203);
+@@ -103 +119 @@
+-                let replay = lock(&prior, 1)?[161..].to_vec();
++                let replay = lock(&prior, 1)?[203..].to_vec();
+@@ -106,2 +122,2 @@
+-                check(&policy.members[0], old, &replay[..65])?;
+-                check(&policy.members[1], old, &replay[65..])?;
++                check(&policy.members[0], old, &replay[..108])?;
++                check(&policy.members[1], old, &replay[108..])?;
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -8,2 +8,2 @@
+-        ensure!(self.step == 3 && self.placeholders == [65, 96, 65, 96]);
+-        let widths = [65u32, 96, 65, 1];
++        ensure!(self.step == 3 && self.placeholders == [108, 96, 108, 96]);
++        let widths = [108u32, 96, 108, 1];
+@@ -35 +35 @@
+-            let resized = replace(from.unsigned(), 1, vec![0; 322])?;
++            let resized = replace(from.unsigned(), 1, vec![0; 408])?;

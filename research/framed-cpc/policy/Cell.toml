@@ -1,0 +1,29 @@
+[package]
+name = "cobuild-cpc"
+version = "0.1.0"
+edition = "2027"
+cellscript_version = "=0.33.0-alpha.2"
+entry = "src/main.cell"
+
+[dependencies]
+
+[build]
+target = "riscv64-elf"
+target_profile = "ckb"
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"
+
+[[deploy.ckb.trusted_external_verifiers]]
+schema = "cellscript-trusted-external-verifier-v1"
+name = "cpc-auth"
+scope = "helper:authenticate"
+operation = "spawn-wait"
+adapter = "hex4-v1"
+code_hash = "1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+hash_type = "data"
+source_identity = "CellScript Labs research/framed-cpc/verifier k256 0.13.4"
+applicability = "Selector 0 with a compressed key and low-S DER signature or selector 7 with an x-only key and a BIP340 signature"
+trust_basis = "The data hash selects a separately built verifier receiving the exact CPC prehash and owner"
+guarantees = ["Delegate signature and key identity checks over four hexadecimal arguments"]
