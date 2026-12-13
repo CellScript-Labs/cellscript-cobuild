@@ -2,7 +2,7 @@
 
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
 
-[Cryptographic Policy Cell rotations](research/signing-stages/cpc/) · Two local CKB deployments follow one policy each through ECDSA, Schnorr, hybrid authorization and joint key replacement. Ten signed transactions committed. The node and VM agree on all 32 refusal cases.
+[Cryptographic Policy Cell rotations](research/signing-stages/cpc/) · Four local CKB deployments follow one policy each through ECDSA, Schnorr, hybrid authorization and joint key replacement. Twenty signed transactions committed. The node and VM agree on all 64 refusal cases. One-byte reservations and full-width placeholders reproduce identical signed bytes.
 
 [Three-party signing](research/signing-stages/) · Two independent local deployments reproduce an approval followed by two parallel wallet requests. Both assurance modes agree on four committed transactions and the node rejects twelve controls.
 

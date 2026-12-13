@@ -25,9 +25,14 @@ temp=$(mktemp -d "$work/replay.XXXXXXXX")
 trap 'find "$temp" -depth -delete' EXIT
 mkdir -p "$temp/$lab" "$temp/node/src" "$temp/target/stages"
 cp -R "$lab"/{src,approval,Cargo.toml,Cargo.lock,compiler.rev,examples} "$temp/$lab/"
+pin=$(cat "$study/compiler.rev")
+ids=(a b)
 if [[ $study != "$lab" ]]; then
+    pin=$(cat "$study/reframed.rev")
+    ids=(c d)
+    if [[ ${1:-} != --fresh ]]; then ids=(a b c d); fi
     mkdir "$temp/$study"
-    cp -R "$study"/{src,Cell.toml,Cell.lock,compiler.rev} "$temp/$study/"
+    cp -R "$study"/{src,Cell.toml,Cell.lock,compiler.rev,reframed.rev} "$temp/$study/"
 fi
 cp node/ckb.rev "$temp/node/"
 cp node/src/chain.rs "$temp/node/src/"
@@ -47,21 +52,23 @@ extract() {
         git -C "$cache" archive "$rev" | tar -xf - -C "$temp/target/stages/$name"
     fi
 }
-extract cellscript "${CELLSCRIPT_REPO:-https://github.com/CellScript-Labs/CellScript.git}" "$(cat "$study/compiler.rev")"
+extract cellscript "${CELLSCRIPT_REPO:-https://github.com/CellScript-Labs/CellScript.git}" "$pin"
 extract ckb-sdk-rust "${CKB_SDK_REPO:-https://github.com/nervosnetwork/ckb-sdk-rust.git}" "$(cat "$lab/sdk.rev")"
 extract fiber "${FIBER_REPO:-https://github.com/nervosnetwork/fiber-scripts.git}" "$(cat "$lab/fiber.rev")"
 cd "$temp"
 export CARGO_TARGET_DIR="$work/cargo" AUTH_BIN="$temp/auth"
 export SDK_CLI="$CARGO_TARGET_DIR/debug/examples/cellc"
 cargo build --locked "${features[@]}" --manifest-path "$lab/Cargo.toml" --example cellc --bin cobuild-signing-stages
-for id in a b; do
+for id in "${ids[@]}"; do
     export RUN_DIR="$temp/$id"
     mkdir "$RUN_DIR"
     if [[ ${1:-} == --fresh ]]; then
         "$CARGO_TARGET_DIR/debug/cobuild-signing-stages"
         cp "$RUN_DIR/receipt.json" "$work/fresh-$id.json"
     else
-        "$CARGO_TARGET_DIR/debug/cobuild-signing-stages" "$root/$study/$id.json"
+        flags=()
+        if [[ $study != "$lab" && $id =~ ^[ab]$ ]]; then flags=(--original); fi
+        "$CARGO_TARGET_DIR/debug/cobuild-signing-stages" "$root/$study/$id.json" "${flags[@]}"
         cmp "$RUN_DIR/receipt.json" "$root/$study/$id.json"
     fi
     for mode in developer architect; do
@@ -72,18 +79,18 @@ for id in a b; do
         )
     done
 done
-node --input-type=module - "$study" <<'JS'
+node --input-type=module - "$study" "${ids[@]}" <<'JS'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const [a,b] = ['a','b'].map(id => JSON.parse(readFileSync(id+'/receipt.json')))
-assert.equal(a.elf,b.elf)
-assert.notEqual(a.deployment.tx_hash,b.deployment.tx_hash)
+const records = process.argv.slice(3).map(id => JSON.parse(readFileSync(id+'/receipt.json')))
+assert.equal(new Set(records.map(r => r.elf)).size, 1)
+assert.equal(new Set(records.map(r => r.deployment.tx_hash)).size, records.length)
 const cpc = process.argv[2].endsWith('/cpc')
-const identities = [...a.owners,...b.owners].map(x => Buffer.from(x).subarray(0,20).toString('hex'))
-assert.equal(new Set(identities).size, cpc ? 12 : 6)
+const identities = records.flatMap(r => r.owners).map(x => Buffer.from(x).subarray(0,20).toString('hex'))
+assert.equal(new Set(identities).size, records.length * (cpc ? 6 : 3))
 if (cpc) {
-  assert.notEqual(a.initialize.sessions[0].policy, b.initialize.sessions[0].policy)
-  for (const record of [a,b]) {
+  assert.equal(new Set(records.map(r => r.initialize.sessions[0].policy)).size, records.length)
+  for (const record of records) {
     assert.equal(Object.keys(record.controls).length, 16)
     const steps = ['initialize','migrate','hybrid','rotate','exercise'].map(name => record[name])
     const messages = steps.map(tx => tx.sessions[0])
@@ -104,7 +111,7 @@ if (cpc) {
       }
     }
   }
-  console.log('Two CPC deployments, ten transactions and 32 rejected controls verified.')
+  console.log(records.length, 'CPC deployments,', records.length*5, 'transactions and', records.length*16, 'rejected controls verified with compact and full placeholders.')
 } else {
   console.log('Two independent deployments, four transactions and twelve rejected controls verified.')
 }

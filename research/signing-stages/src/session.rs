@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 use super::*;
+#[cfg(not(feature = "cpc"))]
 use cellscript_artifact_checker::transcript::{PackedTranscript, Span};
+#[cfg(not(feature = "cpc"))]
 use cellscript_ckb_adapter::signing::{Authority, Response, Seal, Session, Writer};
 use secp256k1::ecdsa::{RecoverableSignature, RecoveryId};
 
@@ -54,6 +56,7 @@ pub(super) fn recovered(digest: [u8; 32], seal: &[u8]) -> Result<[u8; 32]> {
     Ok(ckb_hash(&pk.serialize()))
 }
 
+#[cfg(not(feature = "cpc"))]
 struct Review<'a> {
     tx: &'a TransactionView,
     ctx: &'a Vm,
@@ -62,6 +65,7 @@ struct Review<'a> {
     prep: &'a Preparation,
     ty: &'a packed::Script,
 }
+#[cfg(not(feature = "cpc"))]
 impl Review<'_> {
     fn writers(&self) -> Result<Vec<Writer>> {
         let tx = self.tx;
@@ -112,6 +116,7 @@ impl Review<'_> {
         Ok(writers)
     }
 }
+#[cfg(not(feature = "cpc"))]
 impl Authority for Review<'_> {
     fn authorize(&self, prep: &Preparation, tx: &TransactionView, writers: &[Writer]) -> Result<()> {
         ensure!(prep == self.prep && prep.network_chain_id == CHAIN && prep.network_genesis_hash == GENESIS);
@@ -132,6 +137,7 @@ impl Authority for Review<'_> {
     }
 }
 
+#[cfg(not(feature = "cpc"))]
 pub fn run(
     tx: &TransactionView,
     ctx: &Vm,
@@ -208,6 +214,7 @@ pub fn run(
     Ok((signed.context("no modes")?, json!(logs)))
 }
 
+#[cfg(not(feature = "cpc"))]
 pub fn controls(signed: &TransactionView, source: &Source, archive: &Value) -> Result<Vec<(&'static str, TransactionView)>> {
     let mut tests = vec![("unsigned owner", replace(signed, 0, vec![0; 65])?)];
     if signed.inputs().len() == 2 {

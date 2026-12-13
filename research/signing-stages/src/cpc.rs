@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! A native single-Cell policy. No historical Co-Build codec or application keys.
 use super::*;
-use cellscript_artifact_checker::transcript::{PackedTranscript, Span};
 use cellscript_ckb_adapter::{
     ProtocolBundleLiveCellObservation, ProtocolBundleMaterializationEvidence as Materialization,
     signing::{
-        Authority, Request, Response, Seal, Session, Writer,
+        Authority, Read, Request, Response, Seal, Session, Transcript, Writer,
         cpc::{Member, Plan, Policy, Rotation, Transition},
     },
 };
@@ -16,7 +15,9 @@ use std::collections::BTreeSet;
 mod controls;
 
 type Hash = [u8; 32];
-const PIN: &str = include_str!("../cpc/compiler.rev");
+const PIN: &str = include_str!("../cpc/reframed.rev");
+const ORIGINAL: &str = include_str!("../cpc/compiler.rev");
+const WIDTHS: [&[u32]; 5] = [&[65], &[65, 96], &[96, 65], &[65, 96, 65, 96], &[65, 96]];
 const STEPS: [&str; 5] = ["initialize", "migrate", "hybrid", "rotate", "exercise"];
 
 // First key pays the ordinary Lock. Key 1 retires. The hybrid pairs are 5,2 and 3,4.
@@ -130,6 +131,7 @@ struct Review<'a> {
     script: packed::Script,
     owners: &'a [Hash],
     step: usize,
+    placeholders: &'a [u32],
 }
 impl Review<'_> {
     fn plan(&self) -> Result<Plan> {
@@ -154,13 +156,14 @@ impl Review<'_> {
         let input = ProtocolBundleLiveCellObservation { out_point, output, data };
         let transition = Transition {
             policy_type: &self.script,
+            placeholders: self.placeholders,
             rotation: Some(Rotation { from: 0, to: 7 }),
             interface: self.build.interface,
             materialization: self.materialization,
             input: &input,
         };
         let plan = transition.resolve(self.prep, tx, decode)?;
-        ensure!(plan.approvals.len() == [1, 2, 2, 4, 2][self.step]);
+        ensure!(plan.approvals.iter().map(|m| m.seal_bytes).eq(WIDTHS[self.step].iter().copied()));
         for m in &plan.approvals {
             self.key_index(m)?;
         }
@@ -175,10 +178,7 @@ impl Review<'_> {
         let tx = self.unsigned;
         let mut writers = self.plan()?.writers;
         let first = tx.witnesses().get(0).unwrap().raw_data();
-        let extra = tx.witnesses().get(1).unwrap().raw_data();
-        ensure!(tx.data().as_slice().ends_with(&extra));
-        let prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first, &(extra.len() as u64).to_le_bytes()].concat();
-        let spans = vec![Span { offset: (tx.data().as_slice().len() - extra.len()).try_into()?, length: extra.len().try_into()? }];
+        let prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat();
         writers.push(Writer {
             owner: self.owners[0],
             verifier: decode_hex(SECP)?.try_into().unwrap(),
@@ -186,7 +186,12 @@ impl Review<'_> {
             replay_context: decode_hex(GENESIS)?.try_into().unwrap(),
             interface: self.build.interface,
             executable: decode_hex(SECP)?.try_into().unwrap(),
-            transcript: PackedTranscript { personalization: b"ckb-default-hash".to_vec(), prefix, spans, suffix: vec![] },
+            transcript: Transcript {
+                personalization: b"ckb-default-hash".to_vec(),
+                prefix,
+                reads: vec![Read::FramedWitness { slot: 1 }],
+                suffix: vec![],
+            },
             seal: Seal { slot: 0, offset: 0, placeholder: 65, minimum: 65, maximum: 65 },
             after: Default::default(),
         });
@@ -200,14 +205,19 @@ impl Review<'_> {
                 Some(m) => proof(m.algorithm, request.digest, &keys[self.key_index(m)?])?,
                 None => sign(request.digest, &keys[0]),
             },
-            Source::Saved(tx) => extract(tx, &self.writers()?[i].seal)?,
+            Source::Saved(tx) => extract(tx, &plan.approvals, i)?,
         };
         Ok(Response { request, seal })
     }
 }
-fn extract(tx: &TransactionView, seal: &Seal) -> Result<Vec<u8>> {
-    let bytes = lock(tx, seal.slot as usize)?;
-    Ok(bytes.get(seal.offset as usize..(seal.offset + seal.placeholder) as usize).context("seal extent")?.to_vec())
+fn extract(tx: &TransactionView, approvals: &[Member], i: usize) -> Result<Vec<u8>> {
+    if i == approvals.len() {
+        return Ok(lock(tx, 0)?.to_vec());
+    }
+    let m = approvals.get(i).context("unknown member")?;
+    let offset = approvals[..i].iter().map(|m| m.seal_bytes as usize).sum::<usize>();
+    let bytes = lock(tx, 1)?;
+    Ok(bytes.get(offset..offset + m.seal_bytes as usize).context("seal extent")?.to_vec())
 }
 
 impl Authority for Review<'_> {
@@ -217,8 +227,8 @@ impl Authority for Review<'_> {
         Ok(())
     }
     fn verify(&self, w: &Writer, r: &Response, tx: &TransactionView) -> Result<()> {
-        ensure!(extract(tx, &w.seal)? == r.seal);
         if w.seal.slot == 0 {
+            ensure!(lock(tx, 0)?.as_ref() == r.seal);
             ensure!(r.request.digest == message(tx, 0)? && recovered(r.request.digest, &r.seal)? == self.owners[0]);
         } else {
             let hash = digest(tx, &self.script);
@@ -229,6 +239,10 @@ impl Authority for Review<'_> {
     }
     fn verify_final(&self, prep: &Preparation, tx: &TransactionView) -> Result<()> {
         ensure!(prep == self.prep && tx.data().raw().as_slice() == self.unsigned.data().raw().as_slice());
+        let plan = self.plan()?;
+        for (i, member) in plan.approvals.iter().enumerate() {
+            check(member, digest(tx, &self.script), &extract(tx, &plan.approvals, i)?)?;
+        }
         self.ctx.verify_tx(tx, MAX)?;
         Ok(())
     }
@@ -244,6 +258,7 @@ impl Review<'_> {
             Transition {
                 policy_type: &self.script,
                 rotation,
+                placeholders: self.placeholders,
                 materialization: self.materialization,
                 interface: self.build.interface,
                 input,
@@ -267,6 +282,10 @@ impl Review<'_> {
         bad.remove(0);
         ensure!(Session::new(self, self.prep, self.unsigned, bad).is_err());
         let mut live = new()?;
+        let mut wrong = self.placeholders.to_vec();
+        wrong[0] += 1;
+        let bad = Review { placeholders: &wrong, script: self.script.clone(), ..*self };
+        ensure!(bad.plan().is_err());
         ensure!(new()?.finish().is_err());
         if let Some(other) = stale.clone() {
             ensure!(live.submit(other).is_err());
@@ -287,10 +306,24 @@ impl Review<'_> {
         }
         let mut ready = live.ready()?;
         ensure!(ready.len() == 1 && ready[0].writer == count && ready[0].predecessors.len() == count);
-        let wallet = self.respond(ready.remove(0), source)?;
+        let request = ready.remove(0);
+        let extra = live.candidate().witnesses().get(1).unwrap().raw_data();
+        let first = self.unsigned.witnesses().get(0).unwrap().raw_data();
+        let expected =
+            [self.unsigned.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first, &(extra.len() as u64).to_le_bytes()]
+                .concat();
+        ensure!(request.transcript.prefix == expected && request.digest == message(live.candidate(), 0)?);
+        let current = live.candidate().data();
+        let chunks = request.transcript.chunks(current.as_slice())?;
+        ensure!(chunks == [expected.as_slice(), extra.as_ref(), &[]]);
+        let wallet = self.respond(request, source)?;
+        let mut stale_size = wallet.clone();
+        stale_size.request.digest = message(self.unsigned, 0)?;
+        ensure!(live.submit(stale_size).is_err());
         ensure!(new()?.submit(wallet.clone()).is_err());
         live.submit(wallet.clone())?;
         ensure!(live.ready()?.is_empty());
+        let descriptor = live.responses()[0].request.descriptor.clone();
         let mut reordered = live.responses()[..count].to_vec();
         reordered.reverse();
         reordered.push(wallet.clone());
@@ -298,7 +331,7 @@ impl Review<'_> {
         ensure!(result.data().as_slice() == live.finish()?.data().as_slice());
         let first = &plan.writers[0];
         let log = json!({"mode":self.prep.artifact_assurance, "policy":hex0x(&first.policy),
-            "descriptor": first.transcript.descriptor_hash()?, "context":hex0x(&first.replay_context),
+            "descriptor": descriptor, "context":hex0x(&first.replay_context),
             "members":plan.approvals.iter().map(|m|json!({"algorithm":m.algorithm,"key":hex0x(&m.key),"verifier":hex0x(&m.verifier),"width":m.seal_bytes})).collect::<Vec<_>>(),
             "digest":hex0x(&digest(&result,&self.script)),"wallet":hex0x(&wallet.request.digest)});
         Ok((result, log))
@@ -331,7 +364,9 @@ pub(super) fn run(dir: PathBuf, build: Build, mut ctx: Vm, auth: Vec<u8>) -> Res
         node = Some(net);
     }
     ensure!(
-        archive["compiler"] == PIN.trim() && archive["elf"] == ckb_hash_hex(&build.elf) && archive["elf_bytes"] == build.elf.len()
+        archive["compiler"] == if std::env::args().nth(2).as_deref() == Some("--original") { ORIGINAL.trim() } else { PIN.trim() }
+            && archive["elf"] == ckb_hash_hex(&build.elf)
+            && archive["elf_bytes"] == build.elf.len()
     );
     ensure!(
         archive["genesis"] == GENESIS
@@ -350,19 +385,40 @@ pub(super) fn run(dir: PathBuf, build: Build, mut ctx: Vm, auth: Vec<u8>) -> Res
         if let Some(net) = node.as_ref() {
             check_live(net, &ctx, &tx)?;
         }
-        let preps = build.prepare(&ctx, &parent, &tx, &ty, step == 0)?;
+        let small = vec![1; WIDTHS[step].len()];
+        let compact = replace(&tx, 1, vec![0; small.len()])?;
+        ensure!(compact.hash() == tx.hash());
+        let delta = WIDTHS[step].iter().sum::<u32>() as usize - small.len();
+        ensure!(tx.data().as_slice().len() == compact.data().as_slice().len() + delta);
         let source = if node.is_some() { Source::Live(&keys) } else { Source::Saved(view(&archive[name]["tx"])?) };
         let mut signed: Option<TransactionView> = None;
         let mut logs = vec![];
-        for (prep, materialization) in &preps {
-            let review =
-                Review { ctx: &ctx, build: &build, prep, materialization, unsigned: &tx, script: script(&ty)?, owners: &owners, step };
-            let (candidate, log) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
-            if let Some(prior) = &signed {
-                ensure!(prior.data().as_slice() == candidate.data().as_slice());
+        for (unsigned, placeholders) in [(&compact, small.as_slice()), (&tx, WIDTHS[step])] {
+            let preps = build.prepare(&ctx, &parent, unsigned, &ty, step == 0)?;
+            let mut trial = vec![];
+            for (prep, materialization) in &preps {
+                let review = Review {
+                    ctx: &ctx,
+                    build: &build,
+                    prep,
+                    materialization,
+                    unsigned,
+                    placeholders,
+                    script: script(&ty)?,
+                    owners: &owners,
+                    step,
+                };
+                let (candidate, log) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
+                if let Some(prior) = &signed {
+                    ensure!(prior.data().as_slice() == candidate.data().as_slice());
+                }
+                signed = Some(candidate);
+                trial.push(log);
             }
-            signed = Some(candidate);
-            logs.push(log);
+            if !logs.is_empty() {
+                ensure!(logs == trial);
+            }
+            logs = trial;
         }
         ensure!(logs.len() == 2 && logs[0]["mode"] == "compiled-source" && logs[1]["mode"] == "independent");
         let signed = signed.context("signed policy")?;

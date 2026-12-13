@@ -82,6 +82,7 @@ fn deploy(net: &mut CkbDevnet, codes: [&[u8]; 2], owners: &[[u8; 32]]) -> Result
     commit(net, &tx, "deploy")
 }
 
+#[cfg(not(feature = "cpc"))]
 fn unsigned(build: &Build, deploy: &Value, parent: &Value, ty: &Value, owners: &[[u8; 32]], mint: bool) -> Result<TransactionView> {
     let id = committed_transaction_hash(deploy)?;
     let deps = vec![dep(BASE, 1), dep(BASE, 3), dep(id, 0), dep(id, 1)];
@@ -145,9 +146,17 @@ fn main() -> Result<()> {
         );
     }
     #[cfg(feature = "cpc")]
-    if cfg!(feature = "cpc") {
-        return cpc::run(dir, build, ctx, auth);
+    {
+        cpc::run(dir, build, ctx, auth)
     }
+    #[cfg(not(feature = "cpc"))]
+    {
+        approval(dir, build, ctx, auth)
+    }
+}
+
+#[cfg(not(feature = "cpc"))]
+fn approval(dir: PathBuf, build: Build, mut ctx: Vm, auth: Vec<u8>) -> Result<()> {
     let mut keys = vec![];
     let mut node = None;
     let mut archive: Value;

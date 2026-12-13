@@ -4,14 +4,28 @@ This native [CellScript #145](https://github.com/CellScript-Labs/CellScript/issu
 
 ## Reproduce
 
-Use Rust 1.97.1 and Node 22.18 or newer from the repository root. The first command checks public records without starting a node. The second creates two disposable chains with fresh keys and requires the integration binary at the [pinned CKB revision](../../../node/ckb.rev). It writes new records to `target/cpc/fresh-{a,b}.json`. The program does not save private keys.
+Use Rust 1.97.1 and Node 22.18 or newer from the repository root. The first command checks public records without starting a node. The second creates two disposable chains with fresh keys and requires the integration binary at the [pinned CKB revision](../../../node/ckb.rev). It writes new records to `target/cpc/fresh-{c,d}.json`. The program does not save private keys.
 
 ```sh
 ./research/signing-stages/replay.sh --cpc
 CKB_BIN=/absolute/path/to/ckb ./research/signing-stages/replay.sh --cpc --fresh
 ```
 
-The script checks out the [compiler and adapter](compiler.rev), [Rust SDK](../sdk.rev) and [Fiber verifier](../fiber.rev) by commit. It compiles the [Type](src/main.cell) twice and requires identical ELF bytes, zero strict ProofPlan issues and both spawn and wait effects. [Recipe admission and ProtocolBundle materialization](../src/bundle.rs) use compiled source for Developer and the independently checked bundle for Architect. The [session](../src/cpc.rs) requires identical signed bytes across both modes. [Generated TypeScript](check.mjs) reproduces the entry, descriptor, direct coverage and digest for every step.
+The script checks out the [compiler and adapter](reframed.rev), [Rust SDK](../sdk.rev) and [Fiber verifier](../fiber.rev) by commit. It compiles the [Type](src/main.cell) twice and requires identical ELF bytes, zero strict ProofPlan issues and both spawn and wait effects. [Recipe admission and ProtocolBundle materialization](../src/bundle.rs) use compiled source for Developer and the independently checked bundle for Architect. The [session](../src/cpc.rs) requires identical signed bytes across both modes. [Generated TypeScript](check.mjs) reproduces the entry, descriptor, direct coverage and digest for every step.
+
+## What happens when a seal changes size
+
+[Deployments A and B](#measured-costs) used the [original compiler](compiler.rev) with full-width placeholders. [Deployments C and D](#compact-and-full-width-preparations) used the [new adapter](reframed.rev). Saved replay at the newer pin reconstructs all four records. Both builds emit the same Type ELF. The [original experiment](https://github.com/CellScript-Labs/cellscript-cobuild/tree/eb756b1a847ce9b97dd7bdf27abf6123f271d1cc/research/signing-stages/cpc) retains its own build command and pins.
+
+Each transaction is prepared four times. Both Developer and Architect start from one zero byte per policy approval, then repeat with a full-width zero placeholder for each proof. These are separate preparations with distinct session identities. The authorized widths come from the state and verifier contracts. The adapter replaces only the allocated lock ranges and re-encodes their containing witness. The wallet requests a length-framed read of witness 1. After the last policy signature, the harness compares the resolved prefix, exact extra and digest against its own wallet implementation. A response carrying the unsigned digest fails. Both collection orders must reproduce the same final transaction. The node receives that transaction once.
+
+| Operation | Compact lock bytes | Final lock bytes | Final witness bytes | Increase in packed transaction bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Initialize | 1 | 65 | 85 | 64 |
+| Migrate, enable hybrid or exercise | 2 | 161 | 181 | 159 |
+| Rotate both | 4 | 322 | 342 | 318 |
+
+Only the unsigned preparations differ in size. The signed bytes, on-chain work and deployment identity agree within each comparison. The final width of each proof is fixed by its algorithm. Variable-width proof encodings need their own verifier contract.
 
 ## Authorization and state
 
@@ -55,4 +69,16 @@ Session tests also reject a substituted live Cell, a changed verifier, a missing
 | Rotate both | 5,677,959 | 5,654,552 | 7,407,790 | 7,374,686 | 8,000,000 |
 | Exercise | 2,847,052 | 2,840,237 | 4,556,333 | 4,549,510 | 5,000,000 |
 
-The Type ELF uses 24,568 bytes against a 25,000-byte budget. It reaches 17,568 observed stack bytes against 32,768 and touches 45,056 guest page bytes. The ECDSA and Schnorr children reach 9,712 and 9,616 stack bytes respectively. These per-image figures do not measure peak host memory. The state Cell retains 1,000 CKB. Each deployment allocated 24,668 CKB for Type code and 151,004 CKB for the external verifier. These are allocated capacities and include a 100 CKB allowance per binary. The [replay script](../replay.sh) enforces the budgets fixed after a pilot run. Two deployments establish reproducibility under these conditions. They do not establish a worst-case bound or a performance improvement over another protocol.
+The Type ELF uses 24,568 bytes against a 25,000-byte budget. It reaches 17,568 observed stack bytes against 32,768 and touches 45,056 guest page bytes. The ECDSA and Schnorr children reach 9,712 and 9,616 stack bytes respectively. These per-image figures do not measure peak host memory. The state Cell retains 1,000 CKB. Each deployment allocated 24,668 CKB for Type code and 151,004 CKB for the external verifier. These are allocated capacities and include a 100 CKB allowance per binary. The [replay script](../replay.sh) enforces the budgets fixed after a pilot run. These samples do not establish a worst-case bound or a performance improvement over another protocol.
+
+### Compact and full-width preparations
+
+[Deployment C](c.json) and [deployment D](d.json) used fresh keys and separate chains. The same ELF, verifier, stack and transaction budgets applied. Each of the ten transactions committed. The node and VM agreed on the 32 additional refusals. The measured variation includes different signed messages and signer keys.
+
+| Step | Type cycles C | Type cycles D | Total cycles C | Total cycles D |
+| --- | ---: | ---: | ---: | ---: |
+| Initialize | 1,441,770 | 1,444,881 | 3,145,064 | 3,189,561 |
+| Migrate | 2,834,422 | 2,839,109 | 4,567,057 | 4,549,838 |
+| Enable hybrid | 2,844,176 | 2,883,473 | 4,567,873 | 4,608,202 |
+| Rotate both | 5,689,453 | 5,652,371 | 7,421,105 | 7,369,523 |
+| Exercise | 2,835,194 | 2,849,479 | 4,565,966 | 4,576,506 |
