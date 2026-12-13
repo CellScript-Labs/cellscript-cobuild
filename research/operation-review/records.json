@@ -1,0 +1,160 @@
+[
+  {
+    "entry": "src_extra.cell-verify",
+    "sha256": "3e4548addd40a5070599fc1dccfa601173f2b549ab5bc089d9be655f42f5d6ee",
+    "bytes": 3400,
+    "artifact": "18095bf3ab1a161d356d9da447bcf76be60a4e8f0ad3958b65103c3706ccefbd",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 16,
+    "plan": "242c5cc7de778b0e90e0b4bd6d03c3d08dd5ec19c491fa4886ea3919caa3834b",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "src_main.cell-verify",
+    "sha256": "20877f0553aef26bdd06297f2a465ae0b3acf9be1921ec1d2af2a8f7a2e0cbeb",
+    "bytes": 2600,
+    "artifact": "038be9216ff9373ad81190c431a3eb4e0bcfd23951d43587c4f099122b87b16d",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 10,
+    "plan": "4ebc79213502e2f15bd58a9d503e6a587758a3584c79a3621948dd55ef82cd03",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "src_message.cell-verify",
+    "sha256": "a343516dc3e5671f7e0ed990e75aa88afcd21998ee567b2961c900f3bf5ef56d",
+    "bytes": 4784,
+    "artifact": "955f7a8a30d0b0874470ab1e81e4d58b7b14628a3a403ec277db1fe0fa09a787",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 16,
+    "plan": "b8db9381b045d44e30d48cdb5c0a50d24f4297941ed8d035db0b8dde15cb7680",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "src_native.cell-verify",
+    "sha256": "93966f73147615702565578163f0a6279cc0cf0ea818298366fd42e096636596",
+    "bytes": 2328,
+    "artifact": "459799d6c1399b3eb98faa54390e9b8cfecaf6d131dd3fce5ae40d1f9454535f",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 7,
+    "plan": "77f87c5716a514c160e60960d2ab0a0a5ddff41101ea63ebf6c867d953e3cd00",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "src_stream.cell-verify",
+    "sha256": "376b6514680292b70e22a8a3812691a4f94629d054116e24ee7d5c6deeebd1b9",
+    "bytes": 11744,
+    "artifact": "09d4ca352805ecffb20c34bca31bb151ffd2fc9ae319920dbc473265d59576db",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 17,
+    "plan": "14b550a8879b24469acd16254283f0959fc9a8945810facf8c5a0a4464156a59",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "src_stream.cell-via_extra",
+    "sha256": "249567e00f19074ca3ba86d9533eac65cba0e145b64ecaa6b0517065b7b4d4cf",
+    "bytes": 12672,
+    "artifact": "0c095763faa79f4795e72ec230a73f71c401d154b241ad6238bbaa7a7a146bf4",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 22,
+    "plan": "ce2a34f75ad7052884dd4a9cecd92a6e7616ff258938f7abbf400a61059cd0d4",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "research_signing-stages_cpc-verify",
+    "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+    "bytes": 24072,
+    "artifact": "06c7a6172a05dd362a9d1a1a0372982e8a53fe13d42a0445e996526f6f346098",
+    "sameAsMigration": false,
+    "bytesDelta": 0,
+    "plans": 89,
+    "plan": "f28fbfe20e7241e822e408f3d8a32b967e624e9c81af6e8ad87d7b716fb7c408",
+    "sites": [
+      {
+        "kind": "packed",
+        "profile": "cellscript-packed-transaction-blake2b-256-v1",
+        "entry": "helper:policy_digest",
+        "block": 0,
+        "operation": 12,
+        "offsets": 1,
+        "lengths": 2,
+        "prefix": 6,
+        "suffix": 7,
+        "personalization": {
+          "kind": "local",
+          "id": 8
+        },
+        "frames": [],
+        "constraints": {
+          "offsets": {
+            "kind": "ordered",
+            "values": [
+              {
+                "kind": "literal",
+                "value": 12
+              }
+            ]
+          },
+          "lengths": {
+            "kind": "ordered",
+            "values": [
+              {
+                "kind": "packed-u32-le",
+                "offset": 8,
+                "subtract": 12,
+                "add": 0
+              }
+            ]
+          },
+          "prefix": {
+            "kind": "width",
+            "length": 32
+          },
+          "suffix": {
+            "kind": "literal",
+            "bytes": []
+          },
+          "personalization": {
+            "kind": "literal",
+            "bytes": [
+              99,
+              115,
+              45,
+              99,
+              112,
+              99,
+              45,
+              97,
+              117,
+              116,
+              104,
+              45,
+              118,
+              49
+            ]
+          }
+        },
+        "digest": 9
+      }
+    ],
+    "passed": 10,
+    "skipped": 2
+  }
+]
