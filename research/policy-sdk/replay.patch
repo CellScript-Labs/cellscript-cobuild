@@ -1,0 +1,6 @@
+--- a/research/branch-review/replay.sh
++++ b/research/branch-review/replay.sh
+@@ -89,0 +90,3 @@
++    for mode in developer architect; do
++        node --experimental-strip-types "$CPC_REVIEW" "$RUN_DIR/bundle/$mode-sdk" "$RUN_DIR/receipt.json" "$RUN_DIR/vector.json"
++    done

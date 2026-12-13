@@ -461,3 +461,21 @@ requires the wallet to wait. The general import now checks artifact
 assurance as well as chain identity. Keep the application check of the
 full authorized edit. A valid preview alone cannot authorize a change in
 the policy or the business transaction.
+
+## High · Rebuild the policy behind a wallet request
+
+The [explicit Lock study](research/explicit-fields/) used the Rust adapter
+to derive approvals. The previous generated wallet could reproduce a
+digest without deriving the required key changes or the rotation context.
+A wrong network can preserve the raw CPC message while changing the
+session. A wallet needs both commitments to review a proposal.
+
+At [8c3d4cfb0](research/policy-sdk/compiler.rev) the [review](research/policy-sdk/review.mjs)
+reconstructs the spent Cell and decodes the predecessor and successor.
+Run the [two-deployment comparison](research/policy-sdk/). Alter the
+network anchor, remove the handover rule, then swap a retained verifier.
+The network change preserves the digest and changes the context. The
+other two changes reject. Each assurance mode matched ten signed Rust
+sessions and rejected 128 invalid inputs. Keep the trusted decoder,
+verifier admission and independent authorization in the wallet. A
+well-formed policy message alone cannot approve a change.

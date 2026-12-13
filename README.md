@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Wallet review of CPC policies](research/policy-sdk/) · Two local deployments with ten signed transactions, 22 approval ranges and 44 node refusals.
+
 [CPC Lock reservations](research/explicit-fields/) · Reconstruct both rotations with explicit signing fields and check the wallet and member intervals.
 
 [Signing checkpoints](research/checkpoint-review/) · Two fresh CPC deployments covered 136 checkpoints. Both SDKs recomputed the ordered approval commitments and the packed transaction at each stage.
