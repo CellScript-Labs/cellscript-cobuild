@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Interleaved signing frames](research/interleaved-frames/) · Two deployments check an empty read between two nonempty witness ranges. The Type groups and generated SDK agree on all six signed transactions.
+
 [Bound CPC builders](research/bound-builder/) · Recheck each operation against the manifest, deployed Type and current unsigned transaction, including partial rotations.
 
 [Typed signing arguments](research/typed-arguments/) · Two fresh deployments reject a changed signing domain even when its padded digest stays identical.

@@ -1,5 +1,17 @@
 # CellScript feedback · Transaction Co-Build
 
+## High · Empty reads with explicit length bytes
+
+With 7a95f19b0 a packed gather could hash a suffix but could not insert
+a different width before each read. Splitting a final witness into 128,
+zero and 8,065 bytes requires a u32 followed by two u64 lengths. Skipping
+the zero-length payload also dropped eight signed bytes in a naive raw
+gather. The [interleaved replay](research/interleaved-frames/) binds
+all three exact offsets. Its signed runs check six accepted steps and
+twelve refusals on the pinned node. The compiler also checks the
+intermediate subtraction before allowing an offset increment. Preserve
+the descriptor and verify signer authority separately.
+
 ## High · Signing operation and deployment identity
 
 At 3dc1e234e the application selected a hash site. A valid argument

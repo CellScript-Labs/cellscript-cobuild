@@ -1,0 +1,15 @@
+--- a/node/src/placement/stream/policy.rs
++++ b/node/src/placement/stream/policy.rs
+@@ -40 +40,5 @@
+-    h.update(data);
++    h.update(&128u32.to_le_bytes());
++    h.update(&data[..128]);
++    h.update(&0u64.to_le_bytes());
++    h.update(&8065u64.to_le_bytes());
++    h.update(&data[128..]);
+--- a/node/src/placement/stream/policy/replay.rs
++++ b/node/src/placement/stream/policy/replay.rs
+@@ -104 +104,2 @@
+-            ensure!(hex0x(plan.hash(&data).as_bytes()) == commitment(&data));
++            let preimage = [&128u32.to_le_bytes()[..], &data[..128], &0u64.to_le_bytes(), &8065u64.to_le_bytes(), &data[128..]].concat();
++            ensure!(hex0x(plan.hash(&preimage).as_bytes()) == commitment(&data));

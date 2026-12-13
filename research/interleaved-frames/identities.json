@@ -1,0 +1,222 @@
+{
+  "current": {
+    "identity": {
+      "interface_hash": "014ceaa6d53303238d019189c7c186b9105772fd03cd2186eacbd3fcab147fef",
+      "typed_semantics_hash": "d47926779e2ba8e2000b2f4c837a4412ccfede22d0718b9d426a37381f3e70a7",
+      "runtime_abi_hash": "7fe3248f57d9fe4b306c0ee9de5c1ebec32591b7e96bead7c9e20fa99d0ae32d",
+      "artifact_hash": "5c8705d12dd0c129ec2e4611949673a7b1cd2d26142f6958cd52c6215f1dc977"
+    },
+    "policy": {
+      "declaration": {
+        "actions": [
+          {
+            "action": "mint",
+            "tag": 10
+          },
+          {
+            "action": "burn",
+            "tag": 20
+          }
+        ],
+        "bindings": "transaction-absolute",
+        "context": {
+          "kind": "type-group"
+        },
+        "coverage": "action-defined",
+        "dispatch": "policy-witness-v1",
+        "name": "stream-policy"
+      },
+      "max_records": 8,
+      "max_witness_bytes": 4096,
+      "payload_abi": "cellscript-policy-witness-v1",
+      "placement_abi": "cellscript-policy-witnessargs-input-type-v1",
+      "placement_field": "input_type",
+      "placement_source": "group-input[0]-or-output[0]-if-no-inputs",
+      "schema": "cellscript-policy-artifact-v2"
+    },
+    "signing_transcripts": [
+      {
+        "block": 5,
+        "constraints": {
+          "lengths": {
+            "kind": "ordered",
+            "values": [
+              {
+                "kind": "literal",
+                "value": 128
+              },
+              {
+                "kind": "literal",
+                "value": 0
+              },
+              {
+                "kind": "literal",
+                "value": 8065
+              }
+            ]
+          },
+          "offsets": {
+            "kind": "ordered",
+            "values": [
+              {
+                "add": 0,
+                "kind": "packed-u32-le",
+                "offset": 0,
+                "subtract": 8193
+              },
+              {
+                "add": 128,
+                "kind": "packed-u32-le",
+                "offset": 0,
+                "subtract": 8193
+              },
+              {
+                "add": 128,
+                "kind": "packed-u32-le",
+                "offset": 0,
+                "subtract": 8193
+              }
+            ]
+          },
+          "personalization": {
+            "bytes": [
+              99,
+              115,
+              45,
+              101,
+              120,
+              116,
+              114,
+              97,
+              45,
+              100,
+              101,
+              109,
+              111,
+              45,
+              118,
+              49
+            ],
+            "kind": "literal"
+          },
+          "prefix": {
+            "bytes": [],
+            "kind": "literal"
+          },
+          "suffix": {
+            "bytes": [],
+            "kind": "literal"
+          }
+        },
+        "digest": 19,
+        "entry": "action:burn",
+        "frames": [
+          "u32-le",
+          "u64-le",
+          "u64-le"
+        ],
+        "lengths": 15,
+        "offsets": 14,
+        "operation": 15,
+        "personalization": {
+          "id": 18,
+          "kind": "local"
+        },
+        "prefix": 16,
+        "profile": "cellscript-framed-transaction-blake2b-256-v1",
+        "suffix": 17
+      },
+      {
+        "block": 5,
+        "constraints": {
+          "lengths": {
+            "kind": "ordered",
+            "values": [
+              {
+                "kind": "literal",
+                "value": 128
+              },
+              {
+                "kind": "literal",
+                "value": 0
+              },
+              {
+                "kind": "literal",
+                "value": 8065
+              }
+            ]
+          },
+          "offsets": {
+            "kind": "ordered",
+            "values": [
+              {
+                "add": 0,
+                "kind": "packed-u32-le",
+                "offset": 0,
+                "subtract": 8193
+              },
+              {
+                "add": 128,
+                "kind": "packed-u32-le",
+                "offset": 0,
+                "subtract": 8193
+              },
+              {
+                "add": 128,
+                "kind": "packed-u32-le",
+                "offset": 0,
+                "subtract": 8193
+              }
+            ]
+          },
+          "personalization": {
+            "bytes": [
+              99,
+              115,
+              45,
+              101,
+              120,
+              116,
+              114,
+              97,
+              45,
+              100,
+              101,
+              109,
+              111,
+              45,
+              118,
+              49
+            ],
+            "kind": "literal"
+          },
+          "prefix": {
+            "bytes": [],
+            "kind": "literal"
+          },
+          "suffix": {
+            "bytes": [],
+            "kind": "literal"
+          }
+        },
+        "digest": 19,
+        "entry": "action:mint",
+        "frames": [
+          "u32-le",
+          "u64-le",
+          "u64-le"
+        ],
+        "lengths": 15,
+        "offsets": 14,
+        "operation": 15,
+        "personalization": {
+          "id": 18,
+          "kind": "local"
+        },
+        "prefix": 16,
+        "profile": "cellscript-framed-transaction-blake2b-256-v1",
+        "suffix": 17
+      }
+    ]
+  }
+}
