@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[CPC signature layout](research/compact-cpc/) · One checked helper dispatches both algorithms. Ten byte-matched CKB-VM cases save 5,773 to 29,184 cycles each. Two isolated deployments exercise the new parent.
+
 [Direct approval](research/direct-approval/) and [variable-length DER](research/direct-approval/der/) · Four isolated deployments verify raw Schnorr messages and two valid ECDSA signature lengths. The two wallet requests cover the final witness after resizing.
 
 [Three-party approval](research/framed-approval/) · A one-byte reservation grows into an external signature. Two wallets then sign in parallel. The [CPC follow-up](research/framed-approval/cpc/) checks algorithm rotation with the same compiler and signing session version.

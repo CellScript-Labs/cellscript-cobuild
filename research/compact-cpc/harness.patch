@@ -1,0 +1,20 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -15,0 +16 @@
++mod cost;
+@@ -366,0 +368,3 @@
++    if std::env::args().nth(1).as_deref() == Some("--matched") {
++        return cost::compare(&ctx, &auth, &build, &dir);
++    }
+--- a/research/signing-stages/replay.sh
++++ b/research/signing-stages/replay.sh
+@@ -27 +27 @@
+-cp -R "$lab"/{src,approval,Cargo.toml,Cargo.lock,compiler.rev,examples} "$temp/$lab/"
++cp -R "$lab"/{src,control,approval,Cargo.toml,Cargo.lock,compiler.rev,examples} "$temp/$lab/"
+@@ -33 +32,0 @@
+-    if [[ ${1:-} != --fresh ]]; then ids=(a b c d e f); fi
+@@ -62,0 +62,4 @@
++export RUN_DIR="$temp/comparison"
++mkdir "$RUN_DIR"
++"$CARGO_TARGET_DIR/debug/cobuild-signing-stages" --matched
++cmp "$RUN_DIR/comparison.json" "$root/comparison.json"

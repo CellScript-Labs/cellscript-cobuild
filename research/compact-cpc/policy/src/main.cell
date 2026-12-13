@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: MIT
+module cobuild::cryptographic_policy;
+
+error PolicyError {
+    Shape = 41,
+    Identity = 42,
+    Version = 43,
+    Revision = 44,
+    Downgrade = 45,
+    Key = 46,
+    Layout = 47,
+    Signature = 48,
+}
+
+pub resource Policy has store {
+    version: u64,
+    revision: u64,
+    algorithms: u64,
+    ecdsa_key: Hash,
+    schnorr_key: Hash,
+}
+
+const SINGLE: u64 = 1;
+const SCHNORR: u64 = 2;
+const HYBRID: u64 = 3;
+const STATE_BYTES: u64 = 88;
+const U64_MAX: u64 = 18446744073709551615;
+
+// Use the Type Script hash as a deployment-specific authorization identity.
+// The raw transaction commits to the predecessor OutPoint and successor data.
+fn policy_digest(identity: Hash) -> Hash {
+    return ckb::transaction_blake2b_personalized([(12, ckb::transaction_u32_le(8) - 12)], identity.0, b"", b"cs-cpc-auth-v1");
+}
+
+fn valid_key(key: Hash, active: bool) -> bool {
+    let bytes = key.0;
+    let mut present = false;
+    for i in 0..20 { if bytes[i] != 0 as u8 { present = true; } }
+    for i in 20..32 { if bytes[i] != 0 as u8 { return false; } }
+    return active == present;
+}
+
+fn framed(width: u64) -> bool {
+    let slot = source::input(1);
+    let end = width + 20;
+    return witness::size(slot) == end && witness::u32_le(slot, 0) == end &&
+        witness::u32_le(slot, 4) == 16 && witness::u32_le(slot, 8) == end &&
+        witness::u32_le(slot, 12) == end && witness::u32_le(slot, 16) == width;
+}
+
+const ECDSA: u8 = 0;
+const BIP340: u8 = 7;
+
+fn authenticate(algorithm: u8, offset: u64, digest: Hash, key: Hash) -> bool {
+    let slot = source::input(1);
+    // The layout guard validates the full WitnessArgs before dispatch.
+    let start = 20 + offset;
+    if algorithm != ECDSA && algorithm != BIP340 { return false; }
+    let width: u64 = if algorithm == ECDSA { 65 } else { 96 };
+    let mut payload: Vec<u8> = Vec::new();
+    payload.push(algorithm);
+    // ECDSA ends in a recovery byte. BIP340 includes the x-only key.
+    for i in 0..3 {
+        let pos = start + 32 * i;
+        if i == 2 && algorithm == ECDSA {
+            payload.push(witness::byte(slot, pos) as u8);
+        } else {
+            payload.extend_from_slice(witness::bytes32(slot, pos));
+        }
+    }
+    payload.extend_from_slice(digest.0);
+    let owner = key.0;
+    for i in 0..20 { payload.push(owner[i]); }
+    require ckb::trusted_spawn_wait_cell_dep_hex4(2, Hash::from_bytes(b"\x24\xcb\xc0\x57\x6a\xfd\x0b\xb1\xe7\x38\x71\x36\x3d\x47\x24\xd5\xa0\x9f\x42\x8c\x16\x09\x0a\x0f\x2c\xb7\x1d\xe6\xa4\x22\x13\x72"), payload, 1, width, 32, 20) else PolicyError::Signature;
+    return true;
+}
+
+pub action verify(witness recipient: Hash, witness operation: u32) {
+    require recipient == ckb::current_script_hash() else PolicyError::Identity;
+    let input = source::input(0);
+    let output = source::output(0);
+    require ckb::cell_count(input) == 1 && ckb::cell_count(output) == 1 else PolicyError::Shape;
+    require ckb::cell_count(source::group_output(0)) == 1 else PolicyError::Shape;
+    require ckb::cell_capacity(input) == ckb::cell_capacity(output) else PolicyError::Shape;
+    require ckb::cell_lock_hash(input) == ckb::cell_lock_hash(output) else PolicyError::Shape;
+    require ckb::cell_data_size(output) == STATE_BYTES else PolicyError::Shape;
+    require witness::count() == 2 else PolicyError::Layout;
+    let next = ckb::output::<Policy>(0).data;
+    require next.version == 1 else PolicyError::Version;
+    require next.algorithms >= SINGLE && next.algorithms <= HYBRID else PolicyError::Version;
+    require valid_key(next.ecdsa_key, next.algorithms != SCHNORR) else PolicyError::Key;
+    require valid_key(next.schnorr_key, next.algorithms != SINGLE) else PolicyError::Key;
+    require next.ecdsa_key != next.schnorr_key else PolicyError::Key;
+    let digest = policy_digest(recipient);
+    if operation == 1 {
+        // Only output 2 of the origin transaction can bootstrap this identity.
+        require ckb::cell_count(source::group_input(0)) == 0 else PolicyError::Shape;
+        require !ckb::cell_has_type(input) && ckb::cell_data_size(input) == 0 else PolicyError::Shape;
+        require ckb::input_out_point_index(input) == 2 else PolicyError::Identity;
+        ckb::require_cell_type_args32(output, ckb::input_out_point_tx_hash(input).0);
+        require next.revision == 0 && next.algorithms == SINGLE else PolicyError::Revision;
+        require framed(65) else PolicyError::Layout;
+        require authenticate(ECDSA, 0, digest, next.ecdsa_key) else PolicyError::Signature;
+    } else {
+        require operation == 2 && ckb::cell_count(source::group_input(0)) == 1 else PolicyError::Shape;
+        require ckb::cell_data_size(input) == STATE_BYTES else PolicyError::Shape;
+        let old = ckb::input::<Policy>(0).data;
+        require old.version == 1 else PolicyError::Version;
+        require old.revision < U64_MAX && next.revision == old.revision + 1 else PolicyError::Revision;
+        require old.algorithms >= SINGLE && old.algorithms <= HYBRID else PolicyError::Version;
+        require next.algorithms >= old.algorithms else PolicyError::Downgrade;
+
+        // All incumbent rights must approve. Every new key proves possession.
+        let has_first = old.algorithms != SCHNORR;
+        let first_width: u64 = if has_first { 65 } else { 0 };
+        let old_width: u64 = if old.algorithms != SINGLE { first_width + 96 } else { first_width };
+        let changed = next.algorithms != SCHNORR && old.ecdsa_key != next.ecdsa_key;
+        let added = next.algorithms != SINGLE && old.schnorr_key != next.schnorr_key;
+        if changed && old.algorithms != SINGLE { require next.ecdsa_key != old.schnorr_key else PolicyError::Key; }
+        if added && has_first { require next.schnorr_key != old.ecdsa_key else PolicyError::Key; }
+        let second: u64 = if changed { old_width + 65 } else { old_width };
+        let total: u64 = if added { second + 96 } else { second };
+        require framed(total) else PolicyError::Layout;
+        if has_first { require authenticate(ECDSA, 0, digest, old.ecdsa_key) else PolicyError::Signature; }
+        if old.algorithms != SINGLE {
+            require authenticate(BIP340, first_width, digest, old.schnorr_key) else PolicyError::Signature;
+        }
+        if changed { require authenticate(ECDSA, old_width, digest, next.ecdsa_key) else PolicyError::Signature; }
+        if added { require authenticate(BIP340, second, digest, next.schnorr_key) else PolicyError::Signature; }
+    }
+}

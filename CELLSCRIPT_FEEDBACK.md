@@ -292,3 +292,16 @@ rejects both changes on both arms. All 20 signer records match the
 protocol reconstruction. Validate the layout and participant rights
 before selecting ranges, then verify each final seal. A new suffix
 needs its own authorization.
+
+## CPC proof construction · 6b5848227
+
+The [paired experiment](research/compact-cpc/) replaces two byte-at-a-time
+proof loops with a shared helper using the existing exact 32-byte witness
+reader. Each step saves cycles with the same message, signers and final
+wire bytes in the synthetic comparison. Larger transfers add 16 to 58
+synchronous syscall cycles. A trial with a fieldless algorithm enum used
+32 extra bytes of stack on initialization. The accepted named u8 constants
+and explicit selector check avoid that increase. The typed constant
+declaration uses a literal. An explicit cast in that initializer reached
+a lowering error at the use site on this compiler. Diagnose the excluded
+expression at the declaration.

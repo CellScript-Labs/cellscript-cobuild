@@ -1,0 +1,2032 @@
+[
+  {
+    "after": [
+      {
+        "bytes": 776,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x205bbbf9b3a98b073b88fde49234133f78bbdb9cdbee08e261bf7515732291bd"
+          },
+          {
+            "exit": 48,
+            "packed": "0xb2cbd51f04677bbc21ff25be614a5ab8afd3e1fe48b44e12aba94c354dfa2824"
+          }
+        ],
+        "cycles": 3133117,
+        "digest": "0x795ce19e818f02462fc763077cae95afb58da30b1c6cf2674320ac7a74a000f5",
+        "groups": [
+          {
+            "cycles": 1702237,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1427316,
+                "instructions": 744017,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262243,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 1430880,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 56681,
+                "instructions": 21584,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 101997,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 9,
+                  "2081": 15,
+                  "2083": 2,
+                  "2092": 7,
+                  "2601": 1,
+                  "2602": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1229908,
+                "instructions": 612127,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 42294,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "initialize",
+        "packed": "0x6d769a212cd314ae7727c48a213ff48b878d782bdb2e1851f674a75b878b6cc6"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x9b3dbf88c04d4d45d95a8478c400ab5089dc0b26be938ccc46f1ca950c421769"
+          },
+          {
+            "exit": 48,
+            "packed": "0x0cf742d5adde6605f30b42ce81fb1bbcc55463c10f3cf31a1ded01277db3b737"
+          }
+        ],
+        "cycles": 4527646,
+        "digest": "0x3c3a2fe4fa08f0add91c9a83dce21c00185d8f1f2b4504c80c5e290040b1543c",
+        "groups": [
+          {
+            "cycles": 1696391,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1421446,
+                "instructions": 740995,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 2831255,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 69972,
+                "instructions": 26810,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203747,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 11,
+                  "2081": 14,
+                  "2092": 13,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1228250,
+                "instructions": 610908,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1250526,
+                "instructions": 623347,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78760,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "migrate",
+        "packed": "0x24da36460eacbd944142782c18ac8f48f872e7765e3312c518bee99330949b50"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x69ce43133163eff55302957b690ccf61c73f9dff6c5c8b4ea775530f25e1064c"
+          },
+          {
+            "exit": 48,
+            "packed": "0x49b37683ab4c52677d67dee2dfc5a309c4fae70557f0e4285aa0196efbe974f3"
+          }
+        ],
+        "cycles": 4529020,
+        "digest": "0x37bdd5b7012a05123c34f1e85d31d8d54fcafa3ac22cfa539560ee49f92a9b14",
+        "groups": [
+          {
+            "cycles": 1690042,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1415097,
+                "instructions": 737858,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 2838978,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 71255,
+                "instructions": 27217,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203769,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 11,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1239234,
+                "instructions": 617931,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1245960,
+                "instructions": 619768,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78760,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "hybrid",
+        "packed": "0x7f1e9d97ffd3a4e2dee40a52b8b210da21f6922170f6f958694cb1798b715ed1"
+      },
+      {
+        "bytes": 1033,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xcad414d67f35dddf474a2f8dbe8fab81e92b4935a41db4b0c56a9c3da0923eaa"
+          },
+          {
+            "exit": 48,
+            "packed": "0x2095145890a33400eedad50113747840ae61520de62e67fc94fcb20d4536c0c2"
+          }
+        ],
+        "cycles": 7381742,
+        "digest": "0xf2e49470caf4ea13b799dac5640391219d28aaa36c3fee1e6786bf1697885318",
+        "groups": [
+          {
+            "cycles": 1729145,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1454160,
+                "instructions": 759721,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262307,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 5652597,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 97897,
+                "instructions": 37923,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 407087,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 16,
+                  "2081": 16,
+                  "2092": 16,
+                  "2601": 4,
+                  "2602": 4,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1250862,
+                "instructions": 622115,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1254500,
+                "instructions": 625187,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1259549,
+                "instructions": 626415,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1231026,
+                "instructions": 613807,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 151676,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "rotate",
+        "packed": "0xcd005e261c7c9665fe46153b0e0d679b0e6d71dc48460fab865534d433f3bbe6"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xe924a6788b7d6c21fd899079d6a098523fc5196ea23dd8362b31947eb58947db"
+          },
+          {
+            "exit": 48,
+            "packed": "0x99cc562a8904c9bf0c0d2cfd721a43e0ec3c31b663ca23a5548e967046e0a5b4"
+          }
+        ],
+        "cycles": 4551506,
+        "digest": "0x267400b2987570424ced98304285a57164a850b573627d3bf1050b8f2ae563a7",
+        "groups": [
+          {
+            "cycles": 1731178,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1456233,
+                "instructions": 758649,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 2820328,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 71645,
+                "instructions": 27420,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203769,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 11,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1211469,
+                "instructions": 602711,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1254685,
+                "instructions": 625321,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78760,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "exercise",
+        "packed": "0x0dbef849d26e72968335954fd95dc7920c4f2d9774c66027cdba09bed6fe945c"
+      }
+    ],
+    "before": [
+      {
+        "bytes": 776,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x205bbbf9b3a98b073b88fde49234133f78bbdb9cdbee08e261bf7515732291bd"
+          },
+          {
+            "exit": 48,
+            "packed": "0xb2cbd51f04677bbc21ff25be614a5ab8afd3e1fe48b44e12aba94c354dfa2824"
+          }
+        ],
+        "cycles": 3138890,
+        "digest": "0x795ce19e818f02462fc763077cae95afb58da30b1c6cf2674320ac7a74a000f5",
+        "groups": [
+          {
+            "cycles": 1702237,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1427316,
+                "instructions": 744017,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262243,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 1436653,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 62364,
+                "instructions": 24914,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 101981,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 7,
+                  "2081": 15,
+                  "2083": 2,
+                  "2092": 7,
+                  "2601": 1,
+                  "2602": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1229908,
+                "instructions": 612127,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 42400,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "initialize",
+        "packed": "0x6d769a212cd314ae7727c48a213ff48b878d782bdb2e1851f674a75b878b6cc6"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x9b3dbf88c04d4d45d95a8478c400ab5089dc0b26be938ccc46f1ca950c421769"
+          },
+          {
+            "exit": 48,
+            "packed": "0x0cf742d5adde6605f30b42ce81fb1bbcc55463c10f3cf31a1ded01277db3b737"
+          }
+        ],
+        "cycles": 4541961,
+        "digest": "0x3c3a2fe4fa08f0add91c9a83dce21c00185d8f1f2b4504c80c5e290040b1543c",
+        "groups": [
+          {
+            "cycles": 1696391,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1421446,
+                "instructions": 740995,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 2845570,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 84221,
+                "instructions": 35151,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203707,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 6,
+                  "2081": 14,
+                  "2092": 13,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1228250,
+                "instructions": 610908,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1250526,
+                "instructions": 623347,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78866,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "migrate",
+        "packed": "0x24da36460eacbd944142782c18ac8f48f872e7765e3312c518bee99330949b50"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x69ce43133163eff55302957b690ccf61c73f9dff6c5c8b4ea775530f25e1064c"
+          },
+          {
+            "exit": 48,
+            "packed": "0x49b37683ab4c52677d67dee2dfc5a309c4fae70557f0e4285aa0196efbe974f3"
+          }
+        ],
+        "cycles": 4543335,
+        "digest": "0x37bdd5b7012a05123c34f1e85d31d8d54fcafa3ac22cfa539560ee49f92a9b14",
+        "groups": [
+          {
+            "cycles": 1690042,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1415097,
+                "instructions": 737858,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 2853293,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 85504,
+                "instructions": 35558,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203729,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 6,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1239234,
+                "instructions": 617931,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1245960,
+                "instructions": 619768,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78866,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "hybrid",
+        "packed": "0x7f1e9d97ffd3a4e2dee40a52b8b210da21f6922170f6f958694cb1798b715ed1"
+      },
+      {
+        "bytes": 1033,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xcad414d67f35dddf474a2f8dbe8fab81e92b4935a41db4b0c56a9c3da0923eaa"
+          },
+          {
+            "exit": 48,
+            "packed": "0x2095145890a33400eedad50113747840ae61520de62e67fc94fcb20d4536c0c2"
+          }
+        ],
+        "cycles": 7410926,
+        "digest": "0xf2e49470caf4ea13b799dac5640391219d28aaa36c3fee1e6786bf1697885318",
+        "groups": [
+          {
+            "cycles": 1729145,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1454160,
+                "instructions": 759721,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262307,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 5681781,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 127033,
+                "instructions": 54679,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 407029,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 7,
+                  "2081": 16,
+                  "2092": 16,
+                  "2601": 4,
+                  "2602": 4,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1250862,
+                "instructions": 622115,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1254500,
+                "instructions": 625187,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1259549,
+                "instructions": 626415,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1231026,
+                "instructions": 613807,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 151782,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "rotate",
+        "packed": "0xcd005e261c7c9665fe46153b0e0d679b0e6d71dc48460fab865534d433f3bbe6"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xe924a6788b7d6c21fd899079d6a098523fc5196ea23dd8362b31947eb58947db"
+          },
+          {
+            "exit": 48,
+            "packed": "0x99cc562a8904c9bf0c0d2cfd721a43e0ec3c31b663ca23a5548e967046e0a5b4"
+          }
+        ],
+        "cycles": 4565821,
+        "digest": "0x267400b2987570424ced98304285a57164a850b573627d3bf1050b8f2ae563a7",
+        "groups": [
+          {
+            "cycles": 1731178,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1456233,
+                "instructions": 758649,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0xc4e40849ce9970b97a6c9b002c748e9399c3fb8c512f739c7a9f769491d2cb7d"
+          },
+          {
+            "cycles": 2834643,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 85894,
+                "instructions": 35761,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203729,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 6,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1211469,
+                "instructions": 602711,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1254685,
+                "instructions": 625321,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78866,
+            "script": "0x0af3b4781ef9f6e6d34a487c2e62633cefa6c3456cec95a691e1b299277fab02"
+          }
+        ],
+        "name": "exercise",
+        "packed": "0x0dbef849d26e72968335954fd95dc7920c4f2d9774c66027cdba09bed6fe945c"
+      }
+    ],
+    "tag": 49
+  },
+  {
+    "after": [
+      {
+        "bytes": 776,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x32beb41fa14a414f71845580d922841f2c0a0ec6abc594f2ba6c4baaa5c49137"
+          },
+          {
+            "exit": 48,
+            "packed": "0x32344544044af2cda61330dfd4c5f5cd9fcc486f1f1a5211dd2e686483aa3edb"
+          }
+        ],
+        "cycles": 3163606,
+        "digest": "0x2cf8b1027a8155d42f7502c7cbb7b0ff8a31522937a790c608fc725f36e4b685",
+        "groups": [
+          {
+            "cycles": 1719940,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1445019,
+                "instructions": 752979,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262243,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 1443666,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 56633,
+                "instructions": 21568,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 101997,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 9,
+                  "2081": 15,
+                  "2083": 2,
+                  "2092": 7,
+                  "2601": 1,
+                  "2602": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1242742,
+                "instructions": 618247,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 42294,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "initialize",
+        "packed": "0x4c559ef90154184eb1db9c9c5264bedd3f66ef0d6e90405e321337d4934cc1c1"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xff0e086b352341c986c701155f6d225b2f3c83512aa8d3d92a1be09a4c7df921"
+          },
+          {
+            "exit": 48,
+            "packed": "0xe4879a020f3472a6eb625ec3406137e71d69625e837c00ce6507d1cfa06bd08a"
+          }
+        ],
+        "cycles": 4538605,
+        "digest": "0xa305d86e58a25cd479df88060dee79d3fe5cec90e7f989fdbcc19ae72eb73f6a",
+        "groups": [
+          {
+            "cycles": 1725230,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1450285,
+                "instructions": 755613,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 2813375,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 69972,
+                "instructions": 26810,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203747,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 11,
+                  "2081": 14,
+                  "2092": 13,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1245906,
+                "instructions": 619810,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1214990,
+                "instructions": 605883,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78760,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "migrate",
+        "packed": "0x426dc604a68becfc4cf645f9db5139dfbf5d9ae3bd5898cc25d813ec3a44dbe2"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x2fb8b560559c33781f7ea3c5145be356a1406b1a2945a99bb014c4d6fb25a865"
+          },
+          {
+            "exit": 48,
+            "packed": "0x7bf63e1365f2dea3bc19f4625d3a4058e549b9b72db356d9228a1337f7da1290"
+          }
+        ],
+        "cycles": 4577649,
+        "digest": "0xd810293002fc330a2c44b97bb068832ddb46720d0ff5f826737b3e682c677c6f",
+        "groups": [
+          {
+            "cycles": 1720500,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1445555,
+                "instructions": 753154,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 2857149,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 71198,
+                "instructions": 27198,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203769,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 11,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1243836,
+                "instructions": 619979,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1259586,
+                "instructions": 626472,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78760,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "hybrid",
+        "packed": "0xb87254eb44208dfb2064fb1e9eddbaa4a7e4834db077a910dda448a416a8fa9d"
+      },
+      {
+        "bytes": 1033,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xeb1b73555edf14a7506620897a7d3157a1d9736812484eea6b11fe9b97097ad9"
+          },
+          {
+            "exit": 48,
+            "packed": "0x2eb811443680515efbd06c30f296bc2c6ad41a986aa9e6632ff64bc88eefeeaa"
+          }
+        ],
+        "cycles": 7304928,
+        "digest": "0x2b53090ce3140fe91a231fc434820402dab10a369b6904e47a6d67f78dc9bbbe",
+        "groups": [
+          {
+            "cycles": 1710268,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1435283,
+                "instructions": 750221,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262307,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 5594660,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 97843,
+                "instructions": 37906,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 407087,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 16,
+                  "2081": 16,
+                  "2092": 16,
+                  "2601": 4,
+                  "2602": 4,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1251793,
+                "instructions": 622595,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1214616,
+                "instructions": 605906,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1251147,
+                "instructions": 622056,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1220498,
+                "instructions": 608697,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 151676,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "rotate",
+        "packed": "0xa49cf12706cbec9ab20b96223d5ba25e32a7077baa761348d843751d42377062"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x29805d326bb8abdc620851e3d59a67fddd635d5d68a930afbdfeee5b13e59536"
+          },
+          {
+            "exit": 48,
+            "packed": "0x12e6aa8f591607b2fb534b842b53635138fe40eb1af78eb591c651bd1aec87d8"
+          }
+        ],
+        "cycles": 4550389,
+        "digest": "0xdb5fc80615d999951ea2e5dc0270848aedfdcc6aa106717cc5570009d684c88e",
+        "groups": [
+          {
+            "cycles": 1716945,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1442000,
+                "instructions": 751475,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 2833444,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 23648,
+                "instruction_cycles": 71690,
+                "instructions": 27436,
+                "sha256": "5d2b89a2ea39d5a1cc800042230f43dafc9af394e1a83ccf824926794274273e",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203769,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 11,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1253237,
+                "instructions": 623207,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1225988,
+                "instructions": 611163,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78760,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "exercise",
+        "packed": "0xda6a0607c1ac642483ba8a20512027e481a530b9a8ea61debb16bfaf45da7833"
+      }
+    ],
+    "before": [
+      {
+        "bytes": 776,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x32beb41fa14a414f71845580d922841f2c0a0ec6abc594f2ba6c4baaa5c49137"
+          },
+          {
+            "exit": 48,
+            "packed": "0x32344544044af2cda61330dfd4c5f5cd9fcc486f1f1a5211dd2e686483aa3edb"
+          }
+        ],
+        "cycles": 3169379,
+        "digest": "0x2cf8b1027a8155d42f7502c7cbb7b0ff8a31522937a790c608fc725f36e4b685",
+        "groups": [
+          {
+            "cycles": 1719940,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1445019,
+                "instructions": 752979,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262243,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 1449439,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 62316,
+                "instructions": 24898,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 101981,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 7,
+                  "2081": 15,
+                  "2083": 2,
+                  "2092": 7,
+                  "2601": 1,
+                  "2602": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1242742,
+                "instructions": 618247,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 42400,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "initialize",
+        "packed": "0x4c559ef90154184eb1db9c9c5264bedd3f66ef0d6e90405e321337d4934cc1c1"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xff0e086b352341c986c701155f6d225b2f3c83512aa8d3d92a1be09a4c7df921"
+          },
+          {
+            "exit": 48,
+            "packed": "0xe4879a020f3472a6eb625ec3406137e71d69625e837c00ce6507d1cfa06bd08a"
+          }
+        ],
+        "cycles": 4552920,
+        "digest": "0xa305d86e58a25cd479df88060dee79d3fe5cec90e7f989fdbcc19ae72eb73f6a",
+        "groups": [
+          {
+            "cycles": 1725230,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1450285,
+                "instructions": 755613,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 2827690,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 84221,
+                "instructions": 35151,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203707,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 6,
+                  "2081": 14,
+                  "2092": 13,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1245906,
+                "instructions": 619810,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1214990,
+                "instructions": 605883,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78866,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "migrate",
+        "packed": "0x426dc604a68becfc4cf645f9db5139dfbf5d9ae3bd5898cc25d813ec3a44dbe2"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x2fb8b560559c33781f7ea3c5145be356a1406b1a2945a99bb014c4d6fb25a865"
+          },
+          {
+            "exit": 48,
+            "packed": "0x7bf63e1365f2dea3bc19f4625d3a4058e549b9b72db356d9228a1337f7da1290"
+          }
+        ],
+        "cycles": 4591964,
+        "digest": "0xd810293002fc330a2c44b97bb068832ddb46720d0ff5f826737b3e682c677c6f",
+        "groups": [
+          {
+            "cycles": 1720500,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1445555,
+                "instructions": 753154,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 2871464,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 85447,
+                "instructions": 35539,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203729,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 6,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1243836,
+                "instructions": 619979,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1259586,
+                "instructions": 626472,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78866,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "hybrid",
+        "packed": "0xb87254eb44208dfb2064fb1e9eddbaa4a7e4834db077a910dda448a416a8fa9d"
+      },
+      {
+        "bytes": 1033,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0xeb1b73555edf14a7506620897a7d3157a1d9736812484eea6b11fe9b97097ad9"
+          },
+          {
+            "exit": 48,
+            "packed": "0x2eb811443680515efbd06c30f296bc2c6ad41a986aa9e6632ff64bc88eefeeaa"
+          }
+        ],
+        "cycles": 7334112,
+        "digest": "0x2b53090ce3140fe91a231fc434820402dab10a369b6904e47a6d67f78dc9bbbe",
+        "groups": [
+          {
+            "cycles": 1710268,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1435283,
+                "instructions": 750221,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262307,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 5623844,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 126979,
+                "instructions": 54662,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 407029,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 7,
+                  "2081": 16,
+                  "2092": 16,
+                  "2601": 4,
+                  "2602": 4,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1251793,
+                "instructions": 622595,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1214616,
+                "instructions": 605906,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1251147,
+                "instructions": 622056,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1220498,
+                "instructions": 608697,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 151782,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "rotate",
+        "packed": "0xa49cf12706cbec9ab20b96223d5ba25e32a7077baa761348d843751d42377062"
+      },
+      {
+        "bytes": 872,
+        "controls": [
+          {
+            "exit": 47,
+            "packed": "0x29805d326bb8abdc620851e3d59a67fddd635d5d68a930afbdfeee5b13e59536"
+          },
+          {
+            "exit": 48,
+            "packed": "0x12e6aa8f591607b2fb534b842b53635138fe40eb1af78eb591c651bd1aec87d8"
+          }
+        ],
+        "cycles": 4564704,
+        "digest": "0xdb5fc80615d999951ea2e5dc0270848aedfdcc6aa106717cc5570009d684c88e",
+        "groups": [
+          {
+            "cycles": 1716945,
+            "images": [
+              {
+                "code_dep": 0,
+                "elf_bytes": 52048,
+                "instruction_cycles": 1442000,
+                "instructions": 751475,
+                "sha256": "32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f",
+                "stack_bytes": 1122400,
+                "synchronous_syscall_cycles": 262267,
+                "syscalls": {
+                  "2052": 1,
+                  "2061": 1,
+                  "2074": 4,
+                  "2081": 2,
+                  "2083": 3,
+                  "2092": 1,
+                  "93": 1
+                },
+                "touched_guest_bytes": 1126400
+              }
+            ],
+            "scheduler_and_loading_cycles": 12678,
+            "script": "0x0ca99251c49c10e41293387f630151ed176162b75700fa1aaa8e6a3b911fe99c"
+          },
+          {
+            "cycles": 2847759,
+            "images": [
+              {
+                "code_dep": 3,
+                "elf_bytes": 24072,
+                "instruction_cycles": 85939,
+                "instructions": 35777,
+                "sha256": "28f95461b21f5f54df7532eeb7a04a85b657b06daa06ec0c4312e1c917be8d00",
+                "stack_bytes": 17520,
+                "synchronous_syscall_cycles": 203729,
+                "syscalls": {
+                  "2051": 7,
+                  "2062": 1,
+                  "2074": 6,
+                  "2081": 14,
+                  "2092": 14,
+                  "2601": 2,
+                  "2602": 2,
+                  "93": 1
+                },
+                "touched_guest_bytes": 45056
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1253237,
+                "instructions": 623207,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9712,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              },
+              {
+                "code_dep": 2,
+                "elf_bytes": 150904,
+                "instruction_cycles": 1225988,
+                "instructions": 611163,
+                "sha256": "51d06e5c5b088424c51a6205eeede1a33054fd752a101cad0d545f32e01da33d",
+                "stack_bytes": 9616,
+                "synchronous_syscall_cycles": 0,
+                "syscalls": {
+                  "93": 1
+                },
+                "touched_guest_bytes": 163840
+              }
+            ],
+            "scheduler_and_loading_cycles": 78866,
+            "script": "0x8e998a9e04b9b5651034745b9d55be51461c2ba86b356832f8b1a21404850c94"
+          }
+        ],
+        "name": "exercise",
+        "packed": "0xda6a0607c1ac642483ba8a20512027e481a530b9a8ea61debb16bfaf45da7833"
+      }
+    ],
+    "tag": 82
+  }
+]
