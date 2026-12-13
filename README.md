@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Resolved CPC wallet](research/resolved-wallet/) · Both SDKs reproduced the wallet approvals on ten transactions across two isolated deployments.
+
 [Proof-dependent CPC calls](research/branch-review/) · Two deployments selected different callers for zero and signed proofs with the same digest. The Rust adapter rejected all 152 wrong-path probes.
 
 [Checked Type execution](research/execution-review/) · 196 observed CPC digest calls across two development chains, including restored sessions.

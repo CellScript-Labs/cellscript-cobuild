@@ -1,0 +1,103 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -7,2 +7,2 @@
+-        Authority, Mode, Request, SigningMessage, Response, Seal, Session, Writer,
+-        cpc::{Member, Plan, Policy, Rotation, SealEncoding, Transition, secp_wallet_transcript},
++        Authority, Mode, Request, RequestTranscript, SigningMessage, Response, Seal, Session, Writer,
++        cpc::{Member, Plan, Policy, Rotation, SealEncoding, Transition, secp_wallet_plan},
+@@ -219 +219 @@
+-            transcript: secp_wallet_transcript(tx)?,
++            transcript: secp_wallet_plan(tx, script(&wallet(&self.owners[0]))?.calc_script_hash().unpack())?,
+@@ -233 +233 @@
+-            ensure!(request.transcript.prefix == self.script.calc_script_hash().as_slice());
++            ensure!(request.packed_transcript()?.prefix == self.script.calc_script_hash().as_slice());
+@@ -238 +238,2 @@
+-            let Mode::Blake2b256 { personalization } = &mut padded.transcript.mode else {
++            let RequestTranscript::Packed(ref mut transcript) = padded.transcript else { bail!("expected policy hash") };
++            let Mode::Blake2b256 { personalization } = &mut transcript.mode else {
+@@ -242,2 +243,2 @@
+-            padded.descriptor = padded.transcript.descriptor_hash()?;
+-            ensure!(padded.message == padded.transcript.evaluate(self.unsigned.data().as_slice())?);
++            padded.descriptor = transcript.descriptor_hash()?;
++            ensure!(padded.message == transcript.evaluate(self.unsigned.data().as_slice())?);
+@@ -306 +307,2 @@
+-        let mut input = ProtocolBundleLiveCellObservation { out_point, output, data };
++        let cells = [ProtocolBundleLiveCellObservation { out_point, output, data }];
++        let mut input = cells[0].clone();
+@@ -328 +330,3 @@
+-        let new = || Session::new(self, self.prep, self.unsigned, self.writers()?);
++        ensure!(Session::new(self, self.prep, self.unsigned, self.writers()?).is_err());
++        ensure!(Session::with_inputs(self, self.prep, self.unsigned, &[input], self.writers()?).is_err());
++        let new = || Session::with_inputs(self, self.prep, self.unsigned, &cells, self.writers()?);
+@@ -331 +335 @@
+-        ensure!(Session::new(self, self.prep, self.unsigned, bad).is_err());
++        ensure!(Session::with_inputs(self, self.prep, self.unsigned, &cells, bad).is_err());
+@@ -334 +338 @@
+-        ensure!(Session::new(self, self.prep, self.unsigned, bad).is_err());
++        ensure!(Session::with_inputs(self, self.prep, self.unsigned, &cells, bad).is_err());
+@@ -369,8 +373,12 @@
+-        let first = self.unsigned.witnesses().get(0).unwrap().raw_data();
+-        let expected =
+-            [self.unsigned.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first]
+-                .concat();
+-        ensure!(request.transcript.prefix == expected && request.message.digest()? == message(live.candidate(), 0)?);
+-        let current = live.candidate().data();
+-        let chunks = request.transcript.chunks(current.as_slice())?;
+-        ensure!(chunks.iter().map(|c| c.as_ref()).eq([expected.as_slice(), &(extra.len() as u64).to_le_bytes(), extra.as_ref(), &[]]));
++        let RequestTranscript::Lock(scope) = &request.transcript else { bail!("expected Lock coverage") };
++        use cellscript_ckb_adapter::signing::coverage::{Frame, Profile, Source as Origin};
++        ensure!(scope.profile == (Profile::SecpSighash {}) && scope.group_inputs == [0]);
++        let [hash, head, tail] = scope.updates.as_slice() else { bail!("wrong wallet update count") };
++        ensure!(hash.source == (Origin::TransactionHash {}) && hash.bytes == 32 && hash.frame == Frame::None);
++        ensure!(head.source == (Origin::GroupHead { slot:0, zero_offset:20, zero_bytes:65 }) && head.frame == Frame::U64Le);
++        ensure!(tail.source == (Origin::Extra { slot:1 }) && tail.frame == Frame::U64Le && tail.bytes == extra.len());
++        ensure!(request.packed_transcript().is_err() && request.message.digest()? == message(live.candidate(), 0)?);
++        let mut forged = request.clone();
++        let RequestTranscript::Lock(scope) = &mut forged.transcript else { unreachable!() };
++        scope.updates[2].frame = Frame::None;
++        ensure!(self.before_dispatch(&live, &forged, lane).is_err());
+@@ -398 +406,2 @@
+-        let review = json!({"input":req.transcript,"descriptor":req.descriptor,"message":req.message});
++        let review = json!({"input":req.transcript,"descriptor":req.descriptor,"message":req.message,
++            "cell":{"out_point":hex::encode(cells[0].out_point.as_slice()),"output":hex::encode(cells[0].output.as_slice()),"data":hex::encode(&cells[0].data)}});
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -19,2 +19,5 @@
+-        let start = || Session::new(&old, prep, &partial, old.writers()?);
+-        let next = || Session::new(self, self.prep, self.unsigned, self.writers()?);
++        let out_point = partial.inputs().get(0).unwrap().previous_output();
++        let (output, data) = self.ctx.get_cell(&out_point).context("input")?;
++        let cells = [ProtocolBundleLiveCellObservation { out_point, output, data }];
++        let start = || Session::with_inputs(&old, prep, &partial, &cells, old.writers()?);
++        let next = || Session::with_inputs(self, self.prep, self.unsigned, &cells, self.writers()?);
+--- a/research/signing-stages/cpc/check.mjs
++++ b/research/signing-stages/cpc/check.mjs
+@@ -4 +4 @@
+-import { reviewRawTransactionSite, encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, reviewSigningMessage, signingTranscripts } from './src/index.ts'
++import { reviewRawTransactionSite, encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, reviewResolvedLockMessage, signingTranscripts } from './src/index.ts'
+@@ -18,9 +18,16 @@
+-  assert.deepEqual(reviewSigningMessage(tx, wallet), {descriptor:commitment, message})
+-  assert.equal(wallet.parts.length, 1)
+-  const [{frame, span}] = wallet.parts
+-  assert.equal(frame, 'u64-le')
+-  assert.equal(span.offset + span.length, tx.length)
+-  const omitted = reviewSigningMessage(tx, {...wallet, parts:[{span, frame:'raw'}]})
+-  assert.notEqual(omitted.descriptor, commitment)
+-  assert.notDeepEqual(omitted.message, message)
+-  const site = Number(tx.readUInt32LE(span.offset + 24) !== 0)
++  assert.equal(wallet.kind, 'lock')
++  const scope = wallet.value
++  const cell = Object.fromEntries(Object.entries(wallet_review.cell).map(([k,v]) => [k, Buffer.from(v,'hex')]))
++  const lock = Buffer.from(scope.lock_hash,'hex')
++  const resolve = bytes => reviewResolvedLockMessage(bytes, [cell], lock, {kind:'secp-sighash'})
++  const audit = resolve(tx)
++  assert.deepEqual(audit.coverage, scope)
++  assert.equal(audit.descriptor, commitment)
++  assert.deepEqual([...audit.digest], message.digest)
++  assert.deepEqual(scope.updates.map(u => u.frame), ['none','u64-le','u64-le'])
++  const offset = tx.length - scope.updates[2].bytes
++  const changed = Buffer.from(tx)
++  changed[offset+24] ^= 1
++  assert.notEqual(resolve(changed).descriptor, commitment)
++  assert.notDeepEqual(resolve(changed).digest, audit.digest)
++  const site = Number(tx.readUInt32LE(offset + 24) !== 0)

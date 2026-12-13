@@ -410,3 +410,14 @@ Type executions. Retain separate final authorization and authenticate
 the loaded programs in the observer. This result covers the single-Cell
 unanimous policy. Other policies need their own executable evidence for
 branch selection.
+
+## Resolved in a423151b0 · Bind the wallet request to its observed Lock group
+
+Previously the CPC driver hand-assembled the wallet transcript. A packed
+descriptor could describe the same bytes without identifying the live
+Lock group. This was a high priority source of duplicated wallet logic.
+Run the [session v5 comparison](research/resolved-wallet/). The adapter
+now reconstructs the group from the materialized inputs, rejects changed
+observations and rechecks the final Type proofs. Both generated SDKs
+reproduced all ten wallet scopes. Keep the actual Type execution checks
+because digest equality alone cannot identify the executed caller.

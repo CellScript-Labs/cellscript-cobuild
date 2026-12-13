@@ -1,0 +1,8 @@
+--- a/research/branch-review/replay.sh
++++ b/research/branch-review/replay.sh
+@@ -54,0 +55 @@
++git apply --unidiff-zero --whitespace=error-all "$lab/wallet.patch"
+@@ -72,0 +74 @@
++        cmp "$RUN_DIR/vector.json" "$lab/$id-wallet.json"
+@@ -104,0 +107 @@
++        cp "$tmp/$id/vector.json" "$evidence/$id-wallet.json"
