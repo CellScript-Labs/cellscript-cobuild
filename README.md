@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Appending a second signed segment](research/segment-coverage/) · The checker reconstructs all three Co-Build modes and rejects a changed seal even when its message digest stays fixed.
+
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
 
 [Cryptographic Policy Cell rotations](research/signing-stages/cpc/) · Six local CKB deployments follow one policy each through ECDSA, Schnorr, hybrid authorization and joint key replacement. Thirty signed transitions committed. The node and VM agree on all 96 refusal cases. During joint rotation a partial preparation retains three verified approvals and reissues the fourth request. One-byte reservations and full-width placeholders reproduce identical signed bytes.

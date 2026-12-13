@@ -221,3 +221,19 @@ the revision check even though the ELF matched. The [dual-mode study](research/d
 keeps the original records intact and uses two fresh deployments to bind
 the new compiler, generated builders and signing requests. Both runs
 preserve the parent stack peak and the same rejection positions.
+
+### An unchanged segment digest can conceal a replaced seal (P1)
+
+At 4393f6868 the read-only coverage checker could reconstruct the
+ordinary Co-Build messages. It had no counted-range or signed-prefix
+operation. The [two-signer reproduction](research/segment-coverage/)
+retains a 181-byte witness at absolute slot 1 when the second input
+arrives. Change only the recovery byte, or change the encoded count
+while retaining the old selection. Digest equality alone accepts either
+change. The application requires the identical witness.
+
+At 836d0300d the checker compares the full prefix and observations and
+rejects both changes on both arms. All 20 signer records match the
+protocol reconstruction. Validate the layout and participant rights
+before selecting ranges, then verify each final seal. A new suffix
+needs its own authorization.
