@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: MIT
+module example::dynamic_prefix;
+
+public action verify(witness expected: Hash) {
+    let mut prefix: Vec<u8> = Vec::new();
+    for i in 0..32 { prefix.push(i as u8); }
+    let spans: Vec<u64> = [];
+    let empty: Vec<u8> = [];
+    require ckb::transaction_blake2b_personalized(spans, spans, prefix, empty, empty) == expected;
+}

@@ -2,6 +2,8 @@
 
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
 
+[Three-party signing](research/signing-stages/) · Two independent local deployments reproduce an approval followed by two parallel wallet requests. Both assurance modes agree on four committed transactions and the node rejects twelve controls.
+
 [Native signing transcripts](research/signing-transcript/) · 98 historical message digests and 54 control vectors agree across the native VM, Rust and generated TypeScript. A new signed receipt exercises a personalized commitment to an 8,193-byte extra alongside an ordinary wallet signature.
 
 [Retained policy helper](research/mixed-bundle/policy/retained/) · The 0.40 compiler admits witness counting and hashing in one shared private function. Three signed variants compare independent checks, shared-slot dispatch and Type group costs. [Nine signed refusals](research/mixed-bundle/policy/retained/#simultaneous-failures-on-a-signed-rotation) separate missing material from missing action records.
