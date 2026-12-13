@@ -1,0 +1,39 @@
+--- a/node/src/wire.rs
++++ b/node/src/wire.rs
+@@ -2,0 +3,2 @@
++#[path = "approval.rs"]
++pub(crate) mod approval;
+@@ -163,0 +166,2 @@
++    let proposed = approval::proposal(prefix, &body, source.0)?;
++    approval::check(prefix, &proposed, source.0, false)?;
+@@ -165,0 +170 @@
++    approval::check(prefix, &body, source.0, true)?;
+--- a/node/src/receipts.rs
++++ b/node/src/receipts.rs
+@@ -1,0 +2 @@
++#[path = "segment.rs"] mod coverage;
+@@ -207,0 +209,3 @@
++                let proposed = wire::approval::proposal(&prefix["tx"], &body, &run["payment"])?;
++                wire::approval::check(&prefix["tx"], &proposed, &run["payment"], false)?;
++                wire::approval::check(&prefix["tx"], &body, &run["payment"], true)?;
+@@ -210,0 +215 @@
++            coverage::ordinary(ctx, name, &tx, msg.as_ref().map(|(i, m)| (*i, m.as_slice())))?;
+@@ -236,0 +242 @@
++    coverage::extension(ctx, &before, &after, digests)?;
+@@ -272,0 +279 @@
++        coverage::refuse(ctx, &before, &packed_tx(&changed)?, edit)?;
+--- a/node/src/segment.rs
++++ b/node/src/segment.rs
+@@ -76 +76 @@
+-        let r = review(tx.as_slice(), &seen, owner, profile)?;
++        let r = review(tx.as_slice(), &seen, owner, profile.clone())?;
+@@ -115,2 +115,2 @@
+-    let retained = review_segment_extension(before.as_slice(), &old, after.as_slice(), &observed, owner, head)?;
+-    let other = review(after.as_slice(), &observed, all[1].owner()?, tail)?;
++    let retained = review_segment_extension(before.as_slice(), &old, after.as_slice(), &observed, owner, head.clone())?;
++    let other = review(after.as_slice(), &observed, all[1].owner()?, tail.clone())?;
+@@ -140,2 +140,2 @@
+-        let original = review(before.as_slice(), &old, owner, head)?;
+-        let updated = review(changed.as_slice(), &observed, owner, head)?;
++        let original = review(before.as_slice(), &old, owner, head.clone())?;
++        let updated = review(changed.as_slice(), &observed, owner, head.clone())?;

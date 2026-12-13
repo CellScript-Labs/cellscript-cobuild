@@ -421,3 +421,15 @@ now reconstructs the group from the materialized inputs, rejects changed
 observations and rechecks the final Type proofs. Both generated SDKs
 reproduced all ten wallet scopes. Keep the actual Type execution checks
 because digest equality alone cannot identify the executed caller.
+
+## High · A valid segment signature can survive a change in witness position semantics
+
+At 5db2233b4 reproduce the [ordered exchange](research/segment-approval/).
+Extend the single signed order with a second input, output and signer.
+Witness 1 becomes input-aligned. Requiring an identical descriptor loses a
+valid first signature. Checking just the digest accepts a replaced seal or
+count under an unchanged selection. The generated SDK now compares the
+original and extended transactions, including all omitted bytes of the
+prefix. Both modes match the independent checker before and after the
+second signature. Keep the external wire checks and actual signature
+verification at the application boundary.
