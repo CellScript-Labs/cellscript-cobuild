@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Reviewing a CPC rotation](research/extension-review/) · Two SDKs reconstructed 64 rotation requests. Three approvals carried over, the changed fourth reservation required fresh approval and the wallet signed last.
+
 [OTX approval before settlement](research/segment-approval/) · Both SDKs checked the signed prefix before the second signer and again on the final transaction.
 
 [Resolved CPC wallet](research/resolved-wallet/) · Both SDKs reproduced the wallet approvals on ten transactions across two isolated deployments.

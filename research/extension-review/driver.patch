@@ -1,0 +1,10 @@
+--- a/research/branch-review/replay.sh
++++ b/research/branch-review/replay.sh
+@@ -55,0 +56 @@
++git apply --unidiff-zero --whitespace=error-all "$lab/rotation.patch"
+@@ -74,0 +76 @@
++        cmp "$RUN_DIR/extension.json" "$lab/$id-extension.json"
+@@ -83,0 +86 @@
++    node "$lab/selection.mjs" "$RUN_DIR"
+@@ -107,0 +111 @@
++        cp "$tmp/$id/extension.json" "$evidence/$id-extension.json"

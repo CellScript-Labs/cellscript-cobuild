@@ -433,3 +433,20 @@ original and extended transactions, including all omitted bytes of the
 prefix. Both modes match the independent checker before and after the
 second signature. Keep the external wire checks and actual signature
 verification at the application boundary.
+
+## High · Review the new CPC write before importing a partial approval
+
+At [a423151b0](research/resolved-wallet/compiler.rev) the application
+[checked the approved edit during import](research/signing-stages/src/cpc/extension.rs).
+It had to derive the set of affected signers itself. Replace the last
+one-byte reservation with 96 bytes while keeping the Type digest fixed.
+A digest comparison alone cannot distinguish the two requests. In this
+fixture the deterministic proof also has the same bytes.
+
+[34bb03f4a](research/extension-review/compiler.rev) adds an explicit review
+and requires a dependency-closed selection. The [paired experiment](research/extension-review/)
+keeps the first three approvals, rejects the stale fourth response and
+requires the wallet to wait. The general import now checks artifact
+assurance as well as chain identity. Keep the application check of the
+full authorized edit. A valid preview alone cannot authorize a change in
+the policy or the business transaction.

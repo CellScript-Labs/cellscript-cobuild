@@ -1,0 +1,47 @@
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -32 +32,16 @@
+-        let denied = next()?.extend_from(&restored, |_, _, _| Ok(false))?;
++        use cellscript_ckb_adapter::signing::ApprovalStatus::{Eligible, SealChanged, Unsigned};
++        let proposed = next()?;
++        let plan = proposed.preview_extension(&restored)?;
++        ensure!(proposed.responses().is_empty() && plan.removed.is_empty());
++        ensure!(plan.prior_session != plan.next_session);
++        ensure!(plan.prior_candidate == ckb_hash_hex(restored.candidate().data().as_slice()));
++        ensure!(plan.next_unsigned == ckb_hash_hex(self.unsigned.data().as_slice()));
++        ensure!(plan.writers.iter().map(|w| w.status).eq([Eligible, Eligible, Eligible, SealChanged, Unsigned]));
++        ensure!(plan.writers[4].predecessors == [0,1,2,3].into());
++        let mut stale = plan.clone();
++        stale.writers[3].status = Eligible;
++        ensure!(next()?.extend_from(&restored, &stale, |_,_,_| panic!("stale review reached policy")).is_err());
++        for selection in [BTreeSet::from([3]), [0,1,2,4].into()] {
++            ensure!(next()?.extend_from(&restored, &plan, |_,_,_| Ok(selection)).is_err());
++        }
++        let denied = next()?.extend_from(&restored, &plan, |_, _, _| Ok(BTreeSet::new()))?;
+@@ -34 +49,3 @@
+-        let mut extended = next()?.extend_from(&restored, |from, to, approval| {
++        ensure!(denied.candidate().data().as_slice() == self.unsigned.data().as_slice());
++        let mut extended = proposed.extend_from(&restored, &plan, |from, to, checked| {
++            ensure!(checked == &plan);
+@@ -40 +57 @@
+-            Ok(approval.request.writer < 3)
++            Ok([0,1,2].into())
+@@ -42,0 +60 @@
++        ensure!(plan.proposed_candidate == ckb_hash_hex(extended.candidate().data().as_slice()));
+@@ -59,0 +78,11 @@
++        // Session IDs include the source location. Validate them locally and
++        // export the stable witness commitments for independent replay.
++        preflight::append("extension.json", json!({
++            "mode":self.prep.artifact_assurance,
++            "prior":plan.prior_candidate, "unsigned":plan.next_unsigned,
++            "proposed":plan.proposed_candidate, "final":ckb_hash_hex(extended.candidate().data().as_slice()),
++            "writers":plan.writers,
++            "prior_seals":restored.responses().iter().map(|r| ckb_hash_hex(&r.seal)).collect::<Vec<_>>(),
++            "signed_seals":extended.responses().iter().map(|r| ckb_hash_hex(&r.seal)).collect::<Vec<_>>(),
++            "digest":hex0x(&last.request.message.digest()?)
++        }))?;
+--- a/research/signing-stages/src/cpc/preflight.rs
++++ b/research/signing-stages/src/cpc/preflight.rs
+@@ -56 +56 @@
+-fn append(name: &str, row: Value) -> Result<()> {
++pub(super) fn append(name: &str, row: Value) -> Result<()> {
