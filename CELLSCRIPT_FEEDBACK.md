@@ -1,5 +1,14 @@
 # CellScript feedback · Transaction Co-Build
 
+## Measured · Match the policy request when the wallet signs
+
+The [execution review](research/execution-review/) at 4a38eb910 checks the
+Type caller and digest for 196 local executions. The wallet signs its own
+message after the policy is complete. The application must retain the first
+policy request through partial signing, restoration and extension to check
+the Type at this point. The review rejects a mismatched Script role. A
+probe still requires confirmation on the final signed transaction.
+
 ## High · One reviewed digest can reach several independent verifiers
 
 At 4b653752c run the [two-chain CPC replay](research/executed-cpc/).

@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Checked Type execution](research/execution-review/) · 196 observed CPC digest calls across two development chains, including restored sessions.
+
 [SDK checks before and after signing](research/checked-dispatch/) · Two CPC trials compare 44 signed reviews with the final Type executions.
 
 [CPC signer preflight](research/preflight-cpc/) · Two new deployments check the actual verifier and next owner before each signing request.

@@ -1,0 +1,121 @@
+--- a/research/signing-stages/src/bundle.rs
++++ b/research/signing-stages/src/bundle.rs
+@@ -12,4 +12,5 @@
+
+ pub struct Build {
++    pub program: std::sync::Arc<cellscript_artifact_checker::transcript::execution::Program>,
+     pub elf: Vec<u8>,
+     pub interface: [u8; 32],
+@@ -70,5 +71,9 @@
+             "entry":{"kind":"action","name":"verify"},"script_role":"type"});
+         let interface = hex::decode(ordinary["interface_hash"].as_str().context("interface")?)?.try_into().expect("digest");
+-        Ok(Self { package, elf: elf.to_vec(), interface, metadata: module.metadata().clone(), identity, dir })
++        let (_, program) = cellscript_artifact_checker::transcript::execution::Program::admit(
++            elf, metadata, record, map, &Default::default(),
++        )?;
++        let program = std::sync::Arc::new(program);
++        Ok(Self { program, package, elf: elf.to_vec(), interface, metadata: module.metadata().clone(), identity, dir })
+     }
+     pub fn entry(&self, ty: &Value, mint: bool) -> Result<Vec<u8>> {
+--- a/research/signing-stages/src/cpc/preflight.rs
++++ b/research/signing-stages/src/cpc/preflight.rs
+@@ -85,5 +85,5 @@
+             ensure!(t.review_execution(session, ReviewStage::Signed, decode, |_, _| unreachable!()).is_err());
+             t.review_execution(session, stage(request), decode, |probe, script| {
+-                observed = groups::watch::inspect(self.ctx, probe, script, if policy { 48 } else { 0 }, &[])?;
++                observed = self.check_call(probe, script, if policy { 48 } else { 0 }, session, Some(request))?;
+                 execution(script, &observed)
+             })?;
+@@ -111,5 +111,5 @@
+             t.review_execution(session, ReviewStage::Signed, decode, |tx, script| {
+                 ensure!(tx.data().as_slice() == session.candidate().data().as_slice());
+-                observed = groups::watch::inspect(self.ctx, tx, script, 0, &[])?;
++                observed = self.check_call(tx, script, 0, session, None)?;
+                 execution(script, &observed)
+             })?;
+@@ -127,2 +127,38 @@
+     }
+ }
++
++impl Review<'_> {
++    fn check_call(
++        &self,
++        tx: &TransactionView,
++        script: &packed::Script,
++        exit: i8,
++        session: &Session<'_, Review<'_>>,
++        current: Option<&Request>,
++    ) -> Result<Value> {
++        use cellscript_ckb_adapter::{ScriptRef, ScriptRole};
++        let program = &self.build.program;
++        let loaded = &self.build.elf;
++        let mut group = ScriptRef { role: ScriptRole::Lock, script: script.clone() };
++        ensure!(self.sites.capture_execution(program, &group, loaded, tx, 1).is_err());
++        group.role = ScriptRole::Type;
++        let capture = self.sites.capture_execution(program, &group, loaded, tx, 1)?;
++        // Wallet requests cover a different message. Retain the actual first
++        // policy request through partial signing, extension and restoration.
++        let request = current.filter(|r| r.writer == 0)
++            .or_else(|| session.responses().iter().map(|r| &r.request).find(|r| r.writer == 0))
++            .context("first policy request")?;
++        let observation = groups::watch::checked(self.ctx, tx, script, exit, capture, request)?;
++        let [location] = program.locations() else { anyhow::bail!("policy operation count") };
++        ensure!(observation["call"]["entry"] == location.entry && observation["call"]["return"] == location.resume);
++        append(
++            "execution.json",
++            json!({
++                "step":STEPS[self.step],"mode":self.prep.artifact_assurance,"writer":current.map(|r| r.writer),
++                "descriptor":request.descriptor, "transaction":observation["transaction"],
++                "site":0,"entry":location.entry,"resume":location.resume,"digest":observation["call"]["digest"],"exit":exit,
++            }),
++        )?;
++        Ok(observation)
++    }
++}
+--- a/research/signing-stages/src/groups/watch.rs
++++ b/research/signing-stages/src/groups/watch.rs
+@@ -120,4 +120,5 @@
+     let root = PathBuf::from(std::env::var("RUN_DIR")?);
+     let pc = begin(&root, script)?;
++    // The independent host observes the same VM steps as the protocol recorder.
+     let trace = cost_trace::measure(ctx, tx, script, ScriptGroupType::Type, MAX);
+     let o = ACTIVE.with(|slot| slot.take().unwrap());
+@@ -178,2 +179,38 @@
+         "transaction":ckb_hash_hex(tx.data().as_slice()),"type_cycles":trace.authoritative_cycles}))
+ }
++
++pub fn checked(
++    ctx: &Vm,
++    tx: &TransactionView,
++    script: &packed::Script,
++    exit: i8,
++    capture: cellscript_artifact_checker::transcript::execution::Capture,
++    request: &cellscript_ckb_adapter::signing::Request,
++) -> Result<Value> {
++    use cellscript_artifact_checker::transcript::execution::Expected;
++    use std::rc::Rc;
++    let shared = Rc::new(RefCell::new(capture));
++    let probe = shared.clone();
++    let observation = cost_trace::with_root_observer(
++        Box::new(move |machine, pc| {
++            let registers: [u64; 32] = machine.registers().try_into().unwrap();
++            probe.borrow_mut().step(pc, &registers, |address, target| {
++                let Ok(bytes) = machine.memory_mut().load_bytes(address, target.len() as u64) else {
++                    return false;
++                };
++                target.copy_from_slice(&bytes);
++                true
++            }).unwrap();
++        }),
++        || inspect(ctx, tx, script, exit, &[]),
++    )?;
++    let review = Rc::into_inner(shared).context("live observer")?.into_inner().finish(
++        tx.data().as_slice(),
++        &[Expected::Packed { site: 0, transcript: &request.transcript }],
++    )?;
++    let [call] = review.calls.as_slice() else { anyhow::bail!("expected exactly one policy digest") };
++    ensure!(call.descriptor == request.descriptor && call.digest == request.message.digest()?);
++    ensure!(hex0x(&review.packed_hash) == observation["transaction"]);
++    ensure!(hex0x(&call.digest) == observation["call"]["digest"]);
++    Ok(observation)
++}
