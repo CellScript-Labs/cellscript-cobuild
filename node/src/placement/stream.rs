@@ -2,6 +2,8 @@
 //! The owner spends one input alone. No other party supplies an entry slot.
 use super::*;
 
+pub mod policy;
+
 pub const PROGRAMS: [&str; 4] = [FILES[0], FILES[1], "target/artifacts/stream.elf", "target/artifacts/stream-extra.elf"];
 pub const REVIEWED: [&str; 4] =
     [FILES[0], FILES[1], "target/stream-native-review/receipt.elf", "target/stream-extra-review/receipt.elf"];

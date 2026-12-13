@@ -97,6 +97,7 @@ fn deploy(
 fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let (paths, legs, filename) = match args.as_slice() {
+        [flag] if flag == "--policy" => (placement::stream::policy::FILES.as_slice(), 0, "policy.json"),
         [] => (FILES.as_slice(), 2, "signed.json"),
         [flag] if flag == "--stream-reviewed" => (placement::stream::REVIEWED.as_slice(), 0, "stream-reviewed.json"),
         [flag] if flag == "--stream" => (placement::stream::PROGRAMS.as_slice(), 0, "stream.json"),
@@ -124,7 +125,9 @@ fn main() -> Result<()> {
     let keys = [key()?, key()?];
     ensure!(keys[0] != keys[1]);
     let compare = matches!(filename, "placement.json" | "mixed.json" | "readers.json");
-    let profiles: &[placement::Profile] = if matches!(filename, "stream.json" | "stream-reviewed.json") {
+    let profiles: &[placement::Profile] = if filename == "policy.json" {
+        &[placement::Profile::Native]
+    } else if matches!(filename, "stream.json" | "stream-reviewed.json") {
         &placement::stream::PROFILES
     } else if compare {
         &placement::PROFILES
@@ -148,7 +151,9 @@ fn main() -> Result<()> {
             runs.insert(arm.name.into(), joint::run(&net, &deployment, base, &codes, &keys, arm)?);
         }
     }
-    if matches!(filename, "stream.json" | "stream-reviewed.json") {
+    if filename == "policy.json" {
+        runs.insert("policy".into(), placement::stream::policy::run(&net, &deployment, base, &codes, &keys[0])?);
+    } else if matches!(filename, "stream.json" | "stream-reviewed.json") {
         runs.insert("stream".into(), placement::stream::run(&net, &deployment, base, &codes, &keys[0])?);
     } else if filename == "mixed.json" {
         runs.insert("mixed".into(), placement::mixed::run(&net, &deployment, base, &codes, &keys)?);

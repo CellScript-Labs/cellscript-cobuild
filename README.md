@@ -2,6 +2,8 @@
 
 **Native reimplementation with semantic equivalence.** The [signed entry comparison](docs/ENTRY_MODES.md) exercises a typed native action, an explicit extra witness and shared Co-Build bytes. It includes a real same-slot conflict. Native is the default for new designs. Interoperability follows the requirements of the deployed scripts.
 
+[Two Type groups in one CSPOL slot](research/mixed-bundle/policy/) · A single signer burns one receipt and mints another with a 255-byte WitnessArgs and 8,193 bytes of separate material. Two local deployments cover six signed moves, ten refusals and a same-layout interface change.
+
 [Signed 8,193-byte material](research/mixed-bundle/stream/) · A standard wallet and an original Co-Build Lock each mint and redeem a digest receipt using one input. Two compiler pins, four signed moves per pin and sixteen negative controls per pin separate signature coverage from Type validation. Both assurance modes reproduce the 0.40 deployment.
 
 [Two ProtocolBundle modes](research/mixed-bundle/) reproduce a signed mint and burn using the original Co-Build Lock with a custom CellScript Type. Both read the same physical witness. The transaction has no WitnessArgs or native entry payload.

@@ -23,6 +23,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y clang llvm
       - run: ./scripts/check.sh
       - run: research/mixed-bundle/stream/replay.sh
+      - run: research/mixed-bundle/policy/replay.sh
+      - run: research/mixed-bundle/policy/helpers.sh
       - run: cargo test --locked --manifest-path node/Cargo.toml --test signing_coverage -- --ignored --exact compare_ten_projects --test-threads=1
       - run: ./scripts/upstream.sh
       - run: ./scripts/joint.sh --saved

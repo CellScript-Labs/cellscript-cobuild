@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+module cobuild::stream_policy;
+
+public action mint(witness length: u32) {
+    let inputs = ckb::cell_count(source::input(0));
+    require witness::count() == inputs + 1;
+    require witness::size(source::input(inputs)) == length as u64;
+    let raw = witness::bounded_raw(source::input(inputs), 8193);
+    let digest = witness::blake2b(raw);
+    require ckb::cell_count(source::group_input(0)) == 0;
+    require ckb::cell_count(source::group_output(0)) == 1;
+    let receipt = source::group_output(0);
+    require ckb::cell_data_size(receipt) == 32;
+    require Hash::from_bytes(ckb::cell_data_bytes32(receipt, 0)) == digest;
+}
+
+public action burn(witness length: u32) {
+    let inputs = ckb::cell_count(source::input(0));
+    require witness::count() == inputs + 1;
+    require witness::size(source::input(inputs)) == length as u64;
+    let raw = witness::bounded_raw(source::input(inputs), 8193);
+    let digest = witness::blake2b(raw);
+    require ckb::cell_count(source::group_input(0)) == 1;
+    require ckb::cell_count(source::group_output(0)) == 0;
+    let receipt = source::group_input(0);
+    require ckb::cell_data_size(receipt) == 32;
+    require Hash::from_bytes(ckb::cell_data_bytes32(receipt, 0)) == digest;
+}
