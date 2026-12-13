@@ -1,5 +1,16 @@
 # CellScript feedback · Transaction Co-Build
 
+## Measured · A correct digest can come from a different caller
+
+At f5323133c run the [proof-dependent CPC replay](research/branch-review/).
+Both calls use the same domain, spans and identity. Wallet review alone
+returns equal digests and descriptors. Inspect the concrete probe before
+dispatch and select the caller again after signing. The Rust adapter
+checks the observed location and requires a complete trace. Across two
+trials all 152 alternate selections failed. All 44 final observations
+also rejected a report without a trace. This evidence requires a trusted
+VM and separate verification of the signatures and final Script groups.
+
 ## Measured · Match the policy request when the wallet signs
 
 The [execution review](research/execution-review/) at 4a38eb910 checks the

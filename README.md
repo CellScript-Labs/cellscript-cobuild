@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Proof-dependent CPC calls](research/branch-review/) · Two deployments selected different callers for zero and signed proofs with the same digest. The Rust adapter rejected all 152 wrong-path probes.
+
 [Checked Type execution](research/execution-review/) · 196 observed CPC digest calls across two development chains, including restored sessions.
 
 [SDK checks before and after signing](research/checked-dispatch/) · Two CPC trials compare 44 signed reviews with the final Type executions.

@@ -1,0 +1,329 @@
+--- a/research/signing-stages/src/bundle.rs
++++ b/research/signing-stages/src/bundle.rs
+@@ -51,7 +51,7 @@
+         ensure!(module.artifact() == elf);
+         let strict = cellscript::proof_plan::soundness::check_metadata(module.metadata(), true);
+         ensure!(strict.issue_count == 0, "{:?}", strict.issues);
+-        ensure!(module.metadata().runtime.signing_transcripts.len() == 1);
++        ensure!(module.metadata().runtime.signing_transcripts.len() == 2);
+         for (file, bytes) in [("receipt.elf", elf), ("metadata.json", metadata), ("record.json", record), ("map.json", map)] {
+             fs::write(dir.join(file), bytes)?;
+         }
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -227,9 +227,9 @@
+         let i = request.writer;
+         let plan = self.plan()?;
+         if i < plan.approvals.len() {
+-            let site = self.sites.sites()[0].packed().context("expected a packed CPC digest")?;
+-            ensure!(site.entry == "helper:policy_digest");
+-            request.check_packed_site(site, self.unsigned)?;
++            for op in self.sites.sites() {
++                request.check_packed_site(op.packed().context("packed CPC operation")?, self.unsigned)?;
++            }
+             ensure!(request.transcript.prefix == self.script.calc_script_hash().as_slice());
+             ensure!(request.message.digest()? == digest(self.unsigned, &self.script));
+             // Recompute the descriptor too. Zero padding is invisible in
+@@ -241,7 +241,9 @@
+             personalization.push(0);
+             padded.descriptor = padded.transcript.descriptor_hash()?;
+             ensure!(padded.message == padded.transcript.evaluate(self.unsigned.data().as_slice())?);
+-            ensure!(padded.check_packed_site(site, self.unsigned).is_err());
++            for op in self.sites.sites() {
++                ensure!(padded.check_packed_site(op.packed().context("packed CPC operation")?, self.unsigned).is_err());
++            }
+         }
+         let seal = match source {
+             Source::Live(keys) => match plan.approvals.get(i) {
+@@ -276,7 +278,9 @@
+             ensure!(lock(tx, 0)?.as_ref() == r.seal);
+             ensure!(r.request.message.digest()? == message(tx, 0)? && recovered(r.request.message.digest()?, &r.seal)? == self.owners[0]);
+         } else {
+-            r.request.check_packed_site(self.sites.sites()[0].packed().context("expected a packed CPC digest")?, tx)?;
++            for op in self.sites.sites() {
++                r.request.check_packed_site(op.packed().context("packed CPC operation")?, tx)?;
++            }
+             let hash = digest(tx, &self.script);
+             ensure!(r.request.message.digest()? == hash);
+             check(&self.plan()?.approvals[r.request.writer], hash, &r.seal)?;
+--- a/research/signing-stages/src/cpc/preflight.rs
++++ b/research/signing-stages/src/cpc/preflight.rs
+@@ -3,7 +3,7 @@
+ //! derived from the expected rejection of an all-zero approval.
+ use super::*;
+ use cellscript_artifact_checker::transcript::{PackedTranscript, Span};
+-use cellscript_ckb_adapter::signing::cpc::{ReviewStage, TypeExecution, VerifierCall};
++use cellscript_ckb_adapter::signing::cpc::{PolicySite, ReviewStage, TypeExecution, VerifierCall};
+ use std::num::NonZeroI8;
+
+ fn bytes(field: &Value) -> Result<Vec<u8>> {
+@@ -81,15 +81,35 @@
+         };
+         let mut observed = Value::Null;
+         self.with_transition(|t| {
+-            ensure!(t.review_execution(session, stage(&stale), decode, |_, _| unreachable!()).is_err());
+-            ensure!(t.review_execution(session, ReviewStage::Signed, decode, |_, _| unreachable!()).is_err());
+-            t.review_execution(session, stage(request), decode, |probe, script| {
+-                observed = self.check_call(probe, script, if policy { 48 } else { 0 }, session, Some(request))?;
++            ensure!(t.review_execution(session, stage(&stale), decode, |_| unreachable!(), |_, _, _| unreachable!()).is_err());
++            ensure!(t.review_execution(session, ReviewStage::Signed, decode, |_| unreachable!(), |_, _, _| unreachable!()).is_err());
++            let unknown = t.review_execution(session, stage(request), decode, |tx| {
++                let mut site = self.select(tx)?;
++                site.index = self.sites.sites().len();
++                Ok(site)
++            }, |_, _, _| unreachable!()).unwrap_err();
++            ensure!(unknown.to_string().contains("unknown CPC signing site"));
++            let exit = if policy { 48 } else { 0 };
++            let call = t.review_execution(session, stage(request), decode, |tx| self.select(tx), |probe, script, trace| {
++                observed = groups::watch::checked(self.ctx, probe, script, exit, trace)?;
+                 execution(script, &observed)
+             })?;
++            // Deliberately choose the other admitted caller. The messages and
++            // digests match. Only an actual call observation distinguishes them.
++            let wrong = t.review_execution(session, stage(request), decode, |tx| {
++                let mut site = self.select(tx)?;
++                site.index ^= 1;
++                Ok(site)
++            }, |probe, script, trace| {
++                let repeated = groups::watch::checked(self.ctx, probe, script, exit, trace)?;
++                ensure!(repeated == observed);
++                execution(script, &repeated)
++            }).unwrap_err();
++            ensure!(wrong.to_string().contains("differs from the requested path"), "{wrong}");
++            self.record(&observed, &call, Some(request))?;
+             let mut bad = execution(t.policy_type, &observed)?;
+             bad.calls.last_mut().context("missing invocation")?.proof_hash[0] ^= 1;
+-            ensure!(t.review_execution(session, stage(request), decode, |_, _| Ok(bad)).is_err());
++            ensure!(t.review_execution(session, stage(request), decode, |tx| self.select(tx), |_, _, _| Ok(bad)).is_err());
+             Ok(())
+         })?;
+         let n = observed["children"].as_array().context("calls")?.len();
+@@ -108,14 +128,26 @@
+     pub(super) fn signed(&self, session: &Session<'_, Review<'_>>, lane: &str) -> Result<()> {
+         let mut observed = Value::Null;
+         self.with_transition(|t| {
+-            t.review_execution(session, ReviewStage::Signed, decode, |tx, script| {
++            let call = t.review_execution(session, ReviewStage::Signed, decode, |tx| self.select(tx), |tx, script, trace| {
+                 ensure!(tx.data().as_slice() == session.candidate().data().as_slice());
+-                observed = self.check_call(tx, script, 0, session, None)?;
++                observed = groups::watch::checked(self.ctx, tx, script, 0, trace)?;
+                 execution(script, &observed)
+             })?;
++            let empty = t.review_execution(session, ReviewStage::Signed, decode, |tx| self.select(tx),
++                |_, script, _| execution(script, &observed)).unwrap_err();
++            ensure!(empty.to_string().contains("incomplete signing observation"), "{empty}");
++            let mut saved = None;
++            let retained = t.review_execution(session, ReviewStage::Signed, decode, |tx| self.select(tx),
++                |_, script, trace| {
++                    saved = Some(trace);
++                    execution(script, &observed)
++                }).unwrap_err();
++            ensure!(retained.to_string().contains("retained the execution trace"));
++            drop(saved);
++            self.record(&observed, &call, None)?;
+             let mut stale = execution(t.policy_type, &observed)?;
+             stale.packed_hash = ckb_hash(session.unsigned().data().as_slice());
+-            ensure!(t.review_execution(session, ReviewStage::Signed, decode, |_, _| Ok(stale)).is_err());
++            ensure!(t.review_execution(session, ReviewStage::Signed, decode, |tx| self.select(tx), |_, _, _| Ok(stale)).is_err());
+             Ok(())
+         })?;
+         append(
+@@ -128,37 +160,31 @@
+ }
+
+ impl Review<'_> {
+-    fn check_call(
++    fn select(&self, tx: &TransactionView) -> Result<PolicySite<'_>> {
++        let raw = tx.witnesses().get(1).context("missing CPC extra")?.raw_data();
++        let args = packed::WitnessArgs::from_slice(&raw)?;
++        let seal = args.lock().to_opt().context("missing approvals")?.raw_data();
++        let tag = u32::from_le_bytes(seal.get(4..8).context("short policy proof")?.try_into()?);
++        let index = usize::from(tag != 0);
++        let site = self.sites.sites()[index].packed().context("packed site")?;
++        ensure!(site.entry == ["helper:blank_digest", "helper:proof_digest"][index]);
++        Ok(PolicySite { program: &self.build.program, loaded: &self.build.elf, index })
++    }
++
++    fn record(
+         &self,
+-        tx: &TransactionView,
+-        script: &packed::Script,
+-        exit: i8,
+-        session: &Session<'_, Review<'_>>,
++        observed: &Value,
++        call: &cellscript_artifact_checker::transcript::execution::Invocation,
+         current: Option<&Request>,
+-    ) -> Result<Value> {
+-        use cellscript_ckb_adapter::{ScriptRef, ScriptRole};
+-        let program = &self.build.program;
+-        let loaded = &self.build.elf;
+-        let mut group = ScriptRef { role: ScriptRole::Lock, script: script.clone() };
+-        ensure!(self.sites.capture_execution(program, &group, loaded, tx, 1).is_err());
+-        group.role = ScriptRole::Type;
+-        let capture = self.sites.capture_execution(program, &group, loaded, tx, 1)?;
+-        // Wallet requests cover a different message. Retain the actual first
+-        // policy request through partial signing, extension and restoration.
+-        let request = current.filter(|r| r.writer == 0)
+-            .or_else(|| session.responses().iter().map(|r| &r.request).find(|r| r.writer == 0))
+-            .context("first policy request")?;
+-        let observation = groups::watch::checked(self.ctx, tx, script, exit, capture, request)?;
+-        let [location] = program.locations() else { anyhow::bail!("policy operation count") };
+-        ensure!(observation["call"]["entry"] == location.entry && observation["call"]["return"] == location.resume);
+-        append(
+-            "execution.json",
+-            json!({
+-                "step":STEPS[self.step],"mode":self.prep.artifact_assurance,"writer":current.map(|r| r.writer),
+-                "descriptor":request.descriptor, "transaction":observation["transaction"],
+-                "site":0,"entry":location.entry,"resume":location.resume,"digest":observation["call"]["digest"],"exit":exit,
+-            }),
+-        )?;
+-        Ok(observation)
++    ) -> Result<()> {
++        let location = self.build.program.locations()[call.site];
++        ensure!(observed["call"]["entry"] == location.entry && observed["call"]["return"] == location.resume);
++        ensure!(observed["call"]["digest"] == hex0x(&call.digest));
++        append("execution.json", json!({
++            "step":STEPS[self.step],"mode":self.prep.artifact_assurance,"writer":current.map(|r| r.writer),
++            "descriptor":call.descriptor,"transaction":observed["transaction"],"digest":hex0x(&call.digest),
++            "site":call.site,"entry":location.entry,"resume":location.resume,"exit":observed["exit"],
++            "rejected":if current.is_some() { "wrong-site" } else { "absent-trace" }
++        }))
+     }
+ }
+--- a/research/signing-stages/src/groups/watch.rs
++++ b/research/signing-stages/src/groups/watch.rs
+@@ -80,21 +80,30 @@
+     Ok(item)
+ }
+
+-fn begin(dir: &Path, script: &packed::Script) -> Result<u64> {
++fn begin(dir: &Path, script: &packed::Script, tx: &TransactionView) -> Result<u64> {
+     let read = |name: &str| -> Result<Value> { Ok(serde_json::from_slice(&fs::read(dir.join("bundle").join(name))?)?) };
+     let meta = read("metadata.json")?;
+     let record = read("record.json")?;
+     ensure!(record["artifact_hash"] == meta["artifact_hash"] && record["artifact_hash"] == hex::encode(script.code_hash().as_slice()));
+-    let site = one(&meta["runtime"]["signing_transcripts"], |_| true)?;
+-    ensure!(site["kind"] == "packed" && site["entry"] == "helper:policy_digest");
++    let extra = tx.witnesses().get(1).context("policy witness")?.raw_data();
++    let owner_id = if extra.get(24..28).is_some_and(|b| b.iter().any(|&v| v != 0)) {
++        "helper:proof_digest"
++    } else {
++        "helper:blank_digest"
++    };
++    let site = one(&meta["runtime"]["signing_transcripts"], |s| s["entry"] == owner_id)?;
++    ensure!(site["kind"] == "packed");
+     let owner = one(&record["entries"], |e| e["id"] == site["entry"])?;
+     ensure!(one(&owner["typed_blocks"], |_| true)?["id"] == site["block"]);
+     let symbol = "__ckb_transaction_blake2b_personalized";
+     let runtime = one(&record["entries"], |e| e["kind"] == "runtime" && e["name"] == symbol)?;
+     let block = one(&record["blocks"], |b| b["id"] == runtime["entry_block"])?;
+     ensure!(block["machine_label"] == symbol && block["owner_entry"] == runtime["id"] && block["reachable"] == true);
+-    let edge = one(&record["edges"], |e| e["to"] == block["id"] && e["kind"] == "call")?;
+-    let caller = one(&record["blocks"], |b| b["id"] == edge["from"])?;
++    let caller = one(&record["blocks"], |b| {
++        b["owner_entry"] == site["entry"] && record["edges"].as_array().is_some_and(|edges| {
++            edges.iter().any(|e| e["from"] == b["id"] && e["to"] == block["id"] && e["kind"] == "call")
++        })
++    })?;
+     ensure!(caller["owner_entry"] == site["entry"] && caller["reachable"] == true);
+     let pc = block["range"]["start"].as_u64().context("entry")?;
+     let range = &caller["range"];
+@@ -118,7 +127,7 @@
+
+ pub fn inspect(ctx: &Vm, tx: &TransactionView, script: &packed::Script, exit: i8, reviews: &[Value]) -> Result<Value> {
+     let root = PathBuf::from(std::env::var("RUN_DIR")?);
+-    let pc = begin(&root, script)?;
++    let pc = begin(&root, script, tx)?;
+     // The independent host observes the same VM steps as the protocol recorder.
+     let trace = cost_trace::measure(ctx, tx, script, ScriptGroupType::Type, MAX);
+     let o = ACTIVE.with(|slot| slot.take().unwrap());
+@@ -184,33 +193,19 @@
+     tx: &TransactionView,
+     script: &packed::Script,
+     exit: i8,
+-    capture: cellscript_artifact_checker::transcript::execution::Capture,
+-    request: &cellscript_ckb_adapter::signing::Request,
++    mut trace: cellscript_ckb_adapter::signing::cpc::PolicyTrace,
+ ) -> Result<Value> {
+-    use cellscript_artifact_checker::transcript::execution::Expected;
+-    use std::rc::Rc;
+-    let shared = Rc::new(RefCell::new(capture));
+-    let probe = shared.clone();
+-    let observation = cost_trace::with_root_observer(
++    cost_trace::with_root_observer(
+         Box::new(move |machine, pc| {
+             let registers: [u64; 32] = machine.registers().try_into().unwrap();
+-            probe.borrow_mut().step(pc, &registers, |address, target| {
++            trace.step(pc, &registers, |address, target| {
+                 let Ok(bytes) = machine.memory_mut().load_bytes(address, target.len() as u64) else {
+                     return false;
+                 };
+                 target.copy_from_slice(&bytes);
+                 true
+-            }).unwrap();
++            }).expect("bounded signing ABI");
+         }),
+         || inspect(ctx, tx, script, exit, &[]),
+-    )?;
+-    let review = Rc::into_inner(shared).context("live observer")?.into_inner().finish(
+-        tx.data().as_slice(),
+-        &[Expected::Packed { site: 0, transcript: &request.transcript }],
+-    )?;
+-    let [call] = review.calls.as_slice() else { anyhow::bail!("expected exactly one policy digest") };
+-    ensure!(call.descriptor == request.descriptor && call.digest == request.message.digest()?);
+-    ensure!(hex0x(&review.packed_hash) == observation["transaction"]);
+-    ensure!(hex0x(&call.digest) == observation["call"]["digest"]);
+-    Ok(observation)
++    )
+ }
+--- a/research/signing-stages/cpc/check.mjs
++++ b/research/signing-stages/cpc/check.mjs
+@@ -4,9 +4,8 @@
+ import { reviewRawTransactionSite, encodeEntryWitness, packedTranscriptDigest, reviewPackedTranscript, reviewSigningMessage, signingTranscripts } from './src/index.ts'
+
+ const load = file => JSON.parse(readFileSync(file, 'utf8'))
+-assert.equal(signingTranscripts.length, 1)
+-assert.equal(signingTranscripts[0].kind, 'packed')
+-assert.equal(signingTranscripts[0].entry, 'helper:policy_digest')
++assert.deepEqual(signingTranscripts.map(s => s.kind), ['packed','packed'])
++assert.deepEqual(signingTranscripts.map(s => s.entry), ['helper:blank_digest','helper:proof_digest'])
+ assert.deepEqual(signingTranscripts, load('cellscript-builder-manifest.json').signing_transcripts)
+ const vectors = load('../../vector.json')
+ assert.deepEqual(vectors.map(v => v.operation), [1, 2, 2, 2, 2])
+@@ -24,8 +23,9 @@
+   const omitted = reviewSigningMessage(tx, {...wallet, parts:[{span, frame:'raw'}]})
+   assert.notEqual(omitted.descriptor, commitment)
+   assert.notDeepEqual(omitted.message, message)
++  const site = Number(tx.readUInt32LE(span.offset + 24) !== 0)
+   const identity = Buffer.from(script, 'hex')
+-  assert.throws(() => reviewRawTransactionSite(0, tx, [], identity), /Expected a raw transaction operation/)
++  assert.throws(() => reviewRawTransactionSite(site, tx, [], identity), /Expected a raw transaction operation/)
+   const start = tx.readUInt32LE(4)
+   const end = tx.readUInt32LE(8)
+   assert.equal(start, 12)
+@@ -36,10 +36,14 @@
+     personalization: Buffer.from('cs-cpc-auth-v1'), prefix: identity,
+     spans: [{offset: start, length: end - start}], suffix: Buffer.alloc(0)
+   }
+-  const hash = () => '0x' + Buffer.from(packedTranscriptDigest(0, tx, input)).toString('hex')
++  const hash = () => '0x' + Buffer.from(packedTranscriptDigest(site, tx, input)).toString('hex')
+   assert.equal(hash(), digest)
+-  const review = reviewPackedTranscript(0, tx, input)
++  const review = reviewPackedTranscript(site, tx, input)
+   assert.equal(review.descriptorHash, descriptor)
++  // Digest equality cannot tell a signer which path actually ran.
++  const other = reviewPackedTranscript(site ^ 1, tx, input)
++  assert.notEqual(other.site.entry, review.site.entry)
++  assert.deepEqual({...other, site:review.site}, review)
+   assert.equal('0x' + review.digest, digest)
+   assert.deepEqual(review.reads, input.spans)
+   assert.deepEqual(review.excluded, [{offset: 0, length: start}, {offset: end, length: tx.length - end}])
+@@ -52,7 +56,7 @@
+   identity[0] ^= 1
+   assert.notEqual(hash(), digest)
+   identity[0] ^= 1
+-  const reject = changes => assert.throws(() => reviewPackedTranscript(0, tx, {...input, ...changes}), /typed hash operation/)
++  const reject = changes => assert.throws(() => reviewPackedTranscript(site, tx, {...input, ...changes}), /typed hash operation/)
+   reject({personalization:Buffer.concat([input.personalization,Buffer.of(0)])})
+   reject({prefix:identity.subarray(1)})
+   reject({suffix:Buffer.of(0)})
