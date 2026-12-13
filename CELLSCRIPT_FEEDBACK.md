@@ -1,5 +1,17 @@
 # CellScript feedback · Transaction Co-Build
 
+## High · Wallet review disappeared when the verifier owned the message
+
+At 995ca5b1a, generate a TypeScript builder for the [external approval](research/direct-approval/approval/).
+The driver can construct a direct request but the SDK omits
+`reviewSigningMessage` when the parent contains no packed hash operation.
+2150ee262 makes host review available independently. The SDK still
+omits the guest site list and site checks for this parent. The
+[direct](research/direct-approval/) and [DER](research/direct-approval/der/)
+replays reconstruct both wallet messages after growing a 21-byte extra
+to 84, 90 or 91 bytes. Keep the signer, algorithm and exact verifier
+binding in the application. A successful review alone grants no authority.
+
 ## High · Framing belongs to each read
 
 At 7a95f19b0 a packed signing request could not insert a u32 before

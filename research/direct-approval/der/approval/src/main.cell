@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+module cobuild::approval;
+
+// The pinned child reads the compressed key from output zero and the seal from witness two.
+error Approval { Denied = 23, }
+
+fn authenticate() -> u64 {
+    require ckb::trusted_spawn_wait_cell_dep_no_args(
+        2, Hash::from_bytes(b"\x6c\x5a\x65\x64\xec\x0f\x5c\x13\xfa\x95\x37\x70\x36\x7f\xd9\x54\x50\xf7\x32\xd0\x9a\x3d\xdc\x9f\x58\x0e\x60\xd1\x24\x24\x3a\xc1"),
+    ) else Approval::Denied;
+    return 0;
+}
+
+pub action verify(witness recipient: Hash, witness operation: u32) {
+    require recipient == ckb::current_script_hash();
+    let before = ckb::cell_count(source::group_input(0));
+    let after = ckb::cell_count(source::group_output(0));
+    if operation == 1 {
+        require before == 0;
+        require after == 1;
+        require ckb::cell_count(source::input(0)) == 2;
+        require witness::count() == 3;
+        require ckb::cell_has_type(source::output(0));
+        require ckb::cell_type_hash(source::output(0)) == recipient;
+        require authenticate() == 0;
+    } else {
+        // The holder can retire the receipt without the approver or co-signer.
+        require operation == 2;
+        require before == 1;
+        require after == 0;
+    }
+}

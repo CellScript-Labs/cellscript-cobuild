@@ -1,0 +1,162 @@
+--- a/research/signing-stages/src/main.rs
++++ b/research/signing-stages/src/main.rs
+@@ -33 +33 @@
+-const AUTH: &str = "0x36624f9a4e54fb6179f51bd1ec9fa2556a40046ef164ba6546b58298edaa37a0";
++const AUTH: &str = "0x6c5a6564ec0f5c13fa953770367fd95450f732d09a3ddc9f580e60d124243ac1";
+@@ -178,4 +178 @@
+-        owners = keys.iter().enumerate().map(|(i, key)| {
+-            let public = key.public_key(&Secp256k1::new());
+-            if i == 2 { public.x_only_public_key().0.serialize() } else { ckb_hash(&public.serialize()) }
+-        }).collect();
++        owners = keys.iter().map(|key| ckb_hash(&key.public_key(&Secp256k1::new()).serialize())).collect();
+@@ -185 +182 @@
+-            "genesis":GENESIS,"owners":owners,"deployment":deployment});
++            "public":hex0x(&keys[2].public_key(&Secp256k1::new()).serialize()),"genesis":GENESIS,"owners":owners,"deployment":deployment});
+@@ -192 +189 @@
+-    let ty = json!({"code_hash":ckb_hash_hex(&build.elf),"hash_type":"data2","args":hex0x(&owners[2])});
++    let ty = json!({"code_hash":ckb_hash_hex(&build.elf),"hash_type":"data2","args":archive["public"]});
+@@ -217 +214 @@
+-                "wrong approver" | "missing frame" | "prehash" => ("Outputs[0].Type", ckb_hash_hex(&build.elf)),
++                "wrong approver" | "missing frame" | "double hash" | "truncated" => ("Outputs[0].Type", ckb_hash_hex(&build.elf)),
+@@ -232,2 +229,4 @@
+-                } else if label == "prehash" {
+-                    archive["prehash"] = bad;
++                } else if label == "double hash" {
++                    archive["double hash"] = bad;
++                } else if label == "truncated" {
++                    archive["truncated"] = bad;
+--- a/research/signing-stages/src/session.rs
++++ b/research/signing-stages/src/session.rs
+@@ -6 +6 @@
+-use cellscript_ckb_adapter::signing::{Authority, Frame, Mode, Read, Response, Seal, Session, SigningMessage, Transcript, Writer};
++use cellscript_ckb_adapter::signing::{Authority, Frame, Mode, Read, Response, Seal, Session, Transcript, Writer};
+@@ -9 +9 @@
+-const DOMAIN: &[u8] = b"cs-direct-v1";
++const DOMAIN: &[u8] = b"cs-der-v1";
+@@ -11 +11 @@
+-fn direct(tx: &TransactionView) -> Vec<u8> {
++fn preimage(tx: &TransactionView) -> Vec<u8> {
+@@ -30 +30,8 @@
+-fn approve(bytes: &[u8], key: &SecretKey) -> Vec<u8> {
++fn width() -> Result<usize> {
++    let n = std::env::var("DER_WIDTH")?.parse()?;
++    ensure!(matches!(n, 70 | 71));
++    Ok(n)
++}
++
++// Select two concrete DER widths for this measurement fixture.
++fn approve(bytes: &[u8], key: &SecretKey) -> Result<Vec<u8>> {
+@@ -32 +39,11 @@
+-    secp.sign_schnorr_no_aux_rand(bytes, &key.keypair(&secp)).as_ref().to_vec()
++    let msg = Message::from_digest(ckb_hash(bytes));
++    let size = width()?;
++    for trial in 0u32..128 {
++        let mut extra = [0; 32];
++        extra[..4].copy_from_slice(&trial.to_le_bytes());
++        let signature = secp.sign_ecdsa_with_noncedata(&msg, key, &extra).serialize_der();
++        if signature.len() == size {
++            return Ok(signature.as_ref().to_vec());
++        }
++    }
++    bail!("no signature of the selected width")
+@@ -35,4 +52,5 @@
+-fn check_approval(bytes: &[u8], seal: &[u8], public: [u8; 32]) -> Result<()> {
+-    let key = secp256k1::XOnlyPublicKey::from_byte_array(&public)?;
+-    let sig = secp256k1::schnorr::Signature::from_slice(seal)?;
+-    Ok(Secp256k1::verification_only().verify_schnorr(&sig, bytes, &key)?)
++fn check_approval(bytes: &[u8], seal: &[u8], public: [u8; 33]) -> Result<()> {
++    let key = secp256k1::PublicKey::from_slice(&public)?;
++    let sig = secp256k1::ecdsa::Signature::from_der(seal)?;
++    ensure!(sig.serialize_der().as_ref() == seal);
++    Ok(Secp256k1::verification_only().verify_ecdsa(&Message::from_digest(ckb_hash(bytes)), &sig, &key)?)
+@@ -102,2 +120,2 @@
+-                ensure!(self.ty.args().raw_data().as_ref() == owner);
+-                ensure!(tx.data().as_slice().len() + 63 <= 4096);
++                ensure!(self.ty.args().raw_data().len() == 33 && ckb_hash(&self.ty.args().raw_data()) == owner);
++                ensure!(tx.data().as_slice().len() + 70 <= 4096);
+@@ -112 +130 @@
+-                        mode: Mode::Direct {},
++                        mode: Mode::Blake2b256 { personalization: b"ckb-default-hash".to_vec() },
+@@ -143 +161 @@
+-                seal: Seal { slot: i as u32, offset: 0, placeholder: if i == 2 { 1 } else { 65 }, minimum: if i == 2 { 64 } else { 65 }, maximum: if i == 2 { 64 } else { 65 } },
++                seal: Seal { slot: i as u32, offset: 0, placeholder: if i == 2 { 1 } else { 65 }, minimum: if i == 2 { 8 } else { 65 }, maximum: if i == 2 { 71 } else { 65 } },
+@@ -161,3 +179,3 @@
+-            let bytes = direct(tx);
+-            ensure!(r.request.message == SigningMessage::Direct { bytes: bytes.clone() });
+-            return check_approval(&bytes, &r.seal, self.participants[i]);
++            let bytes = preimage(tx);
++            ensure!(r.request.message.digest()? == ckb_hash(&bytes));
++            return check_approval(&bytes, &r.seal, self.ty.args().raw_data().as_ref().try_into()?);
+@@ -219,2 +237 @@
+-                    ensure!(request.message.digest().is_err());
+-                    ensure!(request.message == SigningMessage::Direct { bytes: direct(session.candidate()) });
++                    ensure!(request.message.digest()? == ckb_hash(&preimage(session.candidate())));
+@@ -225,2 +242,2 @@
+-                        ensure!(request.transcript.parts[0].span.length == 84);
+-                        ensure!(session.candidate().data().as_slice().len() == tx.data().as_slice().len() + 63);
++                        ensure!(request.transcript.parts[0].span.length as usize == 20 + width()?);
++                        ensure!(session.candidate().data().as_slice().len() == tx.data().as_slice().len() + width()? - 1);
+@@ -230,4 +247,2 @@
+-                    Source::Live(keys) => match &request.message {
+-                        SigningMessage::Direct { bytes } => approve(bytes, &keys[i]),
+-                        SigningMessage::Blake2b256 { digest } => sign(*digest, &keys[i]),
+-                    },
++                    Source::Live(keys) if i == 2 => approve(&preimage(session.candidate()), &keys[i])?,
++                    Source::Live(keys) => sign(request.message.digest()?, &keys[i]),
+@@ -236,0 +252,8 @@
++                if i == 2 {
++                    ensure!(response.seal.len() == width()?);
++                    for wrong in [7, 72] {
++                        let mut invalid = response.clone();
++                        invalid.seal.resize(wrong, 0);
++                        ensure!(session.submit(invalid).is_err());
++                    }
++                }
+@@ -279 +302 @@
+-                let sig = approve(&direct(signed), &keys[0]);
++                let sig = approve(&preimage(signed), &keys[0])?;
+@@ -293,2 +316,2 @@
+-        let owner = secp256k1::PublicKey::from_slice(&owner_public(signed)?)?.x_only_public_key().0.serialize();
+-        check_approval(&direct(signed), &lock(&wrong, 2)?, owner)?;
++        let owner = owner_public(signed)?;
++        check_approval(&preimage(signed), &lock(&wrong, 2)?, owner)?;
+@@ -301 +324 @@
+-        let bytes = direct(signed);
++        let bytes = preimage(signed);
+@@ -307 +330,2 @@
+-            ("prehash", "prehash", ckb_hash(&bytes).to_vec()),
++            ("double hash", "double hash", ckb_hash(&bytes).to_vec()),
++            ("truncated", "truncated", bytes.clone()),
+@@ -311 +335,5 @@
+-                    let mut changed = replace(signed, 2, approve(&alternate, &keys[2]))?;
++                    let mut sig = approve(&alternate, &keys[2])?;
++                    if label == "truncated" {
++                        sig.pop();
++                    }
++                    let mut changed = replace(signed, 2, sig)?;
+@@ -319 +347,6 @@
+-            check_approval(&alternate, &lock(&candidate, 2)?, key)?;
++            if label == "truncated" {
++                let original = lock(signed, 2)?;
++                ensure!(lock(&candidate, 2)?.as_ref() == &original[..original.len() - 1]);
++            } else {
++                check_approval(&alternate, &lock(&candidate, 2)?, key)?;
++            }
+--- a/research/signing-stages/replay.sh
++++ b/research/signing-stages/replay.sh
+@@ -62,0 +63,5 @@
++    case $id in
++        a) export DER_WIDTH=70 ;;
++        b) export DER_WIDTH=71 ;;
++        *) exit 2 ;;
++    esac
+@@ -122 +127 @@
+-    assert.equal(Object.keys(r.controls.mint).length, 7)
++    assert.equal(Object.keys(r.controls.mint).length, 8)
+@@ -126 +131,2 @@
+-    assert.equal(r.controls.mint.prehash.exit, 23)
++    assert.equal(r.controls.mint['double hash'].exit, 23)
++    assert.equal(r.controls.mint.truncated.exit, 23)
+@@ -141 +147 @@
+-  console.log('Two deployments, four transactions and sixteen rejected controls verified.')
++  console.log('Two deployments, four transactions and eighteen rejected controls verified.')

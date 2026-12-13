@@ -1,0 +1,20 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "cobuild-approval"
+version = "0.1.0"
+source_hash = "ac84b8c28ea6b4a9953550489c9ecb49dc77cd350208045f06651fa4b5ec2fda"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:224eb3f7f5587b8d52b8c32179e505b2f2ded793b22eff8da77f30292e80b752"
+
+[dependencies]
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"

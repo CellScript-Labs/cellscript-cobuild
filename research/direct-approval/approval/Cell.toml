@@ -1,0 +1,29 @@
+[package]
+name = "cobuild-approval"
+version = "0.1.0"
+edition = "2027"
+cellscript_version = "=0.33.0-alpha.2"
+entry = "src/main.cell"
+
+[dependencies]
+
+[build]
+target = "riscv64-elf"
+target_profile = "ckb"
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"
+
+[[deploy.ckb.trusted_external_verifiers]]
+schema = "cellscript-trusted-external-verifier-v1"
+name = "approval-auth"
+scope = "helper:authenticate"
+operation = "spawn-wait"
+adapter = "no-args-v1"
+code_hash = "36624f9a4e54fb6179f51bd1ec9fa2556a40046ef164ba6546b58298edaa37a0"
+hash_type = "data"
+source_identity = "Local direct-verifier 0.1.0 with locked k256 0.13.4"
+applicability = "BIP340 signature over the framed raw transaction under cs-direct-v1"
+trust_basis = "The caller checks the child data hash and requires a successful wait and zero exit"
+guarantees = ["Delegate direct message verification to the pinned child and reject a failed approval"]

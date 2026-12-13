@@ -1,0 +1,254 @@
+--- a/research/signing-stages/src/main.rs
++++ b/research/signing-stages/src/main.rs
+@@ -33 +33 @@
+-const AUTH: &str = "0x24cbc0576afd0bb1e73871363d4724d5a09f428c16090a0f2cb71de6a4221372";
++const AUTH: &str = "0x36624f9a4e54fb6179f51bd1ec9fa2556a40046ef164ba6546b58298edaa37a0";
+@@ -100 +100 @@
+-                .lock(Some(Bytes::from(vec![0; 65])).pack())
++                .lock(Some(Bytes::from(vec![0; if i == 2 { 1 } else { 65 }])).pack())
+@@ -178 +178,4 @@
+-        owners = keys.iter().map(|key| ckb_hash(&key.public_key(&Secp256k1::new()).serialize())).collect();
++        owners = keys.iter().enumerate().map(|(i, key)| {
++            let public = key.public_key(&Secp256k1::new());
++            if i == 2 { public.x_only_public_key().0.serialize() } else { ckb_hash(&public.serialize()) }
++        }).collect();
+@@ -189 +192 @@
+-    let ty = json!({"code_hash":ckb_hash_hex(&build.elf),"hash_type":"data2","args":hex0x(&[&owners[2][..20],&[0;12]].concat())});
++    let ty = json!({"code_hash":ckb_hash_hex(&build.elf),"hash_type":"data2","args":hex0x(&owners[2])});
+@@ -208 +211 @@
+-                "length":signed.data().raw().as_slice().len(),"digest":logs[0]["digests"][0],
++                "reviews":logs[0]["reviews"],"length":signed.data().raw().as_slice().len(),
+@@ -214 +217 @@
+-                "wrong approver" => ("Outputs[0].Type", ckb_hash_hex(&build.elf)),
++                "wrong approver" | "missing frame" | "prehash" => ("Outputs[0].Type", ckb_hash_hex(&build.elf)),
+@@ -226,0 +230,4 @@
++                } else if label == "missing frame" {
++                    archive["missing_frame"] = bad;
++                } else if label == "prehash" {
++                    archive["prehash"] = bad;
+--- a/research/signing-stages/src/session.rs
++++ b/research/signing-stages/src/session.rs
+@@ -4 +4 @@
+-use cellscript_artifact_checker::transcript::{PackedTranscript, Span};
++use cellscript_artifact_checker::transcript::Span;
+@@ -6 +6 @@
+-use cellscript_ckb_adapter::signing::{Authority, Response, Seal, Session, Writer};
++use cellscript_ckb_adapter::signing::{Authority, Frame, Mode, Read, Response, Seal, Session, SigningMessage, Transcript, Writer};
+@@ -9 +9,31 @@
+-const DOMAIN: &[u8] = b"cs-approval-v1";
++const DOMAIN: &[u8] = b"cs-direct-v1";
++
++fn direct(tx: &TransactionView) -> Vec<u8> {
++    let raw = tx.data().raw();
++    let bytes = raw.as_slice();
++    let mut out = DOMAIN.to_vec();
++    out.extend_from_slice(&4u32.to_le_bytes());
++    out.extend_from_slice(&bytes[..4]);
++    out.extend_from_slice(&0u64.to_le_bytes());
++    out.extend_from_slice(&((bytes.len() - 4) as u64).to_le_bytes());
++    out.extend_from_slice(&bytes[4..]);
++    out.push(b'!');
++    out
++}
++
++fn owner_public(tx: &TransactionView) -> Result<[u8; 33]> {
++    let seal = lock(tx, 0)?;
++    let sig = RecoverableSignature::from_compact(&seal[..64], RecoveryId::try_from(i32::from(seal[64]))?)?;
++    Ok(Secp256k1::new().recover_ecdsa(&Message::from_digest(message(tx, 0)?), &sig)?.serialize())
++}
++
++fn approve(bytes: &[u8], key: &SecretKey) -> Vec<u8> {
++    let secp = Secp256k1::new();
++    secp.sign_schnorr_no_aux_rand(bytes, &key.keypair(&secp)).as_ref().to_vec()
++}
++
++fn check_approval(bytes: &[u8], seal: &[u8], public: [u8; 32]) -> Result<()> {
++    let key = secp256k1::XOnlyPublicKey::from_byte_array(&public)?;
++    let sig = secp256k1::schnorr::Signature::from_slice(seal)?;
++    Ok(Secp256k1::verification_only().verify_schnorr(&sig, bytes, &key)?)
++}
+@@ -25,7 +55 @@
+-    if i == 2 {
+-        let mut digest = [0; 32];
+-        let mut hash = blake2b_ref::Blake2bBuilder::new(32).personal(DOMAIN).build();
+-        hash.update(tx.data().raw().as_slice());
+-        hash.finalize(&mut digest);
+-        return Ok(digest);
+-    }
++    ensure!(i < 2);
+@@ -78 +102,5 @@
+-                ensure!(self.ty.args().raw_data()[..20] == owner[..20]);
++                ensure!(self.ty.args().raw_data().as_ref() == owner);
++                ensure!(tx.data().as_slice().len() + 63 <= 4096);
++                let dep = tx.cell_deps().get(2).context("direct verifier")?;
++                let (_, code) = self.ctx.get_cell(&dep.out_point()).context("live verifier")?;
++                ensure!(ckb_hash_hex(&code) == AUTH);
+@@ -83,5 +111,9 @@
+-                    PackedTranscript {
+-                        personalization: DOMAIN.to_vec(),
+-                        prefix: vec![],
+-                        suffix: vec![],
+-                        spans: vec![Span { offset: 12, length: tx.data().raw().as_slice().len().try_into()? }],
++                    Transcript {
++                        mode: Mode::Direct {},
++                        prefix: DOMAIN.to_vec(),
++                        suffix: vec![b'!'],
++                        reads: vec![
++                            Read::Packed { span: Span { offset: 12, length: 4 }, frame: Frame::U32Le },
++                            Read::Packed { span: Span { offset: 16, length: 0 }, frame: Frame::U64Le },
++                            Read::Packed { span: Span { offset: 16, length: (tx.data().raw().as_slice().len() - 4).try_into()? }, frame: Frame::U64Le },
++                        ],
+@@ -94,2 +126,2 @@
+-                let mut prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat();
+-                let mut spans = vec![];
++                let prefix = [tx.hash().as_slice(), &(first.len() as u64).to_le_bytes(), &first].concat();
++                let mut reads = vec![];
+@@ -98,3 +130,2 @@
+-                    ensure!(extra.len() == 85 && tx.data().as_slice().ends_with(&extra));
+-                    prefix.extend_from_slice(&85u64.to_le_bytes());
+-                    spans.push(Span { offset: (tx.data().as_slice().len() - 85).try_into()?, length: 85 });
++                    ensure!(extra.len() == 21 && tx.data().as_slice().ends_with(&extra));
++                    reads.push(Read::Witness { slot: 2, frame: Frame::U64Le });
+@@ -102 +133 @@
+-                (prev.lock(), SECP, PackedTranscript { personalization: b"ckb-default-hash".to_vec(), prefix, spans, suffix: vec![] })
++                (prev.lock(), SECP, Transcript { mode: Mode::Blake2b256 { personalization: b"ckb-default-hash".to_vec() }, prefix, reads, suffix: vec![] })
+@@ -112 +143 @@
+-                seal: Seal { slot: i as u32, offset: 0, placeholder: 65, minimum: 65, maximum: 65 },
++                seal: Seal { slot: i as u32, offset: 0, placeholder: if i == 2 { 1 } else { 65 }, minimum: if i == 2 { 64 } else { 65 }, maximum: if i == 2 { 64 } else { 65 } },
+@@ -128,0 +160,5 @@
++        if i == 2 {
++            let bytes = direct(tx);
++            ensure!(r.request.message == SigningMessage::Direct { bytes: bytes.clone() });
++            return check_approval(&bytes, &r.seal, self.participants[i]);
++        }
+@@ -130 +166 @@
+-        ensure!(expected == r.request.digest && recovered(expected, &r.seal)? == self.participants[i]);
++        ensure!(expected == r.request.message.digest()? && recovered(expected, &r.seal)? == self.participants[i]);
+@@ -182 +218,11 @@
+-                ensure!(message(session.candidate(), i)? == request.digest);
++                if i == 2 {
++                    ensure!(request.message.digest().is_err());
++                    ensure!(request.message == SigningMessage::Direct { bytes: direct(session.candidate()) });
++                } else {
++                    ensure!(message(session.candidate(), i)? == request.message.digest()?);
++                    if owners.len() == 3 {
++                        ensure!(request.predecessors.len() == 1 && request.predecessors[0].0 == 2);
++                        ensure!(request.transcript.parts[0].span.length == 84);
++                        ensure!(session.candidate().data().as_slice().len() == tx.data().as_slice().len() + 63);
++                    }
++                }
+@@ -184 +230,4 @@
+-                    Source::Live(keys) => sign(request.digest, &keys[i]),
++                    Source::Live(keys) => match &request.message {
++                        SigningMessage::Direct { bytes } => approve(bytes, &keys[i]),
++                        SigningMessage::Blake2b256 { digest } => sign(*digest, &keys[i]),
++                    },
+@@ -206 +255,7 @@
+-        logs.push(json!({"mode":prep.artifact_assurance,"waves":waves,"digests":session.responses().iter().map(|r|hex0x(&r.request.digest)).collect::<Vec<_>>()}));
++        let mut reviews = Vec::new();
++        for response in session.responses() {
++            let req = &response.request;
++            reviews.push(json!({"writer":req.writer, "input":req.transcript, "message":req.message,
++                "descriptor":req.descriptor}));
++        }
++        logs.push(json!({"mode":prep.artifact_assurance,"waves":waves,"reviews":reviews}));
+@@ -213 +268 @@
+-    ensure!(logs.len() == 2);
++    ensure!(logs.len() == 2 && logs[0]["reviews"] == logs[1]["reviews"]);
+@@ -224 +279 @@
+-                let sig = sign(message(signed, 2)?, &keys[0]);
++                let sig = approve(&direct(signed), &keys[0]);
+@@ -238 +293,2 @@
+-        ensure!(recovered(message(&wrong, 2)?, &lock(&wrong, 2)?)? == recovered(message(signed, 0)?, &lock(signed, 0)?)?);
++        let owner = secp256k1::PublicKey::from_slice(&owner_public(signed)?)?.x_only_public_key().0.serialize();
++        check_approval(&direct(signed), &lock(&wrong, 2)?, owner)?;
+@@ -241,0 +298,33 @@
++
++        // The right key approves a different encoding. Sign both wallets
++        // afresh over its actual bytes so that only the Type can reject it.
++        let bytes = direct(signed);
++        let mut skipped = bytes.clone();
++        skipped.drain(DOMAIN.len() + 8..DOMAIN.len() + 16);
++        let key = signed.outputs().get(0).unwrap().type_().to_opt().unwrap().args().raw_data().as_ref().try_into()?;
++        for (label, field, alternate) in [
++            ("missing frame", "missing_frame", skipped),
++            ("prehash", "prehash", ckb_hash(&bytes).to_vec()),
++        ] {
++            let candidate = match source {
++                Source::Live(keys) => {
++                    let mut changed = replace(signed, 2, approve(&alternate, &keys[2]))?;
++                    for i in 0..2 {
++                        changed = replace(&changed, i, sign(message(&changed, i)?, &keys[i]))?;
++                    }
++                    changed
++                }
++                Source::Saved(_) => view(&archive[field])?,
++            };
++            check_approval(&alternate, &lock(&candidate, 2)?, key)?;
++            ensure!(check_approval(&bytes, &lock(&candidate, 2)?, key).is_err());
++            let mut restored = candidate.clone();
++            for i in 0..3 {
++                if i < 2 {
++                    ensure!(recovered(message(&candidate, i)?, &lock(&candidate, i)?)? == recovered(message(signed, i)?, &lock(signed, i)?)?);
++                }
++                restored = replace(&restored, i, lock(signed, i)?.to_vec())?;
++            }
++            ensure!(restored.data().as_slice() == signed.data().as_slice());
++            tests.push((label, candidate));
++        }
+--- a/research/signing-stages/src/bundle.rs
++++ b/research/signing-stages/src/bundle.rs
+@@ -53 +53 @@
+-        ensure!(module.metadata().runtime.signing_transcripts.len() == 1);
++        ensure!(module.metadata().runtime.signing_transcripts.is_empty());
+@@ -179 +179,13 @@
+-            preparations.push((protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?, ev));
++            let prep = protocol_bundle_ready_to_sign_evidence(tx, &ev, &resolved, &deps)?;
++            let (admitted, mode, other) = match prep.artifact_assurance {
++                "compiled-source" => (&dev.bundle_hash, "developer", "architect"),
++                "independent" => (&arch.bundle_hash, "architect", "developer"),
++                _ => bail!("unexpected assurance mode"),
++            };
++            let manifest = |name| fs::read(self.dir.join(format!("{name}-sdk/cellscript-builder-manifest.json")));
++            let bytes = manifest(mode)?;
++            ensure!(prep.signing_sites(admitted, "receipt", &manifest(other)?).is_err());
++            ensure!(prep.signing_sites(admitted, "other", &bytes).is_err());
++            // The verifier owns this message. There is no guest hash operation.
++            ensure!(prep.signing_sites(admitted, "receipt", &bytes).is_err());
++            preparations.push((prep, ev));
+--- a/research/signing-stages/src/groups.rs
++++ b/research/signing-stages/src/groups.rs
+@@ -34 +33,0 @@
+-            #[cfg(feature = "cpc")]
+@@ -43 +41,0 @@
+-        #[cfg(feature = "cpc")]
+--- a/research/signing-stages/replay.sh
++++ b/research/signing-stages/replay.sh
+@@ -58 +57,0 @@
+-extract fiber "${FIBER_REPO:-https://github.com/nervosnetwork/fiber-scripts.git}" "$(cat "$lab/fiber.rev")"
+@@ -60 +59 @@
+-export CARGO_TARGET_DIR="$work/cargo" AUTH_BIN="$temp/auth"
++export CARGO_TARGET_DIR="$work/cargo"
+@@ -122 +121,21 @@
+-  console.log('Two independent deployments, four transactions and twelve rejected controls verified.')
++  for(const r of records){
++    assert.equal(Object.keys(r.controls.mint).length, 7)
++    assert.equal(Object.keys(r.controls.burn).length, 1)
++    assert.equal(r.controls.mint['missing frame'].location, 'Outputs[0].Type')
++    assert.equal(r.controls.mint['missing frame'].exit, 23)
++    assert.equal(r.controls.mint.prehash.exit, 23)
++    for(const group of [...r.groups.mint, ...r.groups.burn]) {
++      const vm = group.images.reduce((sum, img) => sum + img.instruction_cycles + img.synchronous_syscall_cycles, 0)
++      assert.equal(vm + group.scheduler_and_loading_cycles, group.cycles)
++    }
++    assert.equal(r.controls.mint['wrong approver'].exit, 23)
++    for (const tx of [r.mint,r.burn]) {
++      assert.equal(tx.sessions.length,2)
++      const [dev, arch] = tx.sessions
++      assert.equal(dev.mode,'compiled-source')
++      assert.equal(arch.mode,'independent')
++      assert.deepEqual(dev.reviews, arch.reviews)
++      assert.deepEqual(dev.waves, tx === r.mint ? [[2],[0,1]] : [[0]])
++    }
++  }
++  console.log('Two deployments, four transactions and sixteen rejected controls verified.')
