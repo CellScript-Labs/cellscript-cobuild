@@ -26,3 +26,11 @@ The four Type columns give CKB-VM cycles per group. Stack and touched guest byte
 All Type groups touched 28,672 guest bytes. Sharing the count saves 40 ELF bytes and eight cycles per group against duplicating it in both actions. Relative to inline code, the shared helper costs 88 ELF bytes, 256 stack bytes and 62 or 78 cycles per group. ProofPlan counts describe record volume. A lower count alone gives no assurance about verification strength.
 
 Each of the [shared](shared/policy.json) and [outside](outside/policy.json) receipts records five controls. Omitting either record returns 25. Re-signing either wrong length returns 5. Changing the last material byte after signing returns −31 in the Lock. Moving the count changes its order relative to the size guard. The sample leaves priority for simultaneous malformed inputs open. This fixture demonstrates the native policy mechanism with a wallet Lock. The [Co-Build Lock experiment](../../stream/) has separate coverage.
+
+## Independent wire vectors for 0.40
+
+Run [the byte comparison](wire.mjs) with `node research/mixed-bundle/policy/retained/wire.mjs` from the repository root. It checks twelve signed transactions across the initial and repeat inline archives and the two helper variants. No generated SDK or compiler is loaded.
+
+The expected bytes fix the two magic strings, the little-endian length argument, the two action tags and all record and wrapper offsets. The comparator uses the measured full Type script hashes and the existing wallet signature. Both hash orderings occur. The VM replay separately checks signatures and executes the script groups.
+
+These vectors cover this policy's one-holder layout and its standard 65-byte wallet field. They impose no common wallet format, proof placement or seal size on other protocols. Formal ABI approval remains open.

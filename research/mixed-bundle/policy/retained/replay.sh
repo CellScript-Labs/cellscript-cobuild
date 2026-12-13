@@ -6,6 +6,7 @@ root=$PWD
 lab=research/mixed-bundle/policy
 trial="$root/$lab/retained"
 pin=$(cat "$trial/compiler.rev")
+node "$trial/wire.mjs"
 ./scripts/prepare.sh
 if [[ ${1:-} == --fresh ]]; then
   ./scripts/prepare.sh --node
