@@ -41,7 +41,19 @@ for (const id of ['a', 'b']) {
   const signed = read(id + '-signed')
   assert.equal(receipt.compiler, revision)
   assert.equal(receipt.verifier, verifier)
-  reviewNode(receipt, read(id + '-layouts'), read(id + '-node'))
+  const layouts = read(id + '-layouts')
+  reviewNode(receipt, layouts, read(id + '-node'))
+  assert.equal(layouts.flatMap(row => row.parallel.delayed).length, 30)
+  for (const { parallel, step, mode } of layouts) {
+    const policy = receipt[step].sessions.find(row => row.mode === mode)
+    assert.equal(parallel.delayed.length, policy.members.length - 1)
+    for (const [index, probe] of parallel.delayed.entries()) {
+      assert.equal(probe.writer, index)
+      assert.equal(probe.exit, 48)
+      assert.deepEqual(probe.waits, [...Array(index).fill(0), 1])
+      assert.match(probe.transaction, /^0x[0-9a-f]{64}$/)
+    }
+  }
   assert.equal(events.length, 98)
   assert.equal(events.length, calls.length)
   let probes = 0

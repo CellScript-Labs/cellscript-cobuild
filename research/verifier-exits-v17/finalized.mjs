@@ -210,6 +210,30 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
   assert.equal(parallel.commitment, domain(checkpoint.profile, parallel.checkpoint))
   const order = [...policies].reverse()
   const reversed = order.map(writer => checkpoint.approvals.find(a => a.writer === writer))
+  assert.equal(parallel.delayed.length, n - 1)
+  const delayed = parallel.delayed.map((row, writer) => {
+    assert.equal(row.writer, writer)
+    const approvals = reversed.filter(a => a.writer !== writer)
+    for (const a of approvals) accepted.set(a.writer, Buffer.from(a.seal, 'hex'))
+    check(row.progress, row.placements)
+    assert.equal(row.commitment, domain(checkpoint.profile, row.checkpoint))
+    assert.deepEqual(JSON.parse(row.checkpoint), { ...initial, approvals, candidate: row.progress.candidate })
+    const { transaction, children: calls, exit } = row.observed
+    assert.equal(exit, 48)
+    assert.equal(calls.length, writer + 1)
+    assert.deepEqual(calls.slice(0, writer), children.slice(0, writer))
+    const framed = children[writer].algorithm === 0
+    const zero = Buffer.alloc(framed ? 104 : 96)
+    assert.deepEqual(calls[writer], {
+      ...children[writer], status: 1, proof_bytes: zero.length, proof_hash: hash(zero)
+    })
+    accepted.set(writer, framed ? Buffer.concat([word(zero.length), zero]) : zero)
+    const probe = candidate(before, receipt.approvals, accepted)
+    assert.equal(transaction, hash(probe))
+    assert.deepEqual(Buffer.from(read('private-status-' + transaction).packed, 'hex'), probe)
+    accepted.clear()
+    return { writer, transaction, exit, waits: calls.map(child => child.status) }
+  })
   for (const { writer, seal } of reversed) accepted.set(writer, Buffer.from(seal, 'hex'))
   check(parallel.partial, parallel.partial_placements)
   assert.deepEqual(partial, { ...initial, approvals: reversed, candidate: parallel.partial.candidate })
@@ -232,13 +256,15 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
       assert.deepEqual(position[key], receipt.approvals[writer][key])
     }
   }
-  return { order, controls, before_wallet: partial.candidate }
+  return { order, controls, delayed, before_wallet: partial.candidate }
 }
 
 assert.equal(records.length, 22)
 assert.equal(walletProgress.length, 100)
 assert.equal(signed.length, records.length)
-await reviewStatuses(dir, run, read('events'), unpack, hex)
+const delayed = records.flatMap(({ step, mode, parallel }) =>
+  parallel.delayed.map(({ writer, observed }) => ({ ...observed, step, mode, writer })))
+await reviewStatuses(dir, run, read('events'), delayed, unpack, hex)
 const layouts = []
 for (const item of records) {
   const { mode, step, lane } = item

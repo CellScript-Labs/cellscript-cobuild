@@ -8,12 +8,13 @@ import { pathToFileURL } from 'node:url'
 
 const signature = { module: 'cobuild::cryptographic_policy', declaration: 'PolicyError', variant: 'Signature', exit: 48 }
 
-export async function reviewStatuses (dir, run, events, unpack, hex) {
+export async function reviewStatuses (dir, run, events, delayed, unpack, hex) {
   const program = readFileSync(process.env.AUTH_BIN)
   const rows = []
   const controls = new Set()
   assert.equal(events.length, 98)
-  for (const { transaction, step, mode, writer, children, verifier, exit } of events) {
+  assert.equal(delayed.length, 30)
+  for (const { transaction, step, mode, writer, children, verifier, exit } of [...events, ...delayed]) {
     const sdk = { 'compiled-source': 'developer-sdk', independent: 'architect-sdk' }[mode]
     const { boundedWitness, reviewStatusVerifier, reviewSigningMessage, failureCandidatesForExit } =
       await import(pathToFileURL(join(dir, 'bundle', sdk, 'src/index.ts')))
@@ -103,5 +104,6 @@ export async function reviewStatuses (dir, run, events, unpack, hex) {
     rows.push({ transaction, step, mode, writer, verifier, exit, lock: log.lock, table: locks[1].table, calls })
   }
   assert.deepEqual([...controls].sort(), ['compiled-source', 'independent'])
-  writeFileSync(join(dir, 'status.json'), JSON.stringify(rows, null, 2) + '\n')
+  // Delayed probes are reported separately under layouts[].parallel.delayed.
+  writeFileSync(join(dir, 'status.json'), JSON.stringify(rows.slice(0, events.length), null, 2) + '\n')
 }

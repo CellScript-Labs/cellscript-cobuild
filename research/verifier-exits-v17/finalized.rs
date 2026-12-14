@@ -46,7 +46,31 @@ impl Review<'_> {
         *invalid[n - 1].seal.last_mut().context("empty policy proof")? ^= 1;
         reject("invalid-final-proof", invalid)?;
 
-        live.submit_parallel(batch)?;
+        live.submit_parallel(batch.clone())?;
+        // Delay each writer with at least one later response. Resume using
+        // only the new checkpoint and review the first unresolved member.
+        let mut delayed = Vec::new();
+        for writer in 0..n - 1 {
+            let mut replies = batch.clone();
+            let missing = replies.remove(n - 1 - writer);
+            ensure!(missing.request.writer == writer);
+            let mut waiting = start()?;
+            waiting.submit_parallel(replies)?;
+            let saved = waiting.checkpoint()?;
+            let mut restored = start()?.resume(&saved.bytes, &saved.commitment)?;
+            ensure!(restored.ready()?.as_slice() == std::slice::from_ref(&missing.request));
+            let state = restored.schedule()?;
+            ensure!(state == waiting.schedule()?);
+            let observed = self.review_delayed(&restored, &missing.request)?;
+            ensure!(restored.checkpoint()? == saved && restored.schedule()? == state);
+            restored.submit(missing)?;
+            ensure!(restored.ready()?.as_slice() == std::slice::from_ref(&wallet.request));
+            ensure!(restored.candidate().data().as_slice() == live.candidate().data().as_slice());
+            delayed.push(json!({
+                "writer":writer, "observed":observed, "progress":state.progress, "placements":state.placements,
+                "checkpoint":String::from_utf8(saved.bytes)?, "commitment":saved.commitment
+            }));
+        }
         let checkpoint = live.checkpoint()?;
         let mut resumed = start()?.resume(&checkpoint.bytes, &checkpoint.commitment)?;
         ensure!(resumed.responses() == live.responses());
@@ -60,6 +84,7 @@ impl Review<'_> {
         let evidence = json!({
             "initial": String::from_utf8(initial.bytes)?,
             "refused": refused,
+            "delayed": delayed,
             "checkpoint": String::from_utf8(checkpoint.bytes)?,
             "commitment": checkpoint.commitment,
             "partial": partial,
@@ -90,7 +115,8 @@ impl Review<'_> {
         }
         ensure!(replay.schedule()? == session.schedule()?);
         let (parallel, comparison) = self.parallel(&cells, session.responses())?;
-        let requests = session.responses().iter().map(|r| serde_json::to_string(&r.request)).collect::<serde_json::Result<Vec<_>>>()?;
+        let requests =
+            session.responses().iter().map(|r| serde_json::to_string(&r.request)).collect::<serde_json::Result<Vec<_>>>()?;
         let signed = session.finish()?;
         let receipt = signed.receipt();
         ensure!(parallel.receipt() == receipt);
