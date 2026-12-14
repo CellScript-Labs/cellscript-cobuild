@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 30700a57](https://github.com/CellScript-Labs/CellScript/commit/30700a578d09c31854c42b02ff7005ad75a3be10).
+acceptance criteria for [CellScript 1780e462](https://github.com/CellScript-Labs/CellScript/commit/1780e462dbb4af866cf8b2dd5aae8b5534296b00).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -31,6 +31,31 @@ The [dispatch patch](observer.patch) records accepted observations in
 the same order as the signing reviews. The historical compiler, guest
 and receipts remain pinned in their original directories.
 
+## Reconcile the final transaction
+
+The [session recorder](finalized.rs) keeps the v8 final checkpoint and
+application receipt in the temporary run directory. Forward submission
+and restoration after reversed policy approvals must produce the same
+receipt. The extension case takes a fresh complete checkpoint after
+the two remaining signatures. The earlier partial checkpoint stays in
+the extension comparison.
+
+The [independent comparison](finalized.mjs) reads the CKB transaction
+and both WitnessArgs tables from the packed bytes. It derives the
+wallet and policy ranges from the Lock fields, algorithm encodings and
+the measured child inputs. It compares every position to the receipt,
+including the four-byte ECDSA framing removed before dispatch. It also
+recomputes the request, checkpoint, receipt and transaction commitments
+with the generated SDK. A wallet must depend on exactly the policy seals
+stored in its transaction. All lanes for each operation must agree on the
+signed bytes and ranges in both assurance modes.
+
+Only the final byte ranges, seal hashes and signed
+transaction commitments are exported in the two layout files. Keep
+private checkpoints and direct messages local. The receipt expresses the
+application's verification. The VM observations and node results are
+checked separately.
+
 ## Run
 
 Use the [wallet prerequisites](../wallet-v17/README.md#reproduction),
@@ -44,7 +69,7 @@ Git clone containing [the driver revision](driver.rev).
 
 After successful completion keep the directory printed as `New evidence in`.
 To replay the same signed transactions, pass its path as the third argument
-in place of `--fresh`. The repeat compares the two event files byte for
+in place of `--fresh`. The repeat compares both event and layout files byte for
 byte alongside the existing receipt checks. Both runs also compare guest
 images, stack usage, syscall counts, refusal locations and signing paths
 against the previous wallet study. These checks apply to the pinned

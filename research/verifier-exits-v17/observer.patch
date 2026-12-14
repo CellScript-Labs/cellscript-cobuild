@@ -67,3 +67,27 @@
 -    )
 -}
 +include!("events.rs");
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -17,2 +17,3 @@
+ mod generated;
++mod finalized;
+ mod preflight;
+@@ -430,4 +431,7 @@
+         self.signed(&restored, lane)?;
+-        let result = restored.finish()?;
+-        ensure!(result.data().as_slice() == live.finish()?.data().as_slice());
++        let signed = self.finalize(restored, lane)?;
++        let forward = live.finish()?;
++        ensure!(signed.receipt() == forward.receipt());
++        let result = signed.into_transaction();
++        ensure!(result.data().as_slice() == forward.transaction().data().as_slice());
+         let first = &plan.writers[0];
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -97,3 +97,4 @@
+         self.signed(&extended, "extended")?;
+-        ensure!(expected.data().as_slice() == extended.finish()?.data().as_slice());
++        let signed = self.finalize(extended, "extended")?;
++        ensure!(expected.data().as_slice() == signed.transaction().data().as_slice());
+         Ok(())
