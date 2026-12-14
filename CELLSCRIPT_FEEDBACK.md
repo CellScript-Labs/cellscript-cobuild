@@ -479,3 +479,21 @@ other two changes reject. Each assurance mode matched ten signed Rust
 sessions and rejected 128 invalid inputs. Keep the trusted decoder,
 verifier admission and independent authorization in the wallet. A
 well-formed policy message alone cannot approve a change.
+
+## High · Check returned proofs before asking the Lock owner to sign
+
+The [transition reader](research/policy-sdk/) at 8c3d4cfb0 recovered the
+members and their messages. The wallet still had to store the association
+between a request and its reply, encode variable proofs, resize both
+Molecule tables and derive a new Lock digest. In the rotation, enlarging
+the fourth reservation changes every request ID while preserving the
+members' message. Trusting the message alone loses the proposal binding.
+
+At [ec56887a5](research/wallet-signing/compiler.rev), run the
+[wallet trial](research/wallet-signing/) in both assurance modes. Restart
+the caller after each dispatch. Submit the original IDs in the enlarged
+proposal, then corrupt each proof separately. Both checks must fail.
+The host can transfer three valid proofs only after the Rust extension
+check and explicit reassociation with fresh requests. The fourth member
+and the Lock owner sign in that order. A wallet must still authenticate
+the spent Cell, authorize the transition and implement proof verification.

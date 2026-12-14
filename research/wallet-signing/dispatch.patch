@@ -1,0 +1,16 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -16,2 +16,3 @@
+ mod extension;
++mod generated;
+ mod preflight;
+@@ -226,2 +227,3 @@
+         self.before_dispatch(live, &request, lane)?;
++        self.wallet_stage(live, Some(&request), lane)?;
+         let i = request.writer;
+--- a/research/signing-stages/src/cpc/preflight.rs
++++ b/research/signing-stages/src/cpc/preflight.rs
+@@ -128,2 +128,3 @@
+     pub(super) fn signed(&self, session: &Session<'_, Review<'_>>, lane: &str) -> Result<()> {
++        self.wallet_stage(session, None, lane)?;
+         let mut observed = Value::Null;

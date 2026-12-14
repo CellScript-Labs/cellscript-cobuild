@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Collecting CPC proofs in a wallet](research/wallet-signing/) · Two generated SDKs independently reconstructed 152 signing requests and checked 44 assemblies of ten local transactions.
+
 [Wallet review of CPC policies](research/policy-sdk/) · Two local deployments with ten signed transactions, 22 approval ranges and 44 node refusals.
 
 [CPC Lock reservations](research/explicit-fields/) · Reconstruct both rotations with explicit signing fields and check the wallet and member intervals.
