@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { reviewNode } from './node.mjs'
 
 const read = name => JSON.parse(readFileSync(join(process.argv[2], name + '.json')))
 const verifier = '0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3'
@@ -38,6 +39,7 @@ for (const id of ['a', 'b']) {
   const signed = read(id + '-signed')
   assert.equal(receipt.compiler, revision)
   assert.equal(receipt.verifier, verifier)
+  reviewNode(receipt, read(id + '-layouts'), read(id + '-node'))
   assert.equal(events.length, 98)
   assert.equal(events.length, calls.length)
   let probes = 0

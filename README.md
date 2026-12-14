@@ -2,7 +2,7 @@
 
 [Signed replay on 0.40](research/checked-v17/) covers 7 entries and 178 proof records in each admission mode. Both modes passed 70 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
-[CPC verifier process review](research/verifier-exits-v17/) checks each member's load, exit and final seal placement against the signing receipt. Replay is pending.
+[CPC verifier process review](research/verifier-exits-v17/) covers each member's load, exit and final seal placement, then checks pool admission for every signing path and one submission per operation. Replay is pending.
 
 [CPC on 0.40](research/wallet-v17/) · Two new deployments checked ten signed transitions, 44 node refusals and the transfer of three approvals during key rotation.
 

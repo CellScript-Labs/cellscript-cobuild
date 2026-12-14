@@ -3,23 +3,25 @@
 @@ -49 +49 @@
 -git apply --whitespace=error-all --unidiff-zero "$prior/watch.patch"
 +git apply --whitespace=error-all --unidiff-zero --exclude=target/stages/cellscript/tests/support/cost_trace.rs "$prior/watch.patch"
-@@ -59 +59,4 @@
+@@ -59 +59,5 @@
 -cp "$CPC_SIGNING/generated.rs" "$src/src/cpc/"
 +cp "$CPC_SIGNING/generated.rs" "$src/src/cpc/"
 +git apply --whitespace=error-all "$CPC_EVENTS/observer.patch"
 +cp "$CPC_EVENTS/events.rs" "$src/src/groups/"
-+cp "$CPC_EVENTS/finalized.rs" "$src/src/cpc/"
-@@ -77 +80,2 @@
++cp "$CPC_EVENTS"/{finalized,node}.rs "$src/src/cpc/"
++git apply --unidiff-zero --whitespace=error-all "$CPC_EVENTS/node.patch"
+@@ -77 +81,2 @@
 -        cmp "$RUN_DIR/execution.json" "$lab/$id-execution.json"
 +        cmp "$RUN_DIR/execution.json" "$lab/$id-execution.json"
 +        cmp "$RUN_DIR/events.json" "$CPC_ARCHIVE/$id-events.json"
-@@ -95 +99,3 @@
+@@ -95 +100,3 @@
 -    node "$CPC_SIGNING/check.mjs" "$RUN_DIR" "$CPC_STAGE_DIR/$id-stages.json" "$CPC_STAGE_DIR/$id-resize.json"
 +    node "$CPC_SIGNING/check.mjs" "$RUN_DIR" "$CPC_STAGE_DIR/$id-stages.json" "$CPC_STAGE_DIR/$id-resize.json"
 +    node --experimental-strip-types "$CPC_EVENTS/finalized.mjs" "$RUN_DIR"
 +    if [[ $fresh != --fresh ]]; then cmp "$RUN_DIR/layouts.json" "$CPC_ARCHIVE/$id-layouts.json"; fi
-@@ -118 +124,3 @@
+@@ -118 +125,4 @@
 -        cp "$tmp/$id/execution.json" "$evidence/$id-execution.json"
 +        cp "$tmp/$id/execution.json" "$evidence/$id-execution.json"
 +        cp "$tmp/$id/events.json" "$evidence/$id-events.json"
 +        cp "$tmp/$id/layouts.json" "$evidence/$id-layouts.json"
++        cp "$tmp/$id/node.json" "$evidence/$id-node.json"

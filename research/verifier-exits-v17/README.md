@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 1780e462](https://github.com/CellScript-Labs/CellScript/commit/1780e462dbb4af866cf8b2dd5aae8b5534296b00).
+acceptance criteria for [CellScript 056cebeb](https://github.com/CellScript-Labs/CellScript/commit/056cebeb450330bbeab826345054690deb669671).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -55,6 +55,29 @@ transaction commitments are exported in the two layout files. Keep
 private checkpoints and direct messages local. The receipt expresses the
 application's verification. The VM observations and node results are
 checked separately.
+
+## Node admission and confirmation
+
+On a fresh integration chain, the [node driver](node.rs) retains all
+22 finalized transactions per deployment until the corresponding operation
+reaches the submission stage. It checks the serialized transaction against
+the original driver and requests an estimate and pool admission for every
+reservation in both assurance modes. Each operation has four observations.
+Rotation has two more for extension. All observations for the same bytes
+must agree on the estimate, the separate pool cycle count and the zero fee.
+
+Only the independent full reservation is submitted, once per operation.
+The [submission hook](node.patch) retains the original dry run, block
+generation, witness comparison, live output and consumed input checks.
+The adapter reads the complete committed transaction twice and observes
+one confirmation. Its inclusion block, number and transaction index must
+match the original driver. This records a bounded observation on a local
+node. It makes no finality claim.
+
+The [node comparison](node.mjs) joins the two saved node files to the
+independently decoded layouts and the five committed operations per
+deployment. Offline replay checks the saved observations. It cannot
+observe a new pool result or confirmation.
 
 ## Run
 

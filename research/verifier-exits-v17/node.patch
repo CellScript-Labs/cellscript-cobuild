@@ -1,0 +1,54 @@
+--- a/research/signing-stages/src/cpc.rs
++++ b/research/signing-stages/src/cpc.rs
+@@ -18 +18,2 @@
+-mod finalized;
++mod finalized;
++mod node;
+@@ -330 +331 @@
+-    fn execute(&self, source: &Source, stale: &mut Option<Response>) -> Result<(TransactionView, Value, Value)> {
++    fn execute(&self, source: &Source, stale: &mut Option<Response>) -> Result<(cellscript_ckb_adapter::signing::Finalized, Value, Value)> {
+@@ -434 +435 @@
+-        let result = signed.into_transaction();
++        let result = signed.transaction().clone();
+@@ -446 +447 @@
+-        Ok((result, log, review))
++        Ok((signed, log, review))
+@@ -508 +509,2 @@
+-        let mut signed: Option<TransactionView> = None;
++        let mut signed: Option<TransactionView> = None;
++        let mut admissions = Vec::new();
+@@ -528 +530,4 @@
+-                let (candidate, log, check) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
++                let (finished, log, check) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
++                let candidate = finished.transaction().clone();
++                let lane = if placeholders == WIDTHS[step] { "full" } else { "compact" };
++                admissions.push((lane, finished, (*materialization).clone()));
+@@ -534 +539,2 @@
+-                    review.check_extension(&parent, &ty, &source, &candidate)?;
++                    let extended = review.check_extension(&parent, &ty, &source, &candidate)?;
++                    admissions.push(("extended", extended, (*materialization).clone()));
+@@ -561 +567 @@
+-            archive[name] = commit(net, &exact, name)?;
++            archive[name] = node::commit_sessions(net, &exact, name, &admissions)?;
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -7 +7 @@
+-    pub(super) fn check_extension(&self, parent: &Value, ty: &Value, source: &Source, expected: &TransactionView) -> Result<()> {
++    pub(super) fn check_extension(&self, parent: &Value, ty: &Value, source: &Source, expected: &TransactionView) -> Result<cellscript_ckb_adapter::signing::Finalized> {
+@@ -99,2 +99,2 @@
+-        ensure!(expected.data().as_slice() == signed.transaction().data().as_slice());
+-        Ok(())
++        ensure!(expected.data().as_slice() == signed.transaction().data().as_slice());
++        Ok(signed)
+--- a/node/src/chain.rs
++++ b/node/src/chain.rs
+@@ -12 +12,5 @@
+-pub(super) fn commit(net: &CkbDevnet, tx: &Value, label: &str) -> Result<Value> {
++pub(super) fn commit(net: &CkbDevnet, tx: &Value, label: &str) -> Result<Value> {
++    commit_with(net, tx, label, || net.rpc("send_transaction", vec![tx.clone()]))
++}
++
++pub(super) fn commit_with(net: &CkbDevnet, tx: &Value, label: &str, send: impl FnOnce() -> Result<Value>) -> Result<Value> {
+@@ -16 +20 @@
+-    let hash = net.rpc("send_transaction", vec![tx.clone()]).with_context(|| format!("submit {label}"))?;
++    let hash = send().with_context(|| format!("submit {label}"))?;
