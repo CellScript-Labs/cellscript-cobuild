@@ -2,6 +2,7 @@
 // Included in groups::watch::status. Observe the caller before each
 // instruction, including the first instruction after a scheduler return.
 use cellscript::verifier_status::{ProcessEvent, StatusOutcome, review_status_verifier};
+use cellscript::witness_payload::{WitnessBytesOwner, WitnessBytesViewType, bounded_witness};
 use ckb_vm::registers::A7;
 
 const SPAWN: u64 = 2601;
@@ -93,12 +94,32 @@ impl Monitor {
         ensure!(!exits.is_empty() && self.waited.as_slice() == exits, "WAIT differs from child exit stream");
         let root = PathBuf::from(std::env::var("RUN_DIR")?);
         let metadata = serde_json::from_slice(&fs::read(root.join("bundle/metadata.json"))?)?;
+        let witnesses = tx.witnesses().into_iter().map(|w| w.raw_data()).collect::<Vec<_>>();
+        let view = WitnessBytesViewType { owner: WitnessBytesOwner::Lock, maximum: 2 * (4 + 104 + 96) };
+        let field = bounded_witness(&witnesses, 1, view).map_err(|error| anyhow::anyhow!("{}", error.name()))?;
+        ensure!(field.offset == 20 && field.offset + field.bytes.len() == witnesses[field.slot].len());
+        ensure!(field.bytes == crate::session::lock(tx, field.slot)?.as_ref());
+        let mut cursor = 0;
         let mut reviews = vec![];
         let mut expected = 0;
         for ((vm, argv), &(pid, child_exit)) in self.loaded.into_iter().zip(exits) {
             ensure!(vm == pid && expected == 0, "wrong process or dispatch after rejection");
             let parts = argv.iter().map(hex::decode).collect::<std::result::Result<Vec<_>, _>>()?;
-            let inputs = parts.iter().map(Vec::as_slice).collect::<Vec<_>>();
+            let [algorithm, sent, digest, key] = parts.as_slice() else { bail!("unexpected CPC argument count") };
+            let width = match algorithm.as_slice() {
+                [0] => {
+                    let prefix = field.bytes.get(cursor..cursor + 4).context("missing ECDSA length")?;
+                    cursor += 4;
+                    let size = u32::from_le_bytes(prefix.try_into()?) as usize;
+                    ensure!((41..=104).contains(&size));
+                    size
+                }
+                [7] => 96,
+                _ => bail!("unknown CPC algorithm"),
+            };
+            let proof = field.bytes.get(cursor..cursor + width).context("short CPC proof")?;
+            ensure!(sent.as_slice() == proof);
+            let inputs = [algorithm.as_slice(), proof, digest.as_slice(), key.as_slice()];
             let review = review_status_verifier(&metadata, "cpc-auth", &self.program, &inputs, ProcessEvent::Waited { child_exit })?;
             ensure!(review.argv == argv);
             match review.outcome {
@@ -106,14 +127,19 @@ impl Monitor {
                 StatusOutcome::ChildRejection { child_exit: 1, parent_exit: 48, protocol: Some(_) } => expected = 48,
                 _ => bail!("unexpected CPC verifier outcome"),
             }
-            reviews.push(json!({"pid":pid, "wait":child_exit, "review":review}));
+            reviews.push(json!({"pid":pid, "wait":child_exit, "review":review, "witness_offset":field.offset + cursor}));
+            cursor += width;
         }
         ensure!(exit == expected);
+        ensure!(exit != 0 || cursor == field.bytes.len());
         let packed = tx.data();
         let hash = ckb_hash_hex(packed.as_slice());
         ensure!(result["transaction"] == hash);
         let file = root.join(format!("private-status-{hash}.json"));
-        let bytes = serde_json::to_vec(&json!({"packed":hex::encode(packed.as_slice()),"reviews":reviews}))?;
+        let bytes = serde_json::to_vec(&json!({
+            "packed":hex::encode(packed.as_slice()),"reviews":reviews,
+            "lock":{"slot":field.slot,"offset":field.offset,"length":field.bytes.len()}
+        }))?;
         if file.exists() {
             ensure!(fs::read(file)? == bytes, "different verifier trace for identical transaction");
         } else {

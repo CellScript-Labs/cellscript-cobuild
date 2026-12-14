@@ -15,7 +15,7 @@ export async function reviewStatuses (dir, run, events, unpack, hex) {
   assert.equal(events.length, 98)
   for (const { transaction, step, mode, writer, children, verifier, exit } of events) {
     const sdk = { 'compiled-source': 'developer-sdk', independent: 'architect-sdk' }[mode]
-    const { reviewStatusVerifier, reviewSigningMessage, failureCandidatesForExit } =
+    const { boundedWitness, reviewStatusVerifier, reviewSigningMessage, failureCandidatesForExit } =
       await import(pathToFileURL(join(dir, 'bundle', sdk, 'src/index.ts')))
     assert.deepEqual(failureCandidatesForExit(48).protocol, signature)
     const digest = (bytes, domain = 'ckb-default-hash', prefix = []) => Buffer.from(reviewSigningMessage(bytes, {
@@ -28,13 +28,20 @@ export async function reviewStatuses (dir, run, events, unpack, hex) {
     const packed = Buffer.from(log.packed, 'hex')
     assert.equal(hex(digest(packed)), transaction)
     const { raw, locks } = unpack(packed)
+    const witnesses = locks.map(row => row.witness)
+    const field = boundedWitness(witnesses, 1, { owner: 'lock', maximum: 2 * (4 + 104 + 96) })
+    assert.equal(field.ok, true)
+    assert.deepEqual({ slot: field.slot, offset: field.offset, length: field.bytes.length }, log.lock)
+    assert.equal(locks[1].table + field.offset, locks[1].offset)
+    assert.equal(field.offset + field.bytes.length, witnesses[1].length)
+    assert.deepEqual(Buffer.from(field.bytes), locks[1].bytes)
     const message = digest(raw, 'cs-cpc-auth-v1', [...Buffer.from(policy.policy.slice(2), 'hex')])
     assert.equal(hex(message), policy.digest)
     assert.equal(log.reviews.length, children.length)
     assert.ok(children.length > 0 && children.length <= policy.members.length)
     const calls = []
     let cursor = 0
-    const lock = locks[1].bytes
+    const lock = Buffer.from(field.bytes)
     for (const [index, child] of children.entries()) {
       const { algorithm, key, verifier: image } = policy.members[index]
       assert.ok(algorithm === 0 || algorithm === 7)
@@ -53,6 +60,8 @@ export async function reviewStatuses (dir, run, events, unpack, hex) {
       assert.equal(hex(digest(proof)), child.proof_hash)
       const parts = [Uint8Array.of(algorithm), proof, message, Buffer.from(key.slice(2, 42), 'hex')]
       const observed = log.reviews[index]
+      assert.equal(observed.witness_offset, field.offset + cursor)
+      assert.equal(locks[1].table + observed.witness_offset, locks[1].offset + cursor)
       assert.equal(observed.pid, child.id)
       assert.equal(observed.wait, child.status)
       const event = { kind: 'waited', child_exit: child.status }
@@ -91,7 +100,7 @@ export async function reviewStatuses (dir, run, events, unpack, hex) {
       assert.equal(exit, 48)
       assert.equal(children.length, writer + 1)
     }
-    rows.push({ transaction, step, mode, writer, verifier, exit, calls })
+    rows.push({ transaction, step, mode, writer, verifier, exit, lock: log.lock, table: locks[1].table, calls })
   }
   assert.deepEqual([...controls].sort(), ['compiled-source', 'independent'])
   writeFileSync(join(dir, 'status.json'), JSON.stringify(rows, null, 2) + '\n')

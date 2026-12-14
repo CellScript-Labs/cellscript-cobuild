@@ -52,20 +52,27 @@ for (const id of ['a', 'b']) {
     const parent = status[index]
     for (const key of ['transaction', 'mode', 'step', 'writer', 'exit', 'verifier']) assert.equal(parent[key], event[key])
     assert.equal(parent.calls.length, event.children.length)
-    let next
+    assert.ok(Number.isSafeInteger(parent.table) && parent.table > 0)
+    assert.equal(parent.lock.slot, 1)
+    assert.equal(parent.lock.offset, 20)
+    assert.ok(Number.isSafeInteger(parent.lock.length) && parent.lock.length > 0 && parent.lock.length <= 408)
+    let next = parent.table + parent.lock.offset
+    const end = next + parent.lock.length
     for (const [i, child] of event.children.entries()) {
       const checked = parent.calls[i]
       assert.equal(checked.pid, child.id)
       assert.equal(checked.wait, child.status)
       assert.deepEqual(checked.argv_bytes, [2, 2 * child.proof_bytes, 64, 40])
       assert.ok(Number.isSafeInteger(checked.proof_offset) && checked.proof_offset > 0)
-      if (i) assert.equal(checked.proof_offset, next + (child.algorithm === 0 ? 4 : 0))
+      assert.equal(checked.proof_offset, next + (child.algorithm === 0 ? 4 : 0))
       next = checked.proof_offset + child.proof_bytes
+      assert.ok(next <= end)
       assert.deepEqual(checked.outcome, child.status === 0 ? { kind: 'resumed' } : {
         kind: 'child-rejection', child_exit: 1, parent_exit: 48,
         protocol: { module: 'cobuild::cryptographic_policy', declaration: 'PolicyError', variant: 'Signature', exit: 48 }
       })
     }
+    if (event.exit === 0) assert.equal(next, end)
     for (const key of ['mode', 'step', 'writer', 'transaction', 'exit']) assert.equal(event[key], call[key])
     assert.equal(event.verifier, verifier)
     const committed = final[event.step]

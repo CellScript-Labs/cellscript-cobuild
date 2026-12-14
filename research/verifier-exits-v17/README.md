@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 2eb82d63](https://github.com/CellScript-Labs/CellScript/commit/2eb82d63b0e94ea59790f4f1842694b1411f2875).
+acceptance criteria for [CellScript abdcfcf1](https://github.com/CellScript-Labs/CellScript/commit/abdcfcf1d2957e16a12666caa4028e13a5375bd9).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -29,6 +29,13 @@ review. Synthetic SPAWN and WAIT failures must retain exit 1. These
 controls exercise the SDK, not a failed node syscall. The archived
 status files contain byte positions, widths, process IDs and outcomes.
 Raw argument logs and preflight transactions stay in the temporary run.
+
+Both SDKs resolve the Lock in physical witness one with a maximum
+payload of 408 bytes. The independent table decoder and the packed
+CKB reader check the same selection. Every proof must begin at the
+same position relative to its witness and to the full transaction.
+Successful approval consumes the entire Lock. A rejected preflight
+can leave later reservations unread.
 
 The [comparison](check.mjs) expects 76 preflight reviews and 22 signed
 reviews on each of two local deployments. Both SDK modes cover compact

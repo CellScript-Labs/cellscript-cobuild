@@ -42,7 +42,8 @@ function unpack (tx) {
     const offset = table + 20
     assert.ok(offset <= input && input <= output && output <= end)
     assert.equal(word(table + 16), input - offset)
-    return { offset, bytes: tx.subarray(offset, input), input: tx.subarray(input, output), output: tx.subarray(output, end) }
+    return { table, witness: tx.subarray(table, end), offset, bytes: tx.subarray(offset, input),
+      input: tx.subarray(input, output), output: tx.subarray(output, end) }
   })
   return { raw: tx.subarray(12, vector), locks }
 }
