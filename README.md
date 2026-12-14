@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Two owners on 0.40](research/mixed-signing-v17/) review the same native burn before either signs. Both SDKs check the messages. A fresh Rust process restores separate sessions and matches the committed bytes.
+
 [Signed replay on 0.40](research/checked-v17/) covers 7 entries and 178 proof records in each admission mode. Both modes passed 70 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
 [CPC verifier process review](research/verifier-exits-v17/) covers each member's load, exit and final seal placement, then checks pool admission for every signing path and one submission per operation. Replay is pending.
