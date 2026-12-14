@@ -1,10 +1,18 @@
 # Widths and field order in the CPC Type
 
-**Execution pending.** The [candidate](policy.cell) uses Authoring v17
-on [CellScript 91a19252](https://github.com/CellScript-Labs/CellScript/commit/91a192527c58bc60a1a98ba3fb1fe741e07b6456).
+**Byte comparison passed.** The [candidate](policy.cell) uses Authoring v17
+on [CellScript 1cc0aca7](https://github.com/CellScript-Labs/CellScript/commit/1cc0aca72963cfc32ae3f50d6d7341f0986e9873).
 It shares the [control](../branch-review/policy/src/main.cell) package
 manifest, verifier identity, two signing sites and rotation policy. The
 original deployment and receipts belong to the control.
+
+Both source forms produced the same 24,448 bytes in compiled and
+independent modes. The ELF SHA-256 was
+`6a586df76d0b49a973587195a8cf16a86ae2990aeb1254c5a50a2a78ba82af5a`.
+The driver checks the compiler pin and the [receipt archive](../verifier-exits-v17/receipts.sha256),
+then compares that digest and byte count with the main Type image at all
+five operations on both recorded deployments. This ties the measured
+program to the wire reader without attributing a new deployment to it.
 
 ## What to compare
 

@@ -38,4 +38,26 @@ for mode in compiled independent; do
     cmp "$work/control-$mode.elf" "$work/typed-$mode.elf"
 done
 cmp "$work/typed-compiled.elf" "$work/typed-independent.elf"
+receipts="$repo/research/verifier-exits-v17"
+cmp "$lab/compiler.rev" "$receipts/compiler.rev"
+(cd "$receipts" && sha256sum --check --quiet receipts.sha256)
+node --input-type=module - "$work/typed-independent.elf" "$revision" "$receipts" <<'JS'
+import { strict as assert } from 'node:assert'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+
+const [file, revision, receipts] = process.argv.slice(2)
+const elf = readFileSync(file)
+const digest = createHash('sha256').update(elf).digest('hex')
+for (const deployment of ['a', 'b']) {
+  const report = JSON.parse(readFileSync(receipts + '/' + deployment + '.json', 'utf8'))
+  assert.equal(report.compiler, revision)
+  for (const step of ['initialize', 'exercise', 'rotate', 'hybrid', 'migrate']) {
+    const image = report[step].groups[1].images[0]
+    assert.equal(image.sha256, digest, deployment + '/' + step)
+    assert.equal(image.elf_bytes, elf.length)
+  }
+}
+console.log('Matched ten recorded CPC Type images at SHA-256 ' + digest)
+JS
 printf 'Identical CPC guest bytes for control %s and the wire reader on compiler %s.\n' "$control" "$revision"
