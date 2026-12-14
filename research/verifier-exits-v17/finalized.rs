@@ -6,11 +6,7 @@ use cellscript_ckb_adapter::signing::Finalized;
 impl Review<'_> {
     // Use the same signatures as the serial path. Policy writers can answer
     // together. The standard wallet covers their actual packed values.
-    fn parallel(
-        &self,
-        cells: &[ProtocolBundleLiveCellObservation],
-        responses: &[Response],
-    ) -> Result<(Finalized, Value)> {
+    fn parallel(&self, cells: &[ProtocolBundleLiveCellObservation], responses: &[Response]) -> Result<(Finalized, Value)> {
         let start = || Session::with_inputs(self, self.prep, self.unsigned, cells, self.writers()?);
         let mut live = start()?;
         let (wallet, policy) = responses.split_last().context("wallet response")?;
@@ -27,7 +23,10 @@ impl Review<'_> {
             let restored = live.checkpoint()?;
             ensure!(restored == initial && live.responses().is_empty());
             ensure!(live.candidate().data().as_slice() == self.unsigned.data().as_slice());
-            refused.push(json!({"control": control, "checkpoint": restored.commitment, "progress": live.progress()?}));
+            let state = live.schedule()?;
+            refused.push(json!({
+                "control":control, "checkpoint":restored.commitment, "progress":state.progress, "placements":state.placements
+            }));
             Ok(())
         };
         let mut early = batch.clone();
@@ -53,16 +52,21 @@ impl Review<'_> {
         ensure!(resumed.responses() == live.responses());
         let pending = resumed.ready()?;
         ensure!(pending.as_slice() == std::slice::from_ref(&wallet.request));
-        let partial = resumed.progress()?;
+        let state = resumed.schedule()?;
+        ensure!(state == live.schedule()?);
+        let (partial, partial_placements) = (state.progress, state.placements);
         resumed.submit_parallel(vec![wallet.clone()])?;
+        let complete = resumed.schedule()?;
         let evidence = json!({
             "initial": String::from_utf8(initial.bytes)?,
             "refused": refused,
             "checkpoint": String::from_utf8(checkpoint.bytes)?,
             "commitment": checkpoint.commitment,
             "partial": partial,
+            "partial_placements": partial_placements,
             "wallet_request": wallet.request.commitment()?,
-            "complete": resumed.progress()?,
+            "complete": complete.progress,
+            "complete_placements": complete.placements,
         });
         Ok((resumed.finish()?, evidence))
     }
@@ -77,17 +81,16 @@ impl Review<'_> {
         let mut replay = Session::with_inputs(self, self.prep, self.unsigned, &cells, self.writers()?)?;
         let schedule = serde_json::to_value(replay.schedule()?)?;
         let mut progress = Vec::new();
+        let mut placements = Vec::new();
         for response in session.responses() {
             replay.submit(response.clone())?;
-            progress.push(replay.progress()?);
+            let current = replay.schedule()?;
+            progress.push(current.progress);
+            placements.push(current.placements);
         }
         ensure!(replay.schedule()? == session.schedule()?);
         let (parallel, comparison) = self.parallel(&cells, session.responses())?;
-        let requests = session
-            .responses()
-            .iter()
-            .map(|r| serde_json::to_string(&r.request))
-            .collect::<serde_json::Result<Vec<_>>>()?;
+        let requests = session.responses().iter().map(|r| serde_json::to_string(&r.request)).collect::<serde_json::Result<Vec<_>>>()?;
         let signed = session.finish()?;
         let receipt = signed.receipt();
         ensure!(parallel.receipt() == receipt);
@@ -102,7 +105,7 @@ impl Review<'_> {
                 "step":STEPS[self.step], "lane":lane, "mode":self.prep.artifact_assurance,
                 "packed":hex::encode(signed.transaction().data().as_slice()),
                 "unsigned":hex::encode(self.unsigned.data().as_slice()),
-                "schedule":schedule, "progress":progress, "parallel":comparison,
+                "schedule":schedule, "progress":progress, "placements":placements, "parallel":comparison,
                 "requests":requests, "checkpoint":String::from_utf8(checkpoint.bytes)?,
                 "checkpoint_commitment":checkpoint.commitment,
                 "receipt":serde_json::to_string(receipt)?, "commitment":receipt.commitment()?,

@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript abdcfcf1](https://github.com/CellScript-Labs/CellScript/commit/abdcfcf1d2957e16a12666caa4028e13a5375bd9).
+acceptance criteria for [CellScript a8b7bd41](https://github.com/CellScript-Labs/CellScript/commit/a8b7bd41a3151f34bc8a024e0df49af8811d49c4).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -71,6 +71,16 @@ members can sign in parallel. The wallet waits for all of them. Its
 message size interval includes the two u64 length words, a zeroed head
 and an extra witness carrying 45–108 bytes per framed ECDSA proof or
 96 bytes per fixed proof. The original reservations can have other widths.
+
+The native and generated schedules must agree on every original
+reservation, its unsigned packed offset, its current offset in the Lock
+and the candidate, the encoded width and the hash of any accepted seal.
+The comparison reconstructs the unsigned and current WitnessArgs tables
+separately. A framed proof starts four bytes after its seal begins.
+After checkpoint replay, the last positions must also match the receipt.
+The same checks apply after a refused batch and a successful batch in
+reverse order. The public wallet rows keep only the unsigned offset,
+current offset and encoded width of each seal alongside the candidate hash.
 
 The [wallet comparison](schedule.patch) also checks the generated
 TypeScript schedule against Rust at 98 signing stages and two reservation

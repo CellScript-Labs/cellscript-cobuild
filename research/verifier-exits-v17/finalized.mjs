@@ -76,15 +76,40 @@ function candidate (before, approvals, accepted) {
   return table([before.raw, table(witnesses)])
 }
 
-function expectedProgress (before, approvals, accepted, hash) {
+function expectedState (before, approvals, accepted, hash) {
   const wallet = approvals.length - 1
-  return {
-    candidate: hash(candidate(before, approvals, accepted)),
+  const original = unpack(candidate(before, approvals, new Map()))
+  const packed = candidate(before, approvals, accepted)
+  const current = unpack(packed)
+  const initial = [0, 0]
+  const cursor = [0, 0]
+  const placements = approvals.map(({ writer, reservation }, index) => {
+    assert.equal(writer, index)
+    const { slot, placeholder } = reservation
+    assert.equal(slot, writer === wallet ? 0 : 1)
+    assert.equal(reservation.offset, initial[slot])
+    const unsigned = original.locks[slot].offset + initial[slot]
+    const start = cursor[slot]
+    const offset = current.locks[slot].offset + start
+    const seal = accepted.get(writer)
+    const bytes = seal ?? Buffer.alloc(placeholder)
+    assert.deepEqual(packed.subarray(offset, offset + bytes.length), bytes)
+    initial[slot] += placeholder
+    cursor[slot] += bytes.length
+    return {
+      writer, reservation, unsigned_packed_offset: unsigned, payload_offset: start,
+      packed_offset: offset, length: bytes.length, seal_hash: seal ? hash(seal) : null
+    }
+  })
+  assert.deepEqual(cursor, current.locks.map(lock => lock.bytes.length))
+  const progress = {
+    candidate: hash(packed),
     stage: accepted.size === 0 ? 'unsigned'
       : accepted.size === approvals.length ? 'awaiting-final-verification' : 'partially-authorized',
     writers: approvals.map((_, i) => accepted.has(i) ? 'accepted'
       : i === wallet && accepted.size < wallet ? 'waiting' : 'ready')
   }
+  return { progress, placements }
 }
 
 // Dispatch follows the forward signing order, even if the checkpoint
@@ -116,19 +141,23 @@ function reviewWallet (item, receipt, checkpoint, before, hash) {
       const accepted = new Map(checkpoint.approvals
         .filter(a => a.writer < count).map(a => [a.writer, Buffer.from(a.seal, 'hex')]))
       assert.equal(accepted.size, count)
-      assert.deepEqual(row.progress, expectedProgress(before, approvals, accepted, hash))
-      return { lane, writer: row.writer, resize: row.resize, candidate: row.progress.candidate }
+      const state = expectedState(before, approvals, accepted, hash)
+      assert.deepEqual(row.progress, state.progress)
+      assert.deepEqual(row.placements, state.placements)
+      const ranges = row.placements.map(p => [p.unsigned_packed_offset, p.packed_offset, p.length])
+      return { lane, writer: row.writer, resize: row.resize, candidate: row.progress.candidate, ranges }
     })
   })
 }
 
 function reviewSchedule (item, receipt, checkpoint, before, children, hash, domain) {
-  const { schedule, progress } = item
+  const { schedule, progress, placements } = item
   const n = children.length
   assert.equal(schedule.profile, 'cellscript-signing-session-v9')
   assert.equal(schedule.writers.length, n + 1)
   assert.equal(schedule.steps.length, n + 1)
   assert.equal(progress.length, n + 1)
+  assert.equal(placements.length, progress.length)
   const policies = children.map((_, i) => i)
   const widths = children.map(({ algorithm }) => {
     assert.ok([0, 7].includes(algorithm))
@@ -155,10 +184,12 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
     })
   }
   const accepted = new Map()
-  const check = state => assert.deepEqual(state, {
-    session: receipt.session, ...expectedProgress(before, receipt.approvals, accepted, hash)
-  })
-  check(schedule.progress)
+  const check = (state, positions) => {
+    const expected = expectedState(before, receipt.approvals, accepted, hash)
+    assert.deepEqual(state, { session: receipt.session, ...expected.progress })
+    assert.deepEqual(positions, expected.placements)
+  }
+  check(schedule.progress, schedule.placements)
   // Reconstruct the empty and policy-only checkpoints without relying on
   // the delivery order of the sequential signing run.
   const { parallel } = item
@@ -173,28 +204,33 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
   assert.deepEqual(parallel.refused.map(row => row.control), controls)
   for (const row of parallel.refused) {
     assert.equal(row.checkpoint, domain(initial.profile, parallel.initial))
-    check(row.progress)
+    check(row.progress, row.placements)
   }
   const partial = JSON.parse(parallel.checkpoint)
   assert.equal(parallel.commitment, domain(checkpoint.profile, parallel.checkpoint))
   const order = [...policies].reverse()
   const reversed = order.map(writer => checkpoint.approvals.find(a => a.writer === writer))
   for (const { writer, seal } of reversed) accepted.set(writer, Buffer.from(seal, 'hex'))
-  check(parallel.partial)
+  check(parallel.partial, parallel.partial_placements)
   assert.deepEqual(partial, { ...initial, approvals: reversed, candidate: parallel.partial.candidate })
   assert.deepEqual(parallel.partial, progress[n - 1])
   const wallet = checkpoint.approvals.at(-1)
   assert.equal(wallet.writer, n)
   assert.equal(parallel.wallet_request, wallet.request)
   accepted.set(n, Buffer.from(wallet.seal, 'hex'))
-  check(parallel.complete)
+  check(parallel.complete, parallel.complete_placements)
   assert.deepEqual(parallel.complete, progress[n])
   accepted.clear()
   for (const [i, { writer, seal }] of checkpoint.approvals.entries()) {
     const prior = i === 0 ? schedule.progress : progress[i - 1]
     assert.equal(prior.writers[writer], 'ready')
     accepted.set(writer, Buffer.from(seal, 'hex'))
-    check(progress[i])
+    check(progress[i], placements[i])
+  }
+  for (const [writer, position] of placements[n].entries()) {
+    for (const key of ['writer', 'reservation', 'payload_offset', 'packed_offset', 'length', 'seal_hash']) {
+      assert.deepEqual(position[key], receipt.approvals[writer][key])
+    }
   }
   return { order, controls, before_wallet: partial.candidate }
 }
