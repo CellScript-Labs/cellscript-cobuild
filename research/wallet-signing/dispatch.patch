@@ -14,3 +14,11 @@
      pub(super) fn signed(&self, session: &Session<'_, Review<'_>>, lane: &str) -> Result<()> {
 +        self.wallet_stage(session, None, lane)?;
          let mut observed = Value::Null;
+--- a/research/signing-stages/src/cpc/extension.rs
++++ b/research/signing-stages/src/cpc/extension.rs
+@@ -65,2 +65,5 @@
+         // digest is unchanged. Reissue that request before asking the wallet.
++        old.wallet_event(&restored, None, "partial", Some(json!({
++            "widths": self.placeholders, "unsigned": hex0x(self.unsigned.data().as_slice()), "plan": plan,
++        })))?;
+         let last = restored.responses()[3].clone();

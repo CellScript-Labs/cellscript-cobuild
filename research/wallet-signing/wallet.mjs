@@ -82,56 +82,99 @@ assert.deepEqual(start.review.members,row.members)
 const journal = lane => join(process.env.RUN_DIR, 'requests-' + [mode,row.step,lane].join('-') + '.json')
 const file = journal(row.lane)
 const issued = existsSync(file) ? JSON.parse(readFileSync(file)) : []
-const transferred = row.lane === 'extended'
-const imports = transferred ? JSON.parse(readFileSync(journal('partial'))) : []
-if (transferred) {
-  // The Rust extension plan has checked the single permitted reservation
-  // change. Only writers 0..2 are transferred under that explicit decision.
+if (row.resize) {
   assert.equal(row.step,'rotate')
-  assert.deepEqual(widths,[108,96,108,96])
-  assert.equal(imports.length,4)
-  for (let i=0;i<4;i++) {
-    const old = imports[i], next = start.pending[i]
-    assert.notEqual(old.id,next.id)
-    assert.deepEqual({...old,id:next.id},next)
+  assert.equal(row.lane,'partial')
+  assert.deepEqual(widths,[108,96,108,1])
+  const {plan, widths:next, unsigned} = row.resize
+  assert.deepEqual(next,[108,96,108,96])
+  const responses = row.responses.map(r => ({...r, request:issued[r.writer].id}))
+  assert.equal(responses.length,4)
+  const source = {packed,spent,deployment,decode,layout:settings,responses,verify}
+  const review = sdk.previewCpcResize(source,next)
+  assert.equal(review.priorStage,'wallet')
+  assert.equal(review.context,start.review.context)
+  assert.equal(review.mode,mode)
+  assert.equal(review.priorCandidate,plan.prior_candidate)
+  assert.equal(review.proposed,plan.next_unsigned)
+  assert.equal(review.maximalCandidate,plan.proposed_candidate)
+  assert.equal(review.proposed,hash(bytes(unsigned)))
+  assert.equal(review.wallet.proof,null)
+  assert.equal(review.wallet.status,'waiting-for-predecessors')
+  assert.equal(plan.writers[4].status,'unsigned')
+  assert.deepEqual(plan.writers[4].predecessors,[0,1,2,3])
+  for (const [i,w] of review.writers.entries()) {
+    const other = plan.writers[i]
+    assert.equal(w.status,other.status)
+    assert.equal(w.writer,other.writer)
+    assert.equal(w.member.key,hex(other.owner))
+    assert.equal(w.member.verifier,hex(other.verifier))
+    assert.deepEqual(w.after,{offset:other.seal.offset,length:other.seal.placeholder})
+    assert.equal(w.before.offset,start.review.ranges[i].offset)
+    assert.equal(w.before.length,widths[i])
   }
-}
-const member = row.responses.filter(r => r.writer < widths.length).map(r => {
-  if (transferred && r.writer < 3) {
-    assert.throws(() => resume([{...r,request:imports[r.writer].id}]),/stale request/)
-    return {...r,request:start.pending[r.writer].id}
-  }
-  return {...r,request:issued[r.writer].id}
-})
-let stage = resume(member)
-const approvals = row.responses.filter(r => r.writer === widths.length)
-assert.equal(approvals.length, expected ? 0 : 1)
-if (expected) {
-  const current = stage.pending.find(p => p.writer === expected.writer)
-  assert(current)
-  assert.equal(current.digest,expected.digest)
-  assert.equal(current.descriptor,expected.descriptor)
-  assert.equal(current.stage,expected.writer === widths.length ? 'wallet' : 'policy')
-  if (current.stage === 'policy') assert.deepEqual(current.member,row.members[current.writer])
-  assert.equal(stage.packed,undefined)
-  assert.equal(issued[expected.writer],undefined)
-  issued[expected.writer] = current
-  writeFileSync(file,JSON.stringify(issued),{mode:0o600})
+  const apply = (permit,checked=JSON.parse(JSON.stringify(review))) =>
+    sdk.resizeCpcSigning(source,next,checked,permit)
+  const altered = structuredClone(review)
+  altered.writers[3].status = 'eligible'
+  assert.throws(()=>apply(()=>assert.fail('stale review reached permit'),altered),/stale reservation review/)
+  for (const bad of [[3],[0,1,2,4]]) assert.throws(()=>apply(()=>bad),/ineligible/)
+  const denied = apply(()=>[])
+  assert.deepEqual(denied.responses,[])
+  assert.equal(denied.importedCandidate,review.proposed)
+  const result = apply(checked => {
+    assert.deepEqual(checked,review)
+    return [0,1,2]
+  })
+  assert.equal(hex(result.packed),unsigned)
+  assert.deepEqual(result.responses.map(r=>r.writer),[0,1,2])
+  assert.equal(result.importedCandidate,plan.proposed_candidate)
+  assert.deepEqual(result.state.pending.map(p=>p.writer),[3])
+  writeFileSync(journal('imports'),JSON.stringify(result.responses),{mode:0o600,flag:'wx'})
+  process.stdout.write(JSON.stringify(review))
 } else {
-  assert.equal(stage.stage,'wallet')
-  assert.deepEqual(stage.pending[0],issued[widths.length])
-  const all = [...member,{...approvals[0],request:issued[widths.length].id}]
-  stage = resume(all)
-  assert.equal(stage.stage,'assembled')
-  assert.equal(hex(stage.packed),row.final)
-  assert.deepEqual(resume([...member.reverse(),all.at(-1)]),stage)
-  for (const [index,entry] of all.entries()) {
-    const changed = bytes(entry.proof)
-    changed[changed.length-1] ^= 1
-    assert.throws(() => resume(all.with(index,{...entry,proof:hex(changed)})),/proof rejected/)
+  const imports = row.lane === 'extended' ? JSON.parse(readFileSync(journal('imports'))) : []
+  const member = row.responses.filter(r => r.writer < widths.length).map(r => {
+    if (row.lane === 'extended' && r.writer < 3) {
+      const previous = JSON.parse(readFileSync(journal('partial')))[r.writer]
+      assert.throws(() => resume([{...r,request:previous.id}]),/stale request/)
+      const retained = imports[r.writer]
+      assert.equal(retained.proof,r.proof)
+      assert.equal(retained.writer,r.writer)
+      return retained
+    }
+    return {...r,request:issued[r.writer].id}
+  })
+  let stage = resume(member)
+  const approvals = row.responses.filter(r => r.writer === widths.length)
+  assert.equal(approvals.length, expected ? 0 : 1)
+  if (expected) {
+    const current = stage.pending.find(p => p.writer === expected.writer)
+    assert(current)
+    assert.equal(current.digest,expected.digest)
+    assert.equal(current.descriptor,expected.descriptor)
+    assert.equal(current.stage,expected.writer === widths.length ? 'wallet' : 'policy')
+    if (current.stage === 'policy') assert.deepEqual(current.member,row.members[current.writer])
+    assert.equal(stage.packed,undefined)
+    assert.equal(issued[expected.writer],undefined)
+    issued[expected.writer] = current
+    writeFileSync(file,JSON.stringify(issued),{mode:0o600})
+  } else {
+    assert.equal(stage.stage,'wallet')
+    assert.deepEqual(stage.pending[0],issued[widths.length])
+    const all = [...member,{...approvals[0],request:issued[widths.length].id}]
+    stage = resume(all)
+    assert.equal(stage.stage,'assembled')
+    assert.equal(hex(stage.packed),row.final)
+    assert.deepEqual(resume([...member.reverse(),all.at(-1)]),stage)
+    for (const [index,entry] of all.entries()) {
+      const changed = bytes(entry.proof)
+      changed[changed.length-1] ^= 1
+      assert.throws(() => resume(all.with(index,{...entry,proof:hex(changed)})),/proof rejected/)
+    }
   }
+  process.stdout.write(JSON.stringify({stage:stage.stage, prior:row.responses.length,
+    pending:stage.pending.map(p=>p.writer), context:stage.review.context,
+    requestId:expected ? issued[expected.writer].id : null,
+    digest:expected?.digest ?? null, packed:expected ? null : hash(stage.packed)}))
 }
-process.stdout.write(JSON.stringify({stage:stage.stage, prior:row.responses.length,
-  pending:stage.pending.map(p=>p.writer), context:stage.review.context,
-  requestId:expected ? issued[expected.writer].id : null,
-  digest:expected?.digest ?? null, packed:expected ? null : hash(stage.packed)}))

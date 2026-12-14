@@ -4,7 +4,7 @@ A signer may return a valid signature for a different proposal with
 the same policy digest. The [wallet](wallet.mjs) records the request ID
 before dispatch. A new process starts with the same unsigned transaction,
 spent Cell, deployment and recorded requests. It supplies the returned
-proofs to [prepareCpcSigning](https://github.com/CellScript-Labs/CellScript/blob/ec56887a57487a2a212e786c179fd487dd48b5a9/docs/CELLSCRIPT_SIGNING_TRANSCRIPT.md#collecting-cpc-proofs-in-a-generated-wallet).
+proofs to [prepareCpcSigning](https://github.com/CellScript-Labs/CellScript/blob/f25049d76a60176e30cb9e8a70c21ebd7d9b81fc/docs/CELLSCRIPT_SIGNING_TRANSCRIPT.md#collecting-cpc-proofs-in-a-generated-wallet).
 The SDK checks the request associations, frames the proofs and computes
 the Lock message over the actual second witness. Only a verified final
 Lock response releases the packed transaction.
@@ -28,8 +28,8 @@ hash to the successful measured execution in the matching mode and lane.
 
 | Deployment | Requests checked | Assemblies | Committed | Node refusals | Rotation cycles |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [A](a.json) · [stages](a-stages.json) · [executions](a-signed.json) | 76 | 22 | 5 | 22 | 16,732,879 |
-| [B](b.json) · [stages](b-stages.json) · [executions](b-signed.json) | 76 | 22 | 5 | 22 | 16,774,662 |
+| [A](a.json) · [stages](a-stages.json) · [executions](a-signed.json) | 76 | 22 | 5 | 22 | 16,688,172 |
+| [B](b.json) · [stages](b-stages.json) · [executions](b-signed.json) | 76 | 22 | 5 | 22 | 16,706,194 |
 
 The counts include repeated constructions of the same five transactions
 on each chain. Each node rejected 21 Type controls and one stale Lock
@@ -42,14 +42,30 @@ Lock fields. It verifies 12 DER proofs, ten BIP340 proofs and ten wallet
 signatures. A different identity, a changed digest and a truncated proof
 must each fail for all 32 responses.
 
+## Reviewing a changed reservation
+
 For the four-member rotation the Rust driver also exercises a partial
 layout with reservations of 108, 96, 108 and 1 bytes. Extending the last
-reservation to 96 bytes invalidates the old request IDs. The
-[extension check](../extension-review/) authorizes only the first three
-proofs for reuse. The wallet rejects the old IDs, compares each member
-and message, explicitly associates those three proofs with the new
-requests and checks the proofs again. The fourth member and wallet
-recover the same IDs as in the full layout and sign again.
+reservation to 96 bytes invalidates the old request IDs. The Rust
+[extension check](../extension-review/) and the generated
+[wallet review](https://github.com/CellScript-Labs/CellScript/blob/f25049d76a60176e30cb9e8a70c21ebd7d9b81fc/docs/CELLSCRIPT_SIGNING_TRANSCRIPT.md#resizing-cpc-approval-reservations)
+independently check each reservation and every previous signature.
+Before the fourth request, the trial compares the previous candidate, new
+unsigned proposal and maximum permitted partial import byte commitments.
+The [A](a-resize.json) and [B](b-resize.json) reviews include the old and
+new coordinates and each proof commitment for both assurance modes.
+
+The wallet explicitly selects the first three writers. The SDK checks
+their proofs under the new requests and supplies the associations to
+the next process. The fourth member and wallet recover the same IDs as
+in the full layout and sign again. A changed eligibility record, the
+fourth writer and an early wallet selection each fail. Refusing all
+transfers leaves the unsigned proposal intact.
+
+The [previous run](https://github.com/CellScript-Labs/cellscript-cobuild/tree/f29ecb764e20e874ad568dabab4004b1b727fe00/research/wallet-signing)
+used hand-written response associations. Both builds emitted the same
+policy ELF. The fresh keys and transactions differ across runs, so their
+cycle counts cannot isolate any effect of a host SDK change.
 
 The fixture trusts its integration network, known predecessor and
 [unanimous policy](../branch-review/policy/). A deployed wallet must
@@ -62,7 +78,7 @@ ID is public coordination data. It grants no authorization by itself.
 Use Rust 1.97.1 with riscv64imac-unknown-none-elf, Node 22.18 or later
 and Git clones containing the [driver](driver.rev), [compiler](compiler.rev)
 and [CKB Rust SDK](../signing-stages/sdk.rev). From the repository root,
-rebuild and compare the 18 [saved files](receipts.sha256) without
+rebuild and compare the 20 [saved files](receipts.sha256) without
 starting a node.
 
 ```sh

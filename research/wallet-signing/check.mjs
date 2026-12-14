@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync, copyFileSync} from 'node:fs'
 import {join} from 'node:path'
 
-const [dir, output] = process.argv.slice(2)
+const [dir, output, resizeOutput] = process.argv.slice(2)
 const read = file => JSON.parse(readFileSync(join(dir,file)))
 const receipt = read('receipt.json'), signed = read('signed.json')
 const rows = read('wallet-stages.json')
@@ -61,3 +61,18 @@ for (const step of ['initialize','migrate','hybrid','rotate','exercise']) {
 assert.equal(count,rows.length)
 copyFileSync(join(dir,'wallet-stages.json'),output)
 console.log('Verified 76 pre-dispatch requests and 22 signed reconstructions against the measured groups')
+const reviews = read('wallet-resizes.json')
+assert.equal(reviews.length,2)
+for (const mode of ['compiled-source','independent']) {
+  const review = reviews.find(p=>p.mode===mode)
+  const session = receipt.rotate.sessions.find(s=>s.mode===mode)
+  assert.equal(review.digest,session.digest)
+  assert.equal(review.context,session.context)
+  assert.equal(review.descriptor,session.descriptor)
+  assert.deepEqual(review.writers.map(w=>w.member),session.members)
+  assert.deepEqual(review.writers.map(w=>w.status),['eligible','eligible','eligible','seal-changed'])
+  assert.deepEqual(review.writers.map(w=>w.before.length),[108,96,108,1])
+  assert.deepEqual(review.writers.map(w=>w.after.length),[108,96,108,96])
+}
+copyFileSync(join(dir,'wallet-resizes.json'),resizeOutput)
+console.log('Replayed both partial policy changes and compared all unsigned and partially signed commitments')

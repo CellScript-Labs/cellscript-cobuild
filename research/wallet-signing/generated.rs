@@ -7,6 +7,12 @@ use std::process::{Command, Stdio};
 
 impl Review<'_> {
     pub(super) fn wallet_stage(&self, live: &Session<'_, Review<'_>>, request: Option<&Request>, lane: &str) -> Result<()> {
+        self.wallet_event(live, request, lane, None)
+    }
+
+    pub(super) fn wallet_event(
+        &self, live: &Session<'_, Review<'_>>, request: Option<&Request>, lane: &str, resize: Option<Value>,
+    ) -> Result<()> {
         let plan = self.plan()?;
         let first = &plan.writers[0];
         let point = self.unsigned.inputs().get(0).context("policy input")?.previous_output();
@@ -33,8 +39,8 @@ impl Review<'_> {
             "spent":{"out_point":hex0x(point.as_slice()),"output":hex0x(output.as_slice()),"data":hex0x(&data)},
             "members":plan.approvals.iter().map(|m|json!({"algorithm":m.algorithm,"key":hex0x(&m.key),
                 "verifier":hex0x(&m.verifier),"encoding":m.encoding})).collect::<Vec<_>>(),
-            "expected":expected,"responses":responses,
-            "final":request.is_none().then(||hex0x(live.candidate().data().as_slice())),
+            "expected":expected,"responses":responses,"resize":resize,
+            "final":(request.is_none() && resize.is_none()).then(||hex0x(live.candidate().data().as_slice())),
         });
         let mut child = Command::new("node")
             .arg("--experimental-strip-types")
@@ -46,6 +52,9 @@ impl Review<'_> {
         let result = child.wait_with_output()?;
         ensure!(result.status.success(), "generated wallet refused the signing stage");
         let review: Value = serde_json::from_slice(&result.stdout)?;
+        if resize.is_some() {
+            return preflight::append("wallet-resizes.json", review);
+        }
         preflight::append(
             "wallet-stages.json",
             json!({

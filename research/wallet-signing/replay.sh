@@ -32,10 +32,10 @@ fi
 "$lab/replay.sh" "$compiler" "$sdk" "${@:3}" | tee "$tmp/replay.log"
 if [[ $# == 2 ]]; then
     node "$here/review-proofs.mjs" "$here"
-    for id in a b; do cmp "$here/$id-stages.json" "$tmp/$id-stages.json"; done
+    for name in {a,b}-{stages,resize}.json; do cmp "$here/$name" "$tmp/$name"; done
 else
     out=$(sed -n 's/^New evidence in //p' "$tmp/replay.log")
     [[ -d "$out" && "$out" == "$CPC_CACHE/"* ]]
     node "$here/review-proofs.mjs" "$out"
-    cp "$tmp/"{a,b}-stages.json "$out/"
+    cp "$tmp/"{a,b}-{stages,resize}.json "$out/"
 fi

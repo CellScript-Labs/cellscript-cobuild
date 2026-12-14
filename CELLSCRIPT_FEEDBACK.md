@@ -497,3 +497,18 @@ The host can transfer three valid proofs only after the Rust extension
 check and explicit reassociation with fresh requests. The fourth member
 and the Lock owner sign in that order. A wallet must still authenticate
 the spent Cell, authorize the transition and implement proof verification.
+
+## Resolved for the unanimous profile · Resizing the approval witness
+
+With [ec56887a5](https://github.com/CellScript-Labs/cellscript-cobuild/blob/f29ecb764e20e874ad568dabab4004b1b727fe00/research/wallet-signing/wallet.mjs)
+the wallet rewrote three response associations after Rust approved a
+change to the fourth reservation. This duplicated an authorization
+decision in application code. An unchanged digest can hide a moved seal.
+
+With [f25049d76](research/wallet-signing/compiler.rev), run the
+[wallet replay](research/wallet-signing/). Both SDKs matched the Rust
+commitments, including a no-transfer decision, in two deployments.
+The wallet now supplies an explicit set of writers and consumes the
+verified responses returned by the SDK. The policy ELF remained
+byte-identical. This change covers zero reservations in a dedicated
+approval witness. A different protocol needs its own authorization rules.

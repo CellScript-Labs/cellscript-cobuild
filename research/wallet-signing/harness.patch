@@ -7,4 +7,4 @@
 +    for mode in developer architect; do
 +        node --experimental-strip-types "$CPC_REVIEW" "$RUN_DIR/bundle/$mode-sdk" "$RUN_DIR/receipt.json" "$RUN_DIR/vector.json"
 +    done
-+    node "$CPC_SIGNING/check.mjs" "$RUN_DIR" "$CPC_STAGE_DIR/$id-stages.json"
++    node "$CPC_SIGNING/check.mjs" "$RUN_DIR" "$CPC_STAGE_DIR/$id-stages.json" "$CPC_STAGE_DIR/$id-resize.json"
