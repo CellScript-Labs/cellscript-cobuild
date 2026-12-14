@@ -1,0 +1,69 @@
+--- a/research/signing-stages/src/cpc/preflight.rs
++++ b/research/signing-stages/src/cpc/preflight.rs
+@@ -75,5 +75,8 @@
+         let stage = |req| {
+             if policy {
+-                ReviewStage::Approval { request: req, rejection: NonZeroI8::new(48).unwrap() }
++                ReviewStage::Approval { request: req, rejection: cellscript_ckb_adapter::signing::ProofRejection {
++                    verifier: NonZeroI8::new(1).unwrap(),
++                    policy: NonZeroI8::new(48).unwrap(),
++                } }
+             } else {
+                 ReviewStage::SecpWallet(req)
+@@ -107,4 +110,12 @@
+             }).unwrap_err();
+             ensure!(wrong.to_string().contains("differs from the requested path"), "{wrong}");
++            if i == 0 {
++                let error = t.review_execution(session, stage(request), decode, |tx| self.select(tx), |tx, script, trace| {
++                    let repeated = groups::watch::altered_exit(self.ctx, tx, script, trace)?;
++                    ensure!(repeated == observed);
++                    execution(script, &repeated)
++                }).unwrap_err();
++                ensure!(error.to_string().contains("incomplete signing observation of verifier processes"), "{error}");
++            }
+             self.record(&observed, &call, Some(request))?;
+             let mut bad = execution(t.policy_type, &observed)?;
+@@ -182,4 +193,9 @@
+         ensure!(observed["call"]["entry"] == location.entry && observed["call"]["return"] == location.resume);
+         ensure!(observed["call"]["digest"] == hex0x(&call.digest));
++        append("events.json", json!({
++            "step":STEPS[self.step],"mode":self.prep.artifact_assurance,"writer":current.map(|r| r.writer),
++            "transaction":observed["transaction"],"verifier":observed["verifier"],"exit":observed["exit"],
++            "children":observed["children"],"altered_exit_rejected":current.is_some_and(|r| r.writer == 0),
++        }))?;
+         append("execution.json", json!({
+             "step":STEPS[self.step],"mode":self.prep.artifact_assurance,"writer":current.map(|r| r.writer),
+--- a/research/signing-stages/src/groups/watch.rs
++++ b/research/signing-stages/src/groups/watch.rs
+@@ -117,5 +117,5 @@
+     let script = script(ty)?;
+     ensure!(exit != 0 || reviews.len() == 2);
+-    let observation = inspect(ctx, tx, &script, exit, reviews)?;
++    let observation = observe(ctx, tx, &script, exit, reviews, None, false)?;
+     let out = root.join("observed.json");
+     let mut report: Value = if out.exists() { serde_json::from_slice(&fs::read(&out)?)? } else { json!({}) };
+@@ -189,23 +189,3 @@
+ }
+
+-pub fn checked(
+-    ctx: &Vm,
+-    tx: &TransactionView,
+-    script: &packed::Script,
+-    exit: i8,
+-    mut trace: cellscript_ckb_adapter::signing::cpc::PolicyTrace,
+-) -> Result<Value> {
+-    cost_trace::with_root_observer(
+-        Box::new(move |machine, pc| {
+-            let registers: [u64; 32] = machine.registers().try_into().unwrap();
+-            trace.step(pc, &registers, |address, target| {
+-                let Ok(bytes) = machine.memory_mut().load_bytes(address, target.len() as u64) else {
+-                    return false;
+-                };
+-                target.copy_from_slice(&bytes);
+-                true
+-            }).expect("bounded signing ABI");
+-        }),
+-        || inspect(ctx, tx, script, exit, &[]),
+-    )
+-}
++include!("events.rs");
