@@ -1,0 +1,8 @@
+--- a/research/wallet-signing/replay.sh
++++ b/research/wallet-signing/replay.sh
+@@ -19,4 +19,5 @@
+ lab=research/policy-sdk
+ git checkout -q "$(cat "$here/driver.rev")" -- "$lab"
++git apply --unidiff-zero --whitespace=error-all "$here/deployment.patch"
+ ln -s "$repo/.deps" .deps
+ cp "$here/compiler.rev" "$lab/"

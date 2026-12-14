@@ -1,0 +1,665 @@
+{
+  "algorithm downgrade": {
+    "call": {
+      "digest": "0x41a6532f3f35ba1861845e2fab4a32c799b12489cdd0ae7cd25019956f19e3d8",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 45,
+    "transaction": "0x58a9288d82cc35dee6e88484ace6aab488d53069bb402d398d3e59a6d626a4f6",
+    "type_cycles": 48749,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "changed second length": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 47,
+    "transaction": "0xb1f2db3ae46f361b6918cb737dba81687321d13a77db88458ebc6f5897358ff3",
+    "type_cycles": 52805,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "exercise": {
+    "call": {
+      "digest": "0x1a135274740125fbccc0c8619569e8f6365af8b934165b7f6a61cf88c0531e4b",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x1a135274740125fbccc0c8619569e8f6365af8b934165b7f6a61cf88c0531e4b",
+        "id": 1,
+        "key": "0xff953c2c4e1ab1ccf237b20ac3dd7074d7298002",
+        "proof_bytes": 104,
+        "proof_hash": "0xeaecf42bcf04ce41369900e4304d2580492432740ebe7e00fa3774da1c5d2f01"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x1a135274740125fbccc0c8619569e8f6365af8b934165b7f6a61cf88c0531e4b",
+        "id": 2,
+        "key": "0xee2e2f2b048aafb7f04d504fe1a2cb8dbb10370b",
+        "proof_bytes": 96,
+        "proof_hash": "0xb31492953b6f0e2030bff0cb96841dca3ebb0d7aa339b68485ad0d82f3e8ad75"
+      }
+    ],
+    "exit": 0,
+    "transaction": "0x584f5b60f61ac884f71773808dcd12566dda355b23bb8761ab33c93d386d9347",
+    "type_cycles": 7541008,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "hybrid": {
+    "call": {
+      "digest": "0xd7ecb468fc8f457eb33702c78bacab298feb115be3cec5b56b240168aec1e359",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 7,
+        "digest": "0xd7ecb468fc8f457eb33702c78bacab298feb115be3cec5b56b240168aec1e359",
+        "id": 1,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x8d1555d3a111ef521bd84784333faed8e6e967ae862a9ac1c01b6c144e66c71e"
+      },
+      {
+        "algorithm": 0,
+        "digest": "0xd7ecb468fc8f457eb33702c78bacab298feb115be3cec5b56b240168aec1e359",
+        "id": 2,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 103,
+        "proof_hash": "0x6ac5c211dd72cd7bc02b72508e9cd0c61ab543d1e80a0df0ba61ef1368f1feb1"
+      }
+    ],
+    "exit": 0,
+    "transaction": "0xba26cb0ea3128251877cb6448f540a2d7454f57ef5c1755a2cbf5800b7e80065",
+    "type_cycles": 7534087,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "initialize": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+        "id": 1,
+        "key": "0xd9691e29d4438a9df5e97b37e657d331f5f8082b",
+        "proof_bytes": 103,
+        "proof_hash": "0x597af916519dc835c12dead453d0fa0b86560aa0318712211798fc0409bc1c38"
+      }
+    ],
+    "exit": 0,
+    "transaction": "0xc478cc8b464903d08202c11569dd21349a1118305dcf49e4666571b334d27b52",
+    "type_cycles": 3972083,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "long frame": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 47,
+    "transaction": "0x89922104c1abdf80c042553b6c802b1b3e6650f13208f4489a069d5b5691cbad",
+    "type_cycles": 52253,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "migrate": {
+    "call": {
+      "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+        "id": 1,
+        "key": "0xd9691e29d4438a9df5e97b37e657d331f5f8082b",
+        "proof_bytes": 103,
+        "proof_hash": "0x03da1880ff3d3d7565b07a5993598d37c23e350b9d126e800b312e7622754272"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+        "id": 2,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x4ca8747263a7cdb8d24c967dbafa8f27eab67666bf298065cd27d8752a211bd5"
+      }
+    ],
+    "exit": 0,
+    "transaction": "0xb0fcf55808b96ef47ac295d051bc0d0442316ce84977ce58a43115b8ae386aeb",
+    "type_cycles": 7522687,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "missing incoming algorithm": {
+    "call": {
+      "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+        "id": 1,
+        "key": "0xd9691e29d4438a9df5e97b37e657d331f5f8082b",
+        "proof_bytes": 103,
+        "proof_hash": "0x03da1880ff3d3d7565b07a5993598d37c23e350b9d126e800b312e7622754272"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+        "id": 2,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x8c4bbe622ab81fb1740bab8ce5cbc9cc6d592964b3a3d966b330d3acd2e4fc4b"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0xde93bccdaac826bee52c3387b0f71a299d69f0c1d6308bcd1c66154e1791be28",
+    "type_cycles": 4262387,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "missing incumbent Schnorr": {
+    "call": {
+      "digest": "0xd7ecb468fc8f457eb33702c78bacab298feb115be3cec5b56b240168aec1e359",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74188,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 7,
+        "digest": "0xd7ecb468fc8f457eb33702c78bacab298feb115be3cec5b56b240168aec1e359",
+        "id": 1,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x8c4bbe622ab81fb1740bab8ce5cbc9cc6d592964b3a3d966b330d3acd2e4fc4b"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0x99641003e819cf87ada445c95691d303f0ba99076e9d4e001179088faab2874e",
+    "type_cycles": 348271,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "missing initial proof": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74188,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+        "id": 1,
+        "key": "0xd9691e29d4438a9df5e97b37e657d331f5f8082b",
+        "proof_bytes": 103,
+        "proof_hash": "0xd0bd52c2c842f69397b9596e3d0f3760ea76cd076299dd1d63460f2023cea074"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0xf66d440052f6b54f102c314f46d029f02a87d86d8b257b46afc2a97946d51d96",
+    "type_cycles": 212954,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "missing outgoing algorithm": {
+    "call": {
+      "digest": "0xdf8e60e8029373fd6bf44102eb9e42929a7cd6ac4bee5e0aa9c317a496f1dfcb",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 47,
+    "transaction": "0x81135c06b4e80736ad1ad6b532c3eca47594dcd2a69d0695c948bd9f07619bca",
+    "type_cycles": 49519,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "new ECDSA": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 1,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 103,
+        "proof_hash": "0x244656e89a8863bd22a1ff94c936f6c1426feb62826f89b9343488d482335fa1"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 2,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x1a5eaf6a28542d8c63684e05f0d36d7feb886158ff823964a1c07e3343692041"
+      },
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 3,
+        "key": "0xff953c2c4e1ab1ccf237b20ac3dd7074d7298002",
+        "proof_bytes": 104,
+        "proof_hash": "0x297ab3c24cdd82be055c3b718bf1b6eaad638cbc2d7c38a864fe3884d1ba782b"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0x8e5c1213262c7f8fc90af22357bea5b28ba658beb54662ae6dc1e5ac5845f11e",
+    "type_cycles": 7696415,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "new Schnorr": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 1,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 103,
+        "proof_hash": "0x244656e89a8863bd22a1ff94c936f6c1426feb62826f89b9343488d482335fa1"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 2,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x1a5eaf6a28542d8c63684e05f0d36d7feb886158ff823964a1c07e3343692041"
+      },
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 3,
+        "key": "0xff953c2c4e1ab1ccf237b20ac3dd7074d7298002",
+        "proof_bytes": 104,
+        "proof_hash": "0xdec9695dae89db8fa4480a17fd1855811486c0eb11f87c880f4108556a77b678"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 4,
+        "key": "0xee2e2f2b048aafb7f04d504fe1a2cb8dbb10370b",
+        "proof_bytes": 96,
+        "proof_hash": "0x8c4bbe622ab81fb1740bab8ce5cbc9cc6d592964b3a3d966b330d3acd2e4fc4b"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0xf40fa219e30c46c73b692797d70aac79619f871f8efa6f004a162758f3179407",
+    "type_cycles": 11762250,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "old ECDSA": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74188,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 1,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 103,
+        "proof_hash": "0xd0bd52c2c842f69397b9596e3d0f3760ea76cd076299dd1d63460f2023cea074"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0x3551a511857291ace4e2cee74ace8b2440730e6943ed0a4419ba65489e4a0ab8",
+    "type_cycles": 214099,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "old Schnorr": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 1,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 103,
+        "proof_hash": "0x244656e89a8863bd22a1ff94c936f6c1426feb62826f89b9343488d482335fa1"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 2,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x8c4bbe622ab81fb1740bab8ce5cbc9cc6d592964b3a3d966b330d3acd2e4fc4b"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0x8087e90948df4ca34017b57d97558a1841c404ab16caec5febed9848c2451e16",
+    "type_cycles": 4274479,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "overflow": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 47,
+    "transaction": "0xfea70817031ab50a9a3db29d0eb2570d915db331dceecae4e08c10ff8742d15b",
+    "type_cycles": 52235,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "replayed proofs": {
+    "call": {
+      "digest": "0x1a135274740125fbccc0c8619569e8f6365af8b934165b7f6a61cf88c0531e4b",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x1a135274740125fbccc0c8619569e8f6365af8b934165b7f6a61cf88c0531e4b",
+        "id": 1,
+        "key": "0xff953c2c4e1ab1ccf237b20ac3dd7074d7298002",
+        "proof_bytes": 104,
+        "proof_hash": "0xdec9695dae89db8fa4480a17fd1855811486c0eb11f87c880f4108556a77b678"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0xcf730e60bda9976b9a2a42299d2044a6fda85f5b02c1e4724ddc04196659fd23",
+    "type_cycles": 3977289,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "rotate": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 1,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 103,
+        "proof_hash": "0x244656e89a8863bd22a1ff94c936f6c1426feb62826f89b9343488d482335fa1"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 2,
+        "key": "0x24b9b35d458e737f93475615603bd75a5b5cba2d",
+        "proof_bytes": 96,
+        "proof_hash": "0x1a5eaf6a28542d8c63684e05f0d36d7feb886158ff823964a1c07e3343692041"
+      },
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 3,
+        "key": "0xff953c2c4e1ab1ccf237b20ac3dd7074d7298002",
+        "proof_bytes": 104,
+        "proof_hash": "0xdec9695dae89db8fa4480a17fd1855811486c0eb11f87c880f4108556a77b678"
+      },
+      {
+        "algorithm": 7,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 4,
+        "key": "0xee2e2f2b048aafb7f04d504fe1a2cb8dbb10370b",
+        "proof_bytes": 96,
+        "proof_hash": "0x16d9bd94f2a55cccff5927153612cb515a0f85183d9353c948b043db8cbe4516"
+      }
+    ],
+    "exit": 0,
+    "transaction": "0x96eece4ad71909c7e83305a3d86c9f3b76fd152faa0e78601fb61036ffba0f7e",
+    "type_cycles": 15022564,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "short frame": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 47,
+    "transaction": "0xf5b93e9f6181953dfbaafafc894ac14df5da998c5677e5f8298f3361bb5cff11",
+    "type_cycles": 52280,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "skipped revision": {
+    "call": {
+      "digest": "0x20b5da42fdd043dd2a115d77663a5d22720aaa79f0abf2e63867ab6ae88e05b3",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 44,
+    "transaction": "0x2f6e4f3b3d0c03cffef3b24785628ae0f487d240f378f5a0ad994ccc40e06792",
+    "type_cycles": 48325,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "stale revision": {
+    "call": {
+      "digest": "0x2db021032f751c470747fde5ef915f203e8b504b4dcba4073cc1a53f2216046e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 44,
+    "transaction": "0x5e7bd0cd6f607438446d51e5dfa03950141607a2d295f917bbb5d531ad743dba",
+    "type_cycles": 48325,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "swapped authorities": {
+    "call": {
+      "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x50579a51d945e88f82e77fde226e417a07ab37438d07a8305aa48621ef072fe6",
+        "id": 1,
+        "key": "0x6b39198197dcdbee2042c64a275f9955eefd93b7",
+        "proof_bytes": 104,
+        "proof_hash": "0xdec9695dae89db8fa4480a17fd1855811486c0eb11f87c880f4108556a77b678"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0x2265ae547bdd33c0f223a57de420f0e74fb25fbef77deae836e77b39547f81b0",
+    "type_cycles": 3984596,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "truncated DER": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [
+      {
+        "algorithm": 0,
+        "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+        "id": 1,
+        "key": "0xd9691e29d4438a9df5e97b37e657d331f5f8082b",
+        "proof_bytes": 102,
+        "proof_hash": "0xafee439eb01fb28c83cf89dbd898ce85925bf080be9e61cb840ff7442b7199e5"
+      }
+    ],
+    "exit": 48,
+    "transaction": "0x62870ee93718cb856fac02712eda55163517b30fbf0b78867f640613f738f608",
+    "type_cycles": 354228,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "unknown algorithm": {
+    "call": null,
+    "children": [],
+    "exit": 43,
+    "transaction": "0x51cff64cd0ec2807343a001ea420f7da22e352b9329d5592f156bd60fa0e869e",
+    "type_cycles": 18034,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "unsupported version": {
+    "call": null,
+    "children": [],
+    "exit": 43,
+    "transaction": "0xb0e1edd4a4e05006116f50ec0ca0f8bc997eaadb5f4eac66a8eb902a4d15747b",
+    "type_cycles": 17434,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  },
+  "zero extent": {
+    "call": {
+      "digest": "0x2c08588b058f69f099a08676037c9ce9982d62c5396cf9cbd99a1de85b9a027e",
+      "domain": "0x63732d6370632d617574682d7631",
+      "entry": 76984,
+      "prefix": "0x8313c96179a3ca3bc7c00ab76a2e07f71519cc78a1719b6d3e6a91f88ee29b06",
+      "return": 74824,
+      "size": 526,
+      "start": 12,
+      "suffix": "0x"
+    },
+    "children": [],
+    "exit": 47,
+    "transaction": "0x22fab390a5e85afb2f7bedc3480279a57a865f05f4242aad1dd7e0dc89928d70",
+    "type_cycles": 52226,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+  }
+}
