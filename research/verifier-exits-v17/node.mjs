@@ -12,7 +12,7 @@ const transaction = (row, raw, signed) => {
 export function reviewNode (receipt, layouts, observed) {
   assert.deepEqual(observed.map(row => row.step), steps)
   assert.equal(layouts.length, 22)
-  for (const { step, lanes, submission, confirmation } of observed) {
+  for (const { step, lanes, submission, confirmation, restored } of observed) {
     const { tx_hash: raw, status, cycles } = receipt[step]
     assert.equal(status.status, 'committed')
     const reservations = step === 'rotate' ? ['compact', 'full', 'extended'] : ['compact', 'full']
@@ -63,5 +63,24 @@ export function reviewNode (receipt, layouts, observed) {
     assert.equal(confirmation.confirmation_status, 'required-depth-observed')
     assert.equal(confirmation.finality_claim, 'bounded-observation-not-absolute-finality')
     assert.equal(confirmation.chain_evidence, 'node-committed-confirmation-depth-observed')
+    const identity = JSON.parse(restored.identity)
+    assert.equal(identity.schema, 'cellscript-recovery-journal-identity-v2')
+    assert.equal(identity.version, 2)
+    assert.equal(identity.chain_id, confirmation.network_chain_id)
+    assert.equal(identity.genesis_hash, receipt.genesis)
+    assert.equal(identity.attempt, 0)
+    assert.deepEqual(identity.policy, { maximum_rebuilds: 0, maximum_observations: 4, required_confirmations: 1 })
+    transaction(identity, raw, chosen.signed_serialized_transaction_hash)
+    assert.equal(identity.signing.kind, 'signing-session')
+    assert.match(identity.signing.receipt, /^[0-9a-f]{64}$/)
+    assert.equal(restored.substituted_body_rejected, true)
+    assert.equal(restored.observations, 2)
+    assert.equal(restored.reorgs, 0)
+    for (const key of ['block_hash', 'block_number', 'transaction_index']) assert.equal(restored[key], confirmation[key])
+    assert.equal(restored.depth, restored.tip_number - restored.block_number + 1)
+    assert.equal(restored.depth, confirmation.confirmation_count)
+    assert.equal(restored.tip_hash, confirmation.observed_tip_hash)
+    assert.ok(restored.depth >= identity.policy.required_confirmations)
+    if (restored.depth === 1) assert.equal(restored.tip_hash, restored.block_hash)
   }
 }

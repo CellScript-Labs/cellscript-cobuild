@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 056cebeb](https://github.com/CellScript-Labs/CellScript/commit/056cebeb450330bbeab826345054690deb669671).
+acceptance criteria for [CellScript a2192400](https://github.com/CellScript-Labs/CellScript/commit/a219240091932e979e764c015211ad4f999adff4).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -78,6 +78,30 @@ The [node comparison](node.mjs) joins the two saved node files to the
 independently decoded layouts and the five committed operations per
 deployment. Offline replay checks the saved observations. It cannot
 observe a new pool result or confirmation.
+
+## Recover an admitted session
+
+The [recovery driver](restart.rs) resolves the input and code dependencies
+on the same disposable node and binds the single-cell action, its current
+Lock and any current Type to a zero-fee attempt. It writes both packed
+transactions, the v2 signing identity and a separate commitment into
+write-once files in the trial's private directory before the single send.
+This fixture trusts that local directory.
+
+After normal confirmation, the driver drops its tracker and reconstructs
+an observation-only client from those files in the same process. The
+first control substitutes the unsigned body in a committed response.
+The observer must refuse it even though the raw hash is unchanged.
+The next two node observations surround a tip query. They must identify
+the original signed bytes, block, height and transaction index. The trial
+mines no blocks between the two clients, so their tips and depths must agree.
+
+The saved node report includes the recovery identity and its commitment.
+The fresh comparison ties the receipt to the full independent reservation.
+Offline replay can use a different build directory. It recomputes the
+stored recovery commitment and checks both packed transaction hashes
+against the replay. The trial does not simulate an operating system crash
+or a lost network response.
 
 ## Run
 

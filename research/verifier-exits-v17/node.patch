@@ -1,35 +1,36 @@
 --- a/research/signing-stages/src/cpc.rs
 +++ b/research/signing-stages/src/cpc.rs
-@@ -18 +18,2 @@
+@@ -18 +18,3 @@
 -mod finalized;
 +mod finalized;
 +mod node;
-@@ -330 +331 @@
++mod restart;
+@@ -330 +332 @@
 -    fn execute(&self, source: &Source, stale: &mut Option<Response>) -> Result<(TransactionView, Value, Value)> {
 +    fn execute(&self, source: &Source, stale: &mut Option<Response>) -> Result<(cellscript_ckb_adapter::signing::Finalized, Value, Value)> {
-@@ -434 +435 @@
+@@ -434 +436 @@
 -        let result = signed.into_transaction();
 +        let result = signed.transaction().clone();
-@@ -446 +447 @@
+@@ -446 +448 @@
 -        Ok((result, log, review))
 +        Ok((signed, log, review))
-@@ -508 +509,2 @@
+@@ -508 +510,2 @@
 -        let mut signed: Option<TransactionView> = None;
 +        let mut signed: Option<TransactionView> = None;
 +        let mut admissions = Vec::new();
-@@ -528 +530,4 @@
+@@ -528 +531,4 @@
 -                let (candidate, log, check) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
 +                let (finished, log, check) = review.execute(&source, &mut stale).with_context(|| format!("sign {name}"))?;
 +                let candidate = finished.transaction().clone();
 +                let lane = if placeholders == WIDTHS[step] { "full" } else { "compact" };
 +                admissions.push((lane, finished, (*materialization).clone()));
-@@ -534 +539,2 @@
+@@ -534 +540,2 @@
 -                    review.check_extension(&parent, &ty, &source, &candidate)?;
 +                    let extended = review.check_extension(&parent, &ty, &source, &candidate)?;
 +                    admissions.push(("extended", extended, (*materialization).clone()));
-@@ -561 +567 @@
+@@ -561 +568 @@
 -            archive[name] = commit(net, &exact, name)?;
-+            archive[name] = node::commit_sessions(net, &exact, name, &admissions)?;
++            archive[name] = node::commit_sessions(net, &ctx, &tx, &exact, name, &admissions)?;
 --- a/research/signing-stages/src/cpc/extension.rs
 +++ b/research/signing-stages/src/cpc/extension.rs
 @@ -7 +7 @@

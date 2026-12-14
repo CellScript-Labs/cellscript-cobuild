@@ -6,11 +6,15 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const dir = process.argv[2]
+const [dir, id, execution] = process.argv.slice(2)
+assert.ok(['a', 'b'].includes(id))
+assert.ok(['', '--fresh'].includes(execution))
 const read = key => JSON.parse(readFileSync(join(dir, key + '.json')))
 const records = read('private-finalized')
 const signed = read('signed')
 const run = read('receipt')
+const fresh = execution === '--fresh'
+const nodes = fresh ? read('node') : JSON.parse(readFileSync(join(process.env.CPC_ARCHIVE, id + '-node.json')))
 const hex = bytes => '0x' + Buffer.from(bytes).toString('hex')
 const same = (a, b) => a.mode === b.mode && a.step === b.step && a.lane === b.lane
 
@@ -65,6 +69,19 @@ for (const item of records) {
   assert.equal(r.selection, null)
   assert.equal(r.session, checkpoint.session)
   assert.equal(domain(r.schema, item.receipt), item.commitment)
+  if (mode === 'independent' && lane === 'full') {
+    const [{ restored }] = nodes.filter(row => row.step === step)
+    const identity = JSON.parse(restored.identity)
+    assert.equal(identity.schema, 'cellscript-recovery-journal-identity-v2')
+    assert.equal(domain(identity.schema, restored.identity), restored.commitment)
+    assert.equal(identity.signing.kind, 'signing-session')
+    // Receipt identities include the original build location. The offline
+    // preparation can differ even though both packed transactions agree.
+    if (fresh) assert.equal(identity.signing.receipt, item.commitment)
+    for (const field of ['raw_transaction_hash', 'unsigned_serialized_transaction_hash', 'signed_serialized_transaction_hash']) {
+      assert.equal(identity[field], r[field])
+    }
+  }
   assert.equal(checkpoint.profile, 'cellscript-signing-checkpoint-v1')
   assert.equal(domain(checkpoint.profile, item.checkpoint), item.checkpoint_commitment)
   const packed = Buffer.from(item.packed, 'hex')

@@ -5,6 +5,8 @@ use cellscript_ckb_adapter::{CellScriptAdapter, signing::Finalized};
 
 pub(super) fn commit_sessions(
     net: &CkbDevnet,
+    ctx: &Vm,
+    full: &TransactionView,
     tx: &Value,
     step: &str,
     admissions: &[(&str, Finalized, Materialization)],
@@ -48,21 +50,28 @@ pub(super) fn commit_sessions(
     ensure!(expected.is_empty(), "missing admissions for {step}");
     let (accepted, materialization) = selected.context("missing independent full reservation")?;
     let cycles = accepted.evidence().aggregate_dry_run_cycles;
+    let (mut tracker, journal) = restart::prepare(&adapter, ctx, step, full, materialization)?;
     // The existing driver also estimates the transaction, mines blocks,
     // inspects the committed witnesses and checks every input and output.
     let mut submitted = None;
     let record = crate::chain::commit_with(net, tx, step, || {
-        let ack = accepted.submit()?;
+        let ack = accepted.submit_with_recovery(&mut tracker, |snapshot| journal.persist(snapshot))?;
         let hash = json!(ack.submitted_transaction_hash);
         submitted = Some(ack);
         Ok(hash)
     })?;
     let ack = submitted.context("missing submission")?;
     let confirmation = adapter.wait_for_protocol_bundle_confirmation(&ack, materialization, 1, 10, 30)?;
+    tracker.confirmed(&confirmation)?;
+    drop(tracker);
+    let restored = journal.follow(net, &adapter, &confirmation)?;
     ensure!(record["tx_hash"] == ack.submitted_transaction_hash && record["cycles"] == format!("0x{cycles:x}"));
     ensure!(record["status"]["block_hash"] == confirmation.block_hash);
     ensure!(record["status"]["block_number"] == format!("0x{:x}", confirmation.block_number));
     ensure!(record["status"]["tx_index"] == format!("0x{:x}", confirmation.transaction_index));
-    preflight::append("node.json", json!({"step":step, "lanes":rows, "submission":ack, "confirmation":confirmation}))?;
+    preflight::append(
+        "node.json",
+        json!({"step":step, "lanes":rows, "submission":ack, "confirmation":confirmation, "restored":restored}),
+    )?;
     Ok(record)
 }
