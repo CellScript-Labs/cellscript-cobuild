@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript a2192400](https://github.com/CellScript-Labs/CellScript/commit/a219240091932e979e764c015211ad4f999adff4).
+acceptance criteria for [CellScript 98d13e79](https://github.com/CellScript-Labs/CellScript/commit/98d13e794ca9e761268bd6012c5354a86846807a).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -33,12 +33,21 @@ and receipts remain pinned in their original directories.
 
 ## Reconcile the final transaction
 
-The [session recorder](finalized.rs) keeps the v8 final checkpoint and
+The [session recorder](finalized.rs) keeps the v9 signing schedule, final checkpoint and
 application receipt in the temporary run directory. Forward submission
 and restoration after reversed policy approvals must produce the same
 receipt. The extension case takes a fresh complete checkpoint after
 the two remaining signatures. The earlier partial checkpoint stays in
 the extension comparison.
+
+The recorder derives the policy again and replays approvals in checkpoint
+order. The independent comparison rebuilds each partial WitnessArgs table
+from its initial reservations and the accepted seal bytes. At each step
+the wallet must see that candidate and the correct ready set. Policy
+members can sign in parallel. The wallet waits for all of them. Its
+message size interval includes the two u64 length words, a zeroed head
+and an extra witness carrying 45–108 bytes per framed ECDSA proof or
+96 bytes per fixed proof. The original reservations can have other widths.
 
 The [independent comparison](finalized.mjs) reads the CKB transaction
 and both WitnessArgs tables from the packed bytes. It derives the

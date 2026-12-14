@@ -44,6 +44,85 @@ function unpack (tx) {
   return { raw: tx.subarray(12, vector), locks }
 }
 
+function word (n) {
+  const bytes = Buffer.alloc(4)
+  bytes.writeUInt32LE(n)
+  return bytes
+}
+
+function table (fields) {
+  let offset = 4 + 4 * fields.length
+  const starts = fields.map(bytes => {
+    const start = word(offset)
+    offset += bytes.length
+    return start
+  })
+  return Buffer.concat([word(offset), ...starts, ...fields])
+}
+
+// This fixture has exactly two WitnessArgs. Rebuild the lock payloads in
+// writer order even when an earlier approval arrived after a later one.
+function candidate (before, approvals, accepted) {
+  const witnesses = before.locks.map(({ input, output }, slot) => {
+    const payload = Buffer.concat(approvals.filter(row => row.reservation.slot === slot)
+      .map(row => accepted.get(row.writer) ?? Buffer.alloc(row.reservation.placeholder)))
+    const args = table([Buffer.concat([word(payload.length), payload]), input, output])
+    return Buffer.concat([word(args.length), args])
+  })
+  return table([before.raw, table(witnesses)])
+}
+
+function reviewSchedule (item, receipt, checkpoint, before, children, hash) {
+  const { schedule, progress } = item
+  const n = children.length
+  assert.equal(schedule.profile, 'cellscript-signing-session-v9')
+  assert.equal(schedule.writers.length, n + 1)
+  assert.equal(schedule.steps.length, n + 1)
+  assert.equal(progress.length, n + 1)
+  const policies = children.map((_, i) => i)
+  const widths = children.map(({ algorithm }) => {
+    assert.ok([0, 7].includes(algorithm))
+    return algorithm === 0 ? [45, 108] : [96, 96]
+  })
+  const head = before.locks[0]
+  const extra = before.locks[1]
+  const base = 32 + 8 + (20 + 65 + head.input.length + head.output.length) + 8 +
+    (20 + extra.input.length + extra.output.length)
+  const walletBytes = i => widths.reduce((size, range) => size + range[i], base)
+  const policyBytes = 32 + before.raw.length
+  for (const [i, row] of receipt.approvals.entries()) {
+    const writer = schedule.writers[i]
+    for (const field of ['owner', 'verifier', 'executable']) assert.deepEqual(writer[field], row[field])
+    assert.deepEqual(writer.seal, row.reservation)
+    const wallet = i === n
+    assert.deepEqual([writer.seal.minimum, writer.seal.maximum], wallet ? [65, 65] : widths[i])
+    assert.equal(writer.transcript.kind, wallet ? 'lock' : 'packed')
+    assert.deepEqual(schedule.steps[i], {
+      predecessors: wallet ? policies : [],
+      wave: wallet ? 1 : 0,
+      input_bytes: wallet ? { minimum: walletBytes(0), maximum: walletBytes(1) }
+        : { minimum: policyBytes, maximum: policyBytes }
+    })
+  }
+  const accepted = new Map()
+  const check = state => {
+    const bytes = candidate(before, receipt.approvals, accepted)
+    assert.equal(state.session, receipt.session)
+    assert.equal(state.candidate, hash(bytes))
+    assert.equal(state.stage, accepted.size === 0 ? 'unsigned'
+      : accepted.size === n + 1 ? 'awaiting-final-verification' : 'partially-authorized')
+    assert.deepEqual(state.writers, [...policies, n].map(i => accepted.has(i) ? 'accepted'
+      : i === n && accepted.size < n ? 'waiting' : 'ready'))
+  }
+  check(schedule.progress)
+  for (const [i, { writer, seal }] of checkpoint.approvals.entries()) {
+    const prior = i === 0 ? schedule.progress : progress[i - 1]
+    assert.equal(prior.writers[writer], 'ready')
+    accepted.set(writer, Buffer.from(seal, 'hex'))
+    check(progress[i])
+  }
+}
+
 assert.equal(records.length, 22)
 assert.equal(signed.length, records.length)
 const layouts = []
@@ -103,6 +182,7 @@ for (const item of records) {
   assert.equal(r.approvals.length, n + 1)
   assert.equal(checkpoint.approvals.length, n + 1)
   assert.equal(item.requests.length, n + 1)
+  reviewSchedule(item, r, checkpoint, before, execution.children, hash)
   const source = [0, 0]
   const target = [0, 0]
   const ranges = []
@@ -117,6 +197,26 @@ for (const item of records) {
     assert.equal(row.request, saved.request)
     assert.equal(request.writer, writer)
     assert.equal(request.session, r.session)
+    const bounds = item.schedule.steps[writer].input_bytes
+    assert.equal(request.transcript.kind, wallet ? 'lock' : 'packed')
+    const transcript = request.transcript.value
+    if (wallet) {
+      assert.equal(transcript.profile.kind, 'secp-sighash')
+      const actual = after.locks.map(lock => 20 + lock.bytes.length + lock.input.length + lock.output.length)
+      assert.deepEqual(transcript.updates.map(u => [u.source.kind, u.frame, u.bytes]), [
+        ['transaction-hash', 'none', 32], ['group-head', 'u64-le', actual[0]], ['extra', 'u64-le', actual[1]]
+      ])
+      const size = 32 + 8 + actual[0] + 8 + actual[1]
+      assert.ok(bounds.minimum <= size && size <= bounds.maximum)
+    } else {
+      assert.deepEqual(transcript.parts, [{ frame: 'raw', span: { offset: 12, length: before.raw.length } }])
+      assert.deepEqual(transcript.prefix, item.schedule.writers[writer].policy)
+      assert.deepEqual(transcript.suffix, [])
+      assert.deepEqual(transcript.mode, { kind: 'blake2b256', personalization: [...Buffer.from('cs-cpc-auth-v1')] })
+      assert.equal(transcript.prefix.length + before.raw.length, bounds.minimum)
+      const reviewed = reviewSigningMessage(packed, transcript)
+      assert.equal(hex(reviewed.message.digest), hex(request.message.digest))
+    }
     assert.equal(row.request, domain('cellscript-checkpoint-request-v1', item.requests[i]))
     assert.equal(row.descriptor, request.descriptor)
     assert.deepEqual(row.predecessors, request.predecessors)
