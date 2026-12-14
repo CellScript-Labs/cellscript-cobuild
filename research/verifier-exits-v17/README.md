@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript b83ff8de](https://github.com/CellScript-Labs/CellScript/commit/b83ff8de735ee4cbf40b4793427a6e0bdeaa4a54).
+acceptance criteria for [CellScript 09355dd8](https://github.com/CellScript-Labs/CellScript/commit/09355dd830099ef1f4c06a547eba287618adbe36).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -48,6 +48,17 @@ members can sign in parallel. The wallet waits for all of them. Its
 message size interval includes the two u64 length words, a zeroed head
 and an extra witness carrying 45–108 bytes per framed ECDSA proof or
 96 bytes per fixed proof. The original reservations can have other widths.
+
+The [wallet comparison](schedule.patch) also checks the generated
+TypeScript schedule against Rust at 98 signing stages and two reservation
+changes per deployment. Each must agree on dependencies, message bounds,
+readiness and the packed candidate hash. The host session ID stays local.
+The comparison rebuilds all 100 candidates from the original transaction
+and final seal bytes, including the one-byte reservation before rotation.
+The fourth member signs the same digest again under a new request using
+the fixture's deterministic Schnorr signer. Only the first three approvals
+can be imported. The public layout records retain the candidate hashes
+and dispatch positions. The full progress logs stay in the temporary run.
 
 The [independent comparison](finalized.mjs) reads the CKB transaction
 and both WitnessArgs tables from the packed bytes. It derives the

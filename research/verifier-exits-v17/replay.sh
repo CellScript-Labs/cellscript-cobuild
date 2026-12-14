@@ -27,6 +27,7 @@ git checkout -q "$(cat "$lab/driver.rev")" -- "$driver" "$prior"
 ln -s "$repo/.deps" .deps
 cp "$lab/compiler.rev" "$driver/"
 cat "$lab/driver.patch" >> "$driver/profiles.patch"
+cat "$lab/schedule.patch" >> "$driver/review.patch"
 if [[ $3 != --fresh ]]; then
     for id in a b; do
         cp "$evidence/$id"{,-calls,-checkpoints,-execution,-extension,-preflight,-signed,-wallet,-stages,-resize}.json "$driver/"

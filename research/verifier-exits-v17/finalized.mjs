@@ -11,6 +11,8 @@ assert.ok(['a', 'b'].includes(id))
 assert.ok(['', '--fresh'].includes(execution))
 const read = key => JSON.parse(readFileSync(join(dir, key + '.json')))
 const records = read('private-finalized')
+const walletProgress = read('private-wallet-progress')
+const consumed = new Set()
 const signed = read('signed')
 const run = read('receipt')
 const fresh = execution === '--fresh'
@@ -72,6 +74,52 @@ function candidate (before, approvals, accepted) {
   return table([before.raw, table(witnesses)])
 }
 
+function expectedProgress (before, approvals, accepted, hash) {
+  const wallet = approvals.length - 1
+  return {
+    candidate: hash(candidate(before, approvals, accepted)),
+    stage: accepted.size === 0 ? 'unsigned'
+      : accepted.size === approvals.length ? 'awaiting-final-verification' : 'partially-authorized',
+    writers: approvals.map((_, i) => accepted.has(i) ? 'accepted'
+      : i === wallet && accepted.size < wallet ? 'waiting' : 'ready')
+  }
+}
+
+// Dispatch follows the forward signing order, even if the checkpoint
+// used to finalize the transaction was restored in a different order.
+function reviewWallet (item, receipt, checkpoint, before, hash) {
+  const n = receipt.approvals.length - 1
+  const policies = Array.from({ length: n }, (_, i) => i)
+  const lanes = [item.lane]
+  if (item.step === 'rotate' && item.lane === 'full') lanes.push('partial')
+  return lanes.flatMap(lane => {
+    const rows = walletProgress.filter(row => same(row, { ...item, lane }))
+    const partial = lane === 'partial'
+    const expected = partial ? [...policies, null] : [...(lane === 'extended' ? [3] : policies), n, null]
+    assert.deepEqual(rows.map(row => row.writer), expected)
+    const approvals = structuredClone(receipt.approvals)
+    if (partial) {
+      // The initial rotation has only a one-byte placeholder for the last
+      // policy seal. This fixture reissues the same deterministic Schnorr
+      // proof under a different request after the reservation changes.
+      assert.deepEqual(approvals.map(a => a.reservation.placeholder), [108, 96, 108, 96, 65])
+      approvals[3].reservation.placeholder = 1
+    }
+    return rows.map(row => {
+      assert.ok(!consumed.has(row))
+      consumed.add(row)
+      assert.equal(row.resize, partial && row.writer === null)
+      assert.deepEqual(row.steps, item.schedule.steps)
+      const count = row.writer ?? (partial ? n : n + 1)
+      const accepted = new Map(checkpoint.approvals
+        .filter(a => a.writer < count).map(a => [a.writer, Buffer.from(a.seal, 'hex')]))
+      assert.equal(accepted.size, count)
+      assert.deepEqual(row.progress, expectedProgress(before, approvals, accepted, hash))
+      return { lane, writer: row.writer, resize: row.resize, candidate: row.progress.candidate }
+    })
+  })
+}
+
 function reviewSchedule (item, receipt, checkpoint, before, children, hash, domain) {
   const { schedule, progress } = item
   const n = children.length
@@ -105,15 +153,9 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
     })
   }
   const accepted = new Map()
-  const check = state => {
-    const bytes = candidate(before, receipt.approvals, accepted)
-    assert.equal(state.session, receipt.session)
-    assert.equal(state.candidate, hash(bytes))
-    assert.equal(state.stage, accepted.size === 0 ? 'unsigned'
-      : accepted.size === n + 1 ? 'awaiting-final-verification' : 'partially-authorized')
-    assert.deepEqual(state.writers, [...policies, n].map(i => accepted.has(i) ? 'accepted'
-      : i === n && accepted.size < n ? 'waiting' : 'ready'))
-  }
+  const check = state => assert.deepEqual(state, {
+    session: receipt.session, ...expectedProgress(before, receipt.approvals, accepted, hash)
+  })
   check(schedule.progress)
   // Reconstruct the empty and policy-only checkpoints without relying on
   // the delivery order of the sequential signing run.
@@ -156,6 +198,7 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
 }
 
 assert.equal(records.length, 22)
+assert.equal(walletProgress.length, 100)
 assert.equal(signed.length, records.length)
 const layouts = []
 for (const item of records) {
@@ -290,8 +333,10 @@ for (const item of records) {
     assert.equal(current.bytes.length, target[slot])
     for (const field of ['input', 'output']) assert.deepEqual(current[field], prior[field])
   }
-  layouts.push({ mode, step, lane, transaction: execution.transaction, ranges, parallel })
+  const wallet = reviewWallet(item, r, checkpoint, before, hash)
+  layouts.push({ mode, step, lane, transaction: execution.transaction, ranges, parallel, wallet })
 }
+assert.equal(consumed.size, walletProgress.length)
 for (const row of layouts) {
   const peers = layouts.filter(p => p.step === row.step)
   assert.equal(peers.length, row.step === 'rotate' ? 6 : 4)
@@ -299,6 +344,7 @@ for (const row of layouts) {
     assert.equal(other.transaction, row.transaction)
     assert.deepEqual(other.ranges, row.ranges)
     assert.deepEqual(other.parallel, row.parallel)
+    if (other.lane === row.lane) assert.deepEqual(other.wallet, row.wallet)
   }
 }
 writeFileSync(join(dir, 'layouts.json'), JSON.stringify(layouts, null, 2) + '\n')

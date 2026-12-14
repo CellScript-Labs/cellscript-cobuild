@@ -1,0 +1,42 @@
+--- a/research/wallet-signing/generated.rs
++++ b/research/wallet-signing/generated.rs
+@@ -52,5 +52,16 @@
+         let result = child.wait_with_output()?;
+         ensure!(result.status.success(), "generated wallet refused the signing stage");
+-        let review: Value = serde_json::from_slice(&result.stdout)?;
++        let report: Value = serde_json::from_slice(&result.stdout)?;
++        let schedule = live.schedule()?;
++        let mut progress = serde_json::to_value(schedule.progress)?;
++        progress.as_object_mut().context("native progress")?.remove("session").context("session ID")?;
++        ensure!(report["steps"] == serde_json::to_value(schedule.steps)?, "wallet schedule");
++        ensure!(report["progress"] == progress, "wallet candidate or readiness");
++        preflight::append("private-wallet-progress.json", json!({
++            "step":STEPS[self.step],"lane":lane,"mode":self.prep.artifact_assurance,
++            "writer":request.map(|r|r.writer),"resize":resize.is_some(),
++            "steps":report["steps"],"progress":report["progress"],
++        }))?;
++        let review = report.get("review").context("wallet review")?.clone();
+         if resize.is_some() {
+             return preflight::append("wallet-resizes.json", review);
+--- a/research/wallet-signing/wallet.mjs
++++ b/research/wallet-signing/wallet.mjs
+@@ -132,5 +132,7 @@
+   assert.deepEqual(result.state.pending.map(p=>p.writer),[3])
+   writeFileSync(journal('imports'),JSON.stringify(result.responses),{mode:0o600,flag:'wx'})
+-  process.stdout.write(JSON.stringify(review))
++  const { steps, progress } = resume(responses)
++  assert.equal(progress.candidate, review.priorCandidate)
++  process.stdout.write(JSON.stringify({review, steps, progress}))
+ } else {
+   const imports = row.lane === 'extended' ? JSON.parse(readFileSync(journal('imports'))) : []
+@@ -174,7 +176,8 @@
+     }
+   }
+-  process.stdout.write(JSON.stringify({stage:stage.stage, prior:row.responses.length,
++  const review = {stage:stage.stage, prior:row.responses.length,
+     pending:stage.pending.map(p=>p.writer), context:stage.review.context,
+     requestId:expected ? issued[expected.writer].id : null,
+-    digest:expected?.digest ?? null, packed:expected ? null : hash(stage.packed)}))
++    digest:expected?.digest ?? null, packed:expected ? null : hash(stage.packed)}
++  process.stdout.write(JSON.stringify({review, steps:stage.steps, progress:stage.progress}))
+ }
