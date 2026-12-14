@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 7691ce5a](https://github.com/CellScript-Labs/CellScript/commit/7691ce5a23f80e6055f4625cdee878b70ee3f629).
+acceptance criteria for [CellScript 91522d13](https://github.com/CellScript-Labs/CellScript/commit/91522d13cc21bd53710117d69d2ff04069729b3d).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -91,6 +91,14 @@ the gap with verifier exit 1 and Type exit 48. The generated SDK checks
 each observed process. Review must preserve the original checkpoint.
 Supplying the delayed approval must produce the ordinary wallet request
 and the identical policy-only transaction.
+
+The generated wallet calls `previewCpcApproval` for 54 ordinary policy
+requests and the 30 delayed replies. Every preview must identify the
+original request and match the restored candidate, the transaction
+observed by the Type and the complete list of encoded proof ranges.
+The independent encoder uses the approved seals and maximum-width
+zero proofs for missing members. Only the measured child prefix can
+establish which verifiers ran.
 
 The [wallet comparison](schedule.patch) also checks the generated
 TypeScript schedule against Rust at 98 signing stages and two reservation

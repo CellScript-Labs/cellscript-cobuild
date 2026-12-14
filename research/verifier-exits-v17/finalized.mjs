@@ -13,6 +13,7 @@ assert.ok(['', '--fresh'].includes(execution))
 const read = key => JSON.parse(readFileSync(join(dir, key + '.json')))
 const records = read('private-finalized')
 const walletProgress = read('private-wallet-progress')
+const policyRuns = read('preflight').filter(row => !row.wallet)
 const consumed = new Set()
 const signed = read('signed')
 const run = read('receipt')
@@ -112,9 +113,35 @@ function expectedState (before, approvals, accepted, hash) {
   return { progress, placements }
 }
 
+// Compute probe ranges from the deployed algorithms and approved frames.
+// The active candidate still contains original reservations for missing writers.
+function checkApproval (before, approvals, accepted, children, hash, preview, transaction) {
+  const writer = children.findIndex((_, i) => !accepted.has(i))
+  assert.ok(writer >= 0)
+  const filled = new Map(accepted)
+  let cursor = 0
+  const ranges = children.map(({ algorithm }, index) => {
+    assert.ok([0, 7].includes(algorithm))
+    const framed = algorithm === 0
+    const maximum = framed ? 108 : 96
+    const minimum = framed ? 45 : 96
+    if (!filled.has(index)) {
+      filled.set(index, framed ? Buffer.concat([word(104), Buffer.alloc(104)]) : Buffer.alloc(96))
+    }
+    const offset = cursor
+    const length = filled.get(index).length
+    cursor += length
+    return { writer: index, offset, length, minimum, maximum }
+  })
+  const probe = candidate(before, approvals, filled)
+  assert.equal(transaction, hash(probe))
+  assert.deepEqual(Buffer.from(read('private-status-' + transaction).packed, 'hex'), probe)
+  assert.deepEqual(preview, { writer, candidate: hash(candidate(before, approvals, accepted)), probe: transaction, ranges })
+}
+
 // Dispatch follows the forward signing order, even if the checkpoint
 // used to finalize the transaction was restored in a different order.
-function reviewWallet (item, receipt, checkpoint, before, hash) {
+function reviewWallet (item, receipt, checkpoint, before, children, hash) {
   const n = receipt.approvals.length - 1
   const policies = Array.from({ length: n }, (_, i) => i)
   const lanes = [item.lane]
@@ -144,6 +171,16 @@ function reviewWallet (item, receipt, checkpoint, before, hash) {
       const state = expectedState(before, approvals, accepted, hash)
       assert.deepEqual(row.progress, state.progress)
       assert.deepEqual(row.placements, state.placements)
+      if (count < n) {
+        const runs = policyRuns.filter(run => same(run, row) && run.writer === row.writer)
+        assert.equal(runs.length, 1)
+        assert.equal(runs[0].candidate, state.progress.candidate)
+        checkApproval(before, approvals, accepted, children, hash, row.approval, runs[0].probe)
+      } else {
+        assert.equal(row.approval, null)
+      }
+      if (row.resize) assert.equal(row.delayed, null)
+      else if (row.writer !== null) assert.deepEqual(row.delayed, [])
       const ranges = row.placements.map(p => [p.unsigned_packed_offset, p.packed_offset, p.length])
       return { lane, writer: row.writer, resize: row.resize, candidate: row.progress.candidate, ranges }
     })
@@ -210,6 +247,9 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
   assert.equal(parallel.commitment, domain(checkpoint.profile, parallel.checkpoint))
   const order = [...policies].reverse()
   const reversed = order.map(writer => checkpoint.approvals.find(a => a.writer === writer))
+  const finished = walletProgress.filter(row => same(row, item) && row.writer === null && !row.resize)
+  assert.equal(finished.length, 1)
+  assert.equal(finished[0].delayed.length, n - 1)
   assert.equal(parallel.delayed.length, n - 1)
   const delayed = parallel.delayed.map((row, writer) => {
     assert.equal(row.writer, writer)
@@ -227,10 +267,7 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
     assert.deepEqual(calls[writer], {
       ...children[writer], status: 1, proof_bytes: zero.length, proof_hash: hash(zero)
     })
-    accepted.set(writer, framed ? Buffer.concat([word(zero.length), zero]) : zero)
-    const probe = candidate(before, receipt.approvals, accepted)
-    assert.equal(transaction, hash(probe))
-    assert.deepEqual(Buffer.from(read('private-status-' + transaction).packed, 'hex'), probe)
+    checkApproval(before, receipt.approvals, accepted, children, hash, finished[0].delayed[writer], transaction)
     accepted.clear()
     return { writer, transaction, exit, waits: calls.map(child => child.status) }
   })
@@ -261,6 +298,8 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
 
 assert.equal(records.length, 22)
 assert.equal(walletProgress.length, 100)
+assert.equal(policyRuns.length, 54)
+assert.equal(walletProgress.filter(row => row.approval !== null).length, policyRuns.length)
 assert.equal(signed.length, records.length)
 const delayed = records.flatMap(({ step, mode, parallel }) =>
   parallel.delayed.map(({ writer, observed }) => ({ ...observed, step, mode, writer })))
@@ -398,7 +437,7 @@ for (const item of records) {
     assert.equal(current.bytes.length, target[slot])
     for (const field of ['input', 'output']) assert.deepEqual(current[field], prior[field])
   }
-  const wallet = reviewWallet(item, r, checkpoint, before, hash)
+  const wallet = reviewWallet(item, r, checkpoint, before, execution.children, hash)
   layouts.push({ mode, step, lane, transaction: execution.transaction, ranges, parallel, wallet })
 }
 assert.equal(consumed.size, walletProgress.length)

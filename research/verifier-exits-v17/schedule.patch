@@ -1,6 +1,6 @@
 --- a/research/wallet-signing/generated.rs
 +++ b/research/wallet-signing/generated.rs
-@@ -52,5 +52,17 @@
+@@ -52,5 +52,18 @@
          let result = child.wait_with_output()?;
          ensure!(result.status.success(), "generated wallet refused the signing stage");
 -        let review: Value = serde_json::from_slice(&result.stdout)?;
@@ -15,6 +15,7 @@
 +            "step":STEPS[self.step],"lane":lane,"mode":self.prep.artifact_assurance,
 +            "writer":request.map(|r|r.writer),"resize":resize.is_some(),
 +            "steps":report["steps"],"progress":report["progress"],"placements":report["placements"],
++            "approval":report["approval"],"delayed":report["delayed"],
 +        }))?;
 +        let review = report.get("review").context("wallet review")?.clone();
          if resize.is_some() {
@@ -30,7 +31,7 @@
 +  process.stdout.write(JSON.stringify({review, steps, progress, placements}))
  } else {
    const imports = row.lane === 'extended' ? JSON.parse(readFileSync(journal('imports'))) : []
-@@ -174,7 +176,8 @@
+@@ -174,7 +176,19 @@
      }
    }
 -  process.stdout.write(JSON.stringify({stage:stage.stage, prior:row.responses.length,
@@ -39,5 +40,16 @@
      requestId:expected ? issued[expected.writer].id : null,
 -    digest:expected?.digest ?? null, packed:expected ? null : hash(stage.packed)}))
 +    digest:expected?.digest ?? null, packed:expected ? null : hash(stage.packed)}
-+  process.stdout.write(JSON.stringify({review, steps:stage.steps, progress:stage.progress, placements:stage.placements}))
++  const preview = (responses, writer) => {
++    const found = sdk.previewCpcApproval({packed, spent, deployment, decode, layout:settings, responses, verify})
++    assert.deepEqual(found.request,start.pending[writer])
++    assert.equal(found.packed,undefined)
++    return {writer,candidate:found.candidate,probe:found.probe,ranges:found.ranges}
++  }
++  const approval = stage.stage === 'policy' ? preview(member,expected.writer) : null
++  const delayed = expected ? [] : start.pending.slice(0,-1).map(({writer}) => {
++    const others = member.filter(r => r.writer !== writer).sort((a,b) => b.writer - a.writer)
++    return preview(others,writer)
++  })
++  process.stdout.write(JSON.stringify({review,steps:stage.steps,progress:stage.progress,placements:stage.placements,approval,delayed}))
  }
