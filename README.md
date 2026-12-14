@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Signed replay on 0.40](research/checked-v17/) covers 7 entries and 178 proof records in each admission mode. Both modes passed 70 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+
 [CPC on 0.40](research/wallet-v17/) · Two new deployments checked ten signed transitions, 44 node refusals and the transfer of three approvals during key rotation.
 
 [Collecting CPC proofs in a wallet](research/wallet-signing/) · Two generated SDKs independently reconstructed 152 signing requests and checked 44 assemblies of ten local transactions.
