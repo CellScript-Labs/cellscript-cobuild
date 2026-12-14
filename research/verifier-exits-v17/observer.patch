@@ -85,8 +85,8 @@
          let first = &plan.writers[0];
 --- a/research/signing-stages/src/cpc/extension.rs
 +++ b/research/signing-stages/src/cpc/extension.rs
-@@ -97,3 +97,4 @@
-         self.signed(&extended, "extended")?;
+@@ -96,3 +96,4 @@
+         }))?;
 -        ensure!(expected.data().as_slice() == extended.finish()?.data().as_slice());
 +        let signed = self.finalize(extended, "extended")?;
 +        ensure!(expected.data().as_slice() == signed.transaction().data().as_slice());

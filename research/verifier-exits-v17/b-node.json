@@ -1,0 +1,614 @@
+[
+  {
+    "confirmation": {
+      "block_hash": "0xd567d2ab41314cda6c1d006c14370c28ffbe3d09480d93c0c2165cccf642965a",
+      "block_number": 69,
+      "bundle_hash": "bab4bd7b3aa8ca85fc0c53d1218d294273134cd0c22b5c702c2e36d332fad800",
+      "canonical_status": "committed-in-canonical-chain",
+      "chain_evidence": "node-committed-confirmation-depth-observed",
+      "committed": true,
+      "confirmation_count": 1,
+      "confirmation_status": "required-depth-observed",
+      "finality_claim": "bounded-observation-not-absolute-finality",
+      "network_chain_id": "ckb_integration_test",
+      "network_genesis_hash": "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5",
+      "observed_tip_hash": "0xd567d2ab41314cda6c1d006c14370c28ffbe3d09480d93c0c2165cccf642965a",
+      "observed_tip_number": 69,
+      "raw_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+      "reorgs_observed": 0,
+      "required_confirmation_count": 1,
+      "schema": "cellscript-protocol-bundle-confirmation-v1",
+      "signed_serialized_transaction_hash": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+      "state": "ConfirmedProtocolBundleTx",
+      "submitted_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+      "transaction_index": 1
+    },
+    "lanes": [
+      {
+        "lane": "compact",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 5714271,
+          "bundle_hash": "fdafe0d342211eefa6297e401c8b7afc31db9d85597098f3fbd77bdf9b24b436",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 5714271
+        }
+      },
+      {
+        "lane": "compact",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 5714271,
+          "bundle_hash": "923b4f01eaf3c00a9ec764e8be852e1acfcd4d9abc8290ae387289a38e3dfddc",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 5714271
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 5714271,
+          "bundle_hash": "c10eca49362c0c5572cbbdc8b05c144d92969dfa73893fd34cd45f598e35e2d5",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 5714271
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 5714271,
+          "bundle_hash": "bab4bd7b3aa8ca85fc0c53d1218d294273134cd0c22b5c702c2e36d332fad800",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 5714271
+        }
+      }
+    ],
+    "restored": {
+      "block_hash": "0xd567d2ab41314cda6c1d006c14370c28ffbe3d09480d93c0c2165cccf642965a",
+      "block_number": 69,
+      "commitment": "c1c07618f9791a8a36c1241c581008311595bd6463e9c6b51888f7959c5060a9",
+      "depth": 1,
+      "identity": "{\"schema\":\"cellscript-recovery-journal-identity-v2\",\"version\":2,\"chain_id\":\"ckb_integration_test\",\"genesis_hash\":\"0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5\",\"intent_binding_hash\":\"0x7dd74a7a9831d078074bfa7170f7d3d230c73cea08d015776175a2971d1c7075\",\"attempt\":0,\"policy\":{\"maximum_rebuilds\":0,\"maximum_observations\":4,\"required_confirmations\":1},\"raw_transaction_hash\":\"0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d\",\"unsigned_serialized_transaction_hash\":\"0xcfd2f14207c78a7403dbb654311cfddaa69f98e9b288c3d12a98dd0357b5a426\",\"signed_serialized_transaction_hash\":\"0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28\",\"signing\":{\"kind\":\"signing-session\",\"receipt\":\"da454d2542728e157875de86d515289149017b1c3d0d6af7ab0200c85cf2e5ce\"}}",
+      "observations": 2,
+      "reorgs": 0,
+      "substituted_body_rejected": true,
+      "tip_hash": "0xd567d2ab41314cda6c1d006c14370c28ffbe3d09480d93c0c2165cccf642965a",
+      "tip_number": 69,
+      "transaction_index": 1
+    },
+    "step": "initialize",
+    "submission": {
+      "bundle_hash": "bab4bd7b3aa8ca85fc0c53d1218d294273134cd0c22b5c702c2e36d332fad800",
+      "chain_evidence": "submitted-uncommitted",
+      "committed": false,
+      "raw_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+      "schema": "cellscript-protocol-bundle-submission-v1",
+      "signed_serialized_transaction_hash": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+      "state": "SubmittedProtocolBundleTx",
+      "submitted_transaction_hash": "0x79cbbbcc2d4f8fee6f8bf338a3ce89b9079c328f278359e045b4f916bb76977d",
+      "tx_pool_accepted": true
+    }
+  },
+  {
+    "confirmation": {
+      "block_hash": "0xa8c06893a0a57eaa931e1b028b96057304cda20894cd0157101202f0a25b9ebd",
+      "block_number": 72,
+      "bundle_hash": "77f85c6bb0bfd4aa0c0e694b86ef2ac9a035059982f36c8a17a29e8acb6a228c",
+      "canonical_status": "committed-in-canonical-chain",
+      "chain_evidence": "node-committed-confirmation-depth-observed",
+      "committed": true,
+      "confirmation_count": 1,
+      "confirmation_status": "required-depth-observed",
+      "finality_claim": "bounded-observation-not-absolute-finality",
+      "network_chain_id": "ckb_integration_test",
+      "network_genesis_hash": "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5",
+      "observed_tip_hash": "0xa8c06893a0a57eaa931e1b028b96057304cda20894cd0157101202f0a25b9ebd",
+      "observed_tip_number": 72,
+      "raw_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+      "reorgs_observed": 0,
+      "required_confirmation_count": 1,
+      "schema": "cellscript-protocol-bundle-confirmation-v1",
+      "signed_serialized_transaction_hash": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+      "state": "ConfirmedProtocolBundleTx",
+      "submitted_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+      "transaction_index": 1
+    },
+    "lanes": [
+      {
+        "lane": "compact",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 9269050,
+          "bundle_hash": "862139738b1601fb8932c7113ff123a3d25fbb4a76fc7f835dc2ffd7107d3e1a",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9269050
+        }
+      },
+      {
+        "lane": "compact",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 9269050,
+          "bundle_hash": "62f5649272e01e7a51d6c8f20dc9426dd26e674883f7f2d22f66408404aefb5b",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9269050
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 9269050,
+          "bundle_hash": "f611e2d0d8af0f24d2b99cae2e6d14462f963878e0aba27f56fad2ff5d28e3b9",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9269050
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 9269050,
+          "bundle_hash": "77f85c6bb0bfd4aa0c0e694b86ef2ac9a035059982f36c8a17a29e8acb6a228c",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9269050
+        }
+      }
+    ],
+    "restored": {
+      "block_hash": "0xa8c06893a0a57eaa931e1b028b96057304cda20894cd0157101202f0a25b9ebd",
+      "block_number": 72,
+      "commitment": "28ddee921ddc68a3663d3697e4f51a5ae5059d7841adf253a55ba96f018e7d5b",
+      "depth": 1,
+      "identity": "{\"schema\":\"cellscript-recovery-journal-identity-v2\",\"version\":2,\"chain_id\":\"ckb_integration_test\",\"genesis_hash\":\"0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5\",\"intent_binding_hash\":\"0xcfa860acc684c4e0d5bf5912cdac42bd38ddeffb48875ca51c427783f2199f51\",\"attempt\":0,\"policy\":{\"maximum_rebuilds\":0,\"maximum_observations\":4,\"required_confirmations\":1},\"raw_transaction_hash\":\"0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20\",\"unsigned_serialized_transaction_hash\":\"0x32839e2e3d0e481ff909a170ad7f1ba729e6c119ee654b0e265c3043b404cf21\",\"signed_serialized_transaction_hash\":\"0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c\",\"signing\":{\"kind\":\"signing-session\",\"receipt\":\"71412454b75476096b159e5ae56283f2a0ff7788106c38698a880b577169e67e\"}}",
+      "observations": 2,
+      "reorgs": 0,
+      "substituted_body_rejected": true,
+      "tip_hash": "0xa8c06893a0a57eaa931e1b028b96057304cda20894cd0157101202f0a25b9ebd",
+      "tip_number": 72,
+      "transaction_index": 1
+    },
+    "step": "migrate",
+    "submission": {
+      "bundle_hash": "77f85c6bb0bfd4aa0c0e694b86ef2ac9a035059982f36c8a17a29e8acb6a228c",
+      "chain_evidence": "submitted-uncommitted",
+      "committed": false,
+      "raw_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+      "schema": "cellscript-protocol-bundle-submission-v1",
+      "signed_serialized_transaction_hash": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+      "state": "SubmittedProtocolBundleTx",
+      "submitted_transaction_hash": "0x09c15e76ab6a3f87ebbddaaf90a488270b40608cf1ee9575c070d9121f36ab20",
+      "tx_pool_accepted": true
+    }
+  },
+  {
+    "confirmation": {
+      "block_hash": "0xd6998cc5fa22f147a10d04c49dd0855f3bcf2338ac9efd4ab732706064254d48",
+      "block_number": 75,
+      "bundle_hash": "37d2e950e81c53604f2c9f80b46c838d43cb57e25c98c5135c971b1e233420b0",
+      "canonical_status": "committed-in-canonical-chain",
+      "chain_evidence": "node-committed-confirmation-depth-observed",
+      "committed": true,
+      "confirmation_count": 1,
+      "confirmation_status": "required-depth-observed",
+      "finality_claim": "bounded-observation-not-absolute-finality",
+      "network_chain_id": "ckb_integration_test",
+      "network_genesis_hash": "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5",
+      "observed_tip_hash": "0xd6998cc5fa22f147a10d04c49dd0855f3bcf2338ac9efd4ab732706064254d48",
+      "observed_tip_number": 75,
+      "raw_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+      "reorgs_observed": 0,
+      "required_confirmation_count": 1,
+      "schema": "cellscript-protocol-bundle-confirmation-v1",
+      "signed_serialized_transaction_hash": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+      "state": "ConfirmedProtocolBundleTx",
+      "submitted_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+      "transaction_index": 1
+    },
+    "lanes": [
+      {
+        "lane": "compact",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 9247384,
+          "bundle_hash": "8bf5a400f95cd6174d3a275055e1c58c635fe1178170d15e6a28b0a79d1866a5",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9247384
+        }
+      },
+      {
+        "lane": "compact",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 9247384,
+          "bundle_hash": "eb61fc44ffd853cd067d775633e025bfb0a43289f0fb75b73526e0744d3ac7cd",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9247384
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 9247384,
+          "bundle_hash": "9d1fb6ca6a3489382ce07e5eba714343dc5bb6d78e75b67f6e603da8c7363304",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9247384
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 9247384,
+          "bundle_hash": "37d2e950e81c53604f2c9f80b46c838d43cb57e25c98c5135c971b1e233420b0",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9247384
+        }
+      }
+    ],
+    "restored": {
+      "block_hash": "0xd6998cc5fa22f147a10d04c49dd0855f3bcf2338ac9efd4ab732706064254d48",
+      "block_number": 75,
+      "commitment": "6eb0d405287de286239ccc0bd0b5e7eee15f24186716a7dc265c8ac9f07361b6",
+      "depth": 1,
+      "identity": "{\"schema\":\"cellscript-recovery-journal-identity-v2\",\"version\":2,\"chain_id\":\"ckb_integration_test\",\"genesis_hash\":\"0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5\",\"intent_binding_hash\":\"0x2b58bdd35b4f4f3485dc0f4e9d72190356d17def47ed352c638512ecb5f11e5f\",\"attempt\":0,\"policy\":{\"maximum_rebuilds\":0,\"maximum_observations\":4,\"required_confirmations\":1},\"raw_transaction_hash\":\"0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896\",\"unsigned_serialized_transaction_hash\":\"0x9aea781930d567ee6b6150d37f87f5c623864f0b666e208d395400fdd86daaee\",\"signed_serialized_transaction_hash\":\"0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895\",\"signing\":{\"kind\":\"signing-session\",\"receipt\":\"7f6c610d94bbb42dc8a963467e768bd156789a28a860449ace635528cf61093f\"}}",
+      "observations": 2,
+      "reorgs": 0,
+      "substituted_body_rejected": true,
+      "tip_hash": "0xd6998cc5fa22f147a10d04c49dd0855f3bcf2338ac9efd4ab732706064254d48",
+      "tip_number": 75,
+      "transaction_index": 1
+    },
+    "step": "hybrid",
+    "submission": {
+      "bundle_hash": "37d2e950e81c53604f2c9f80b46c838d43cb57e25c98c5135c971b1e233420b0",
+      "chain_evidence": "submitted-uncommitted",
+      "committed": false,
+      "raw_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+      "schema": "cellscript-protocol-bundle-submission-v1",
+      "signed_serialized_transaction_hash": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+      "state": "SubmittedProtocolBundleTx",
+      "submitted_transaction_hash": "0x26f5426c100e1cc1e6c5564fc2b6d7339ffa93af4b0364acade9c3220c617896",
+      "tx_pool_accepted": true
+    }
+  },
+  {
+    "confirmation": {
+      "block_hash": "0x97ace5bba4fabbb763c4abebefc7e938dfb341909b6348e9cf0499cbaf4a0cec",
+      "block_number": 78,
+      "bundle_hash": "171a46de8ade6ecca665e0a77d1f43d3ffab243def4014cd30e5f26a4f76d336",
+      "canonical_status": "committed-in-canonical-chain",
+      "chain_evidence": "node-committed-confirmation-depth-observed",
+      "committed": true,
+      "confirmation_count": 1,
+      "confirmation_status": "required-depth-observed",
+      "finality_claim": "bounded-observation-not-absolute-finality",
+      "network_chain_id": "ckb_integration_test",
+      "network_genesis_hash": "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5",
+      "observed_tip_hash": "0x97ace5bba4fabbb763c4abebefc7e938dfb341909b6348e9cf0499cbaf4a0cec",
+      "observed_tip_number": 78,
+      "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+      "reorgs_observed": 0,
+      "required_confirmation_count": 1,
+      "schema": "cellscript-protocol-bundle-confirmation-v1",
+      "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+      "state": "ConfirmedProtocolBundleTx",
+      "submitted_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+      "transaction_index": 1
+    },
+    "lanes": [
+      {
+        "lane": "compact",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 16729469,
+          "bundle_hash": "8378b39fa1e6e81149497855cdab6472ed11338581ea1b4462dedd93df15bc79",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 16729469
+        }
+      },
+      {
+        "lane": "compact",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 16729469,
+          "bundle_hash": "f819e0f4da6e652ec3634bccee8eb2f745b876c71b56b4a8b6b6e468119b858f",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 16729469
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 16729469,
+          "bundle_hash": "30d083c130c2171cdb6194395685309a10fa5aa6c5907d05581268342d2ca272",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 16729469
+        }
+      },
+      {
+        "lane": "extended",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 16729469,
+          "bundle_hash": "30d083c130c2171cdb6194395685309a10fa5aa6c5907d05581268342d2ca272",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 16729469
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 16729469,
+          "bundle_hash": "171a46de8ade6ecca665e0a77d1f43d3ffab243def4014cd30e5f26a4f76d336",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 16729469
+        }
+      },
+      {
+        "lane": "extended",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 16729469,
+          "bundle_hash": "171a46de8ade6ecca665e0a77d1f43d3ffab243def4014cd30e5f26a4f76d336",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 16729469
+        }
+      }
+    ],
+    "restored": {
+      "block_hash": "0x97ace5bba4fabbb763c4abebefc7e938dfb341909b6348e9cf0499cbaf4a0cec",
+      "block_number": 78,
+      "commitment": "24603c18c5410820ef9c18f4a0536014d76bfcd263bf05815ba42eb9380ea9fd",
+      "depth": 1,
+      "identity": "{\"schema\":\"cellscript-recovery-journal-identity-v2\",\"version\":2,\"chain_id\":\"ckb_integration_test\",\"genesis_hash\":\"0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5\",\"intent_binding_hash\":\"0x0ae6ad0ca3a169c6c2ba6a55760a625c9054d3199aa87d655ae6f8e7fdb1caad\",\"attempt\":0,\"policy\":{\"maximum_rebuilds\":0,\"maximum_observations\":4,\"required_confirmations\":1},\"raw_transaction_hash\":\"0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381\",\"unsigned_serialized_transaction_hash\":\"0x7c71dcc0603008760c1e700256fec253fa9d953b3a45e8e36f0d5b58d102ad61\",\"signed_serialized_transaction_hash\":\"0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a\",\"signing\":{\"kind\":\"signing-session\",\"receipt\":\"30dbbf17942c7a7593d88dec1ee728a57fba62b37ffecfb2dcdf391e613bc8ad\"}}",
+      "observations": 2,
+      "reorgs": 0,
+      "substituted_body_rejected": true,
+      "tip_hash": "0x97ace5bba4fabbb763c4abebefc7e938dfb341909b6348e9cf0499cbaf4a0cec",
+      "tip_number": 78,
+      "transaction_index": 1
+    },
+    "step": "rotate",
+    "submission": {
+      "bundle_hash": "171a46de8ade6ecca665e0a77d1f43d3ffab243def4014cd30e5f26a4f76d336",
+      "chain_evidence": "submitted-uncommitted",
+      "committed": false,
+      "raw_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+      "schema": "cellscript-protocol-bundle-submission-v1",
+      "signed_serialized_transaction_hash": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+      "state": "SubmittedProtocolBundleTx",
+      "submitted_transaction_hash": "0x753b00103c90f636304ddcf8a969bb5e20957c078d61147baa9e3d69519ad381",
+      "tx_pool_accepted": true
+    }
+  },
+  {
+    "confirmation": {
+      "block_hash": "0x467e50b5d85ba7ec775e29ab8b9d628339a0a95daa5bd6ccbd1b21442afa30d5",
+      "block_number": 81,
+      "bundle_hash": "15fc2f0ac2b53c8df101edf1cd29f86d2171e8f54aa832c1c28e9f0df7c593ce",
+      "canonical_status": "committed-in-canonical-chain",
+      "chain_evidence": "node-committed-confirmation-depth-observed",
+      "committed": true,
+      "confirmation_count": 1,
+      "confirmation_status": "required-depth-observed",
+      "finality_claim": "bounded-observation-not-absolute-finality",
+      "network_chain_id": "ckb_integration_test",
+      "network_genesis_hash": "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5",
+      "observed_tip_hash": "0x467e50b5d85ba7ec775e29ab8b9d628339a0a95daa5bd6ccbd1b21442afa30d5",
+      "observed_tip_number": 81,
+      "raw_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+      "reorgs_observed": 0,
+      "required_confirmation_count": 1,
+      "schema": "cellscript-protocol-bundle-confirmation-v1",
+      "signed_serialized_transaction_hash": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+      "state": "ConfirmedProtocolBundleTx",
+      "submitted_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+      "transaction_index": 1
+    },
+    "lanes": [
+      {
+        "lane": "compact",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 9260625,
+          "bundle_hash": "b6ea10df24272ae806c9dfb4be9fa29319e7b5ad8e3f4a80fea4fd0f9f025810",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9260625
+        }
+      },
+      {
+        "lane": "compact",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 9260625,
+          "bundle_hash": "f13d00b6bed3e35744cd1297dbc9e5cd009c63f5ea61bd1799c0825d016c4083",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9260625
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "compiled-source",
+        "pool": {
+          "aggregate_dry_run_cycles": 9260625,
+          "bundle_hash": "f99d8fd532259330ef1cb52d4d43000329c66d0eb21e6408b4ddf910bf8230bb",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9260625
+        }
+      },
+      {
+        "lane": "full",
+        "mode": "independent",
+        "pool": {
+          "aggregate_dry_run_cycles": 9260625,
+          "bundle_hash": "15fc2f0ac2b53c8df101edf1cd29f86d2171e8f54aa832c1c28e9f0df7c593ce",
+          "chain_evidence": "tx-pool-accepted-uncommitted",
+          "fee_shannons": 0,
+          "raw_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+          "schema": "cellscript-protocol-bundle-tx-pool-v1",
+          "signed_serialized_transaction_hash": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+          "state": "TxPoolAcceptedProtocolBundleTx",
+          "tx_pool_accepted": true,
+          "tx_pool_cycles": 9260625
+        }
+      }
+    ],
+    "restored": {
+      "block_hash": "0x467e50b5d85ba7ec775e29ab8b9d628339a0a95daa5bd6ccbd1b21442afa30d5",
+      "block_number": 81,
+      "commitment": "7a98c8812a5890a0cc4812bfa0c8f12b70a947bdce614b98c4a9e003c0b4a674",
+      "depth": 1,
+      "identity": "{\"schema\":\"cellscript-recovery-journal-identity-v2\",\"version\":2,\"chain_id\":\"ckb_integration_test\",\"genesis_hash\":\"0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5\",\"intent_binding_hash\":\"0x6aac0f18c95032cfcaed39039148dc49594c8ab5156e247bb0dc5c38bf8cd16f\",\"attempt\":0,\"policy\":{\"maximum_rebuilds\":0,\"maximum_observations\":4,\"required_confirmations\":1},\"raw_transaction_hash\":\"0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3\",\"unsigned_serialized_transaction_hash\":\"0xdde58f07e6f8c61fd049810482cf015c4776c9efd00edb05a450772d21008ce2\",\"signed_serialized_transaction_hash\":\"0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27\",\"signing\":{\"kind\":\"signing-session\",\"receipt\":\"c9343c8f43437a9bd79cd36dd3eb740ab4d4d3ae0a32bc3574fbf3533fc1ef08\"}}",
+      "observations": 2,
+      "reorgs": 0,
+      "substituted_body_rejected": true,
+      "tip_hash": "0x467e50b5d85ba7ec775e29ab8b9d628339a0a95daa5bd6ccbd1b21442afa30d5",
+      "tip_number": 81,
+      "transaction_index": 1
+    },
+    "step": "exercise",
+    "submission": {
+      "bundle_hash": "15fc2f0ac2b53c8df101edf1cd29f86d2171e8f54aa832c1c28e9f0df7c593ce",
+      "chain_evidence": "submitted-uncommitted",
+      "committed": false,
+      "raw_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+      "schema": "cellscript-protocol-bundle-submission-v1",
+      "signed_serialized_transaction_hash": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+      "state": "SubmittedProtocolBundleTx",
+      "submitted_transaction_hash": "0xd969f1873017081d82fb13a3784aa0fdde8e17cd09a12cc69fe370677bd4d1f3",
+      "tx_pool_accepted": true
+    }
+  }
+]

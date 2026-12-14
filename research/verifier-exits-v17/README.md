@@ -1,9 +1,21 @@
 # CPC verifier process review on 0.40
 
-**Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 91522d13](https://github.com/CellScript-Labs/CellScript/commit/91522d13cc21bd53710117d69d2ff04069729b3d).
+**Local node results.** Two disposable deployments with
+[CellScript 1cc0aca7](https://github.com/CellScript-Labs/CellScript/commit/1cc0aca72963cfc32ae3f50d6d7341f0986e9873)
+reproduced the 196 call records, ten Type images and 44 refusal outcomes
+from the prior wallet study. Each deployment checked 76 preflights,
+22 signed reconstructions and 22 altered verifier exits. The SDKs
+agreed on 68 checkpoints and 158 ordered approvals per deployment.
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
+
+The [first](a-node.json) and [second](b-node.json) node reports contain
+44 layout reviews across ten submitted transactions. All ten reached
+one confirmation. All ten reopened sessions rejected a substituted
+body with the original raw hash and observed the original inclusion.
+These results cover same-process restoration on local integration chains.
+An offline run replayed both deployments from the saved files. It matched
+the VM events, verifier outcomes and signed layouts byte for byte.
 
 ## What the replay measures
 
@@ -203,3 +215,11 @@ for byte alongside the existing receipt checks. Both runs also compare guest
 images, stack usage, syscall counts, refusal locations and signing paths
 against the previous wallet study. These checks apply to the pinned
 hex4 verifier and CPC Type only.
+
+To check the [saved files](receipts.sha256) and repeat their VM execution
+without sending any transactions, run from the repository root.
+
+```sh
+(cd research/verifier-exits-v17 && sha256sum --check receipts.sha256)
+./research/verifier-exits-v17/replay.sh ../CellScript ../ckb-sdk-rust research/verifier-exits-v17
+```

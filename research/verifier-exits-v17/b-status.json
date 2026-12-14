@@ -1,0 +1,4970 @@
+[
+  {
+    "transaction": "0x15d24b143b679023afe90dbb267ed452d31d900565d8bc8f3624146431905cda",
+    "step": "initialize",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 108,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfafd072f67ab95b0d0a754ffc97a7dd70f0a9270e7fc947aaa7060f1a6ea9905",
+    "step": "initialize",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+    "step": "initialize",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x15d24b143b679023afe90dbb267ed452d31d900565d8bc8f3624146431905cda",
+    "step": "initialize",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 108,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfafd072f67ab95b0d0a754ffc97a7dd70f0a9270e7fc947aaa7060f1a6ea9905",
+    "step": "initialize",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+    "step": "initialize",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x15d24b143b679023afe90dbb267ed452d31d900565d8bc8f3624146431905cda",
+    "step": "initialize",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 108,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfafd072f67ab95b0d0a754ffc97a7dd70f0a9270e7fc947aaa7060f1a6ea9905",
+    "step": "initialize",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+    "step": "initialize",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x15d24b143b679023afe90dbb267ed452d31d900565d8bc8f3624146431905cda",
+    "step": "initialize",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 108,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfafd072f67ab95b0d0a754ffc97a7dd70f0a9270e7fc947aaa7060f1a6ea9905",
+    "step": "initialize",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa021e8ebde38e889a5868710be8c5fb76c11c28219064d7168e95596f21d7d28",
+    "step": "initialize",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 107,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2b628636bd9ecd2454e65d9180782114a522934ab96786e75697f3d492c6c4aa",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x37b56387d5f19ba07e5df614b4e5c261f878fbc0d33e9b0b7fb807f0f3fc0d72",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x670ea9011c6b5bd2bbefcde9082064cbe59a963434177d09e00bb248828f2828",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2b628636bd9ecd2454e65d9180782114a522934ab96786e75697f3d492c6c4aa",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x37b56387d5f19ba07e5df614b4e5c261f878fbc0d33e9b0b7fb807f0f3fc0d72",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x670ea9011c6b5bd2bbefcde9082064cbe59a963434177d09e00bb248828f2828",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2b628636bd9ecd2454e65d9180782114a522934ab96786e75697f3d492c6c4aa",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x37b56387d5f19ba07e5df614b4e5c261f878fbc0d33e9b0b7fb807f0f3fc0d72",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x670ea9011c6b5bd2bbefcde9082064cbe59a963434177d09e00bb248828f2828",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+    "step": "migrate",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2b628636bd9ecd2454e65d9180782114a522934ab96786e75697f3d492c6c4aa",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x37b56387d5f19ba07e5df614b4e5c261f878fbc0d33e9b0b7fb807f0f3fc0d72",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x670ea9011c6b5bd2bbefcde9082064cbe59a963434177d09e00bb248828f2828",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x1c16a77f65824ca6f7e38a73c3cdccf572b196673a99275658c03ffada59f10c",
+    "step": "migrate",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x23d819a9472b80ba5a54c155560b1b8a4bcbebb921ebfa50b15d620172662cf3",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x3ed5f4d6f4b1f1aad81e1e12d31206dd6eb56e3d6abdfb9c1aa1cab154ad04e3",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa64401d4da6314593a06825ad0cba7aa0645e577b96cdba12b35dc19723f8fa2",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x23d819a9472b80ba5a54c155560b1b8a4bcbebb921ebfa50b15d620172662cf3",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x3ed5f4d6f4b1f1aad81e1e12d31206dd6eb56e3d6abdfb9c1aa1cab154ad04e3",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa64401d4da6314593a06825ad0cba7aa0645e577b96cdba12b35dc19723f8fa2",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x23d819a9472b80ba5a54c155560b1b8a4bcbebb921ebfa50b15d620172662cf3",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x3ed5f4d6f4b1f1aad81e1e12d31206dd6eb56e3d6abdfb9c1aa1cab154ad04e3",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa64401d4da6314593a06825ad0cba7aa0645e577b96cdba12b35dc19723f8fa2",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+    "step": "hybrid",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x23d819a9472b80ba5a54c155560b1b8a4bcbebb921ebfa50b15d620172662cf3",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x3ed5f4d6f4b1f1aad81e1e12d31206dd6eb56e3d6abdfb9c1aa1cab154ad04e3",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xa64401d4da6314593a06825ad0cba7aa0645e577b96cdba12b35dc19723f8fa2",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xfe0a9e90215a8421de63925e9908fe400878f41ece8bee02c5b03680e2b01895",
+    "step": "hybrid",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 203,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 711,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 811,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2ea13c3aab5320f6cb6a482fb881f895b4f36cef1008062228c4a374571f5229",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 408,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xd17c48882e2efeea0bd5825139b8d5b6a07601b037f5e94ce3526f5d6913a4cd",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xe88e12f5880ff3f67771d63fa40c0a822ebe51e219b42c863ac4b8e91eefb578",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x5936db0196a4cad18fa8ded76fc574d7b6920efb490deb0cd1212b4312f8d0c7",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 4,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2ea13c3aab5320f6cb6a482fb881f895b4f36cef1008062228c4a374571f5229",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 408,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xd17c48882e2efeea0bd5825139b8d5b6a07601b037f5e94ce3526f5d6913a4cd",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xe88e12f5880ff3f67771d63fa40c0a822ebe51e219b42c863ac4b8e91eefb578",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x5936db0196a4cad18fa8ded76fc574d7b6920efb490deb0cd1212b4312f8d0c7",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 4,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2ea13c3aab5320f6cb6a482fb881f895b4f36cef1008062228c4a374571f5229",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 408,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xd17c48882e2efeea0bd5825139b8d5b6a07601b037f5e94ce3526f5d6913a4cd",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xe88e12f5880ff3f67771d63fa40c0a822ebe51e219b42c863ac4b8e91eefb578",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x5936db0196a4cad18fa8ded76fc574d7b6920efb490deb0cd1212b4312f8d0c7",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 4,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2ea13c3aab5320f6cb6a482fb881f895b4f36cef1008062228c4a374571f5229",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 408,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xd17c48882e2efeea0bd5825139b8d5b6a07601b037f5e94ce3526f5d6913a4cd",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xe88e12f5880ff3f67771d63fa40c0a822ebe51e219b42c863ac4b8e91eefb578",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x5936db0196a4cad18fa8ded76fc574d7b6920efb490deb0cd1212b4312f8d0c7",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": 4,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+    "step": "rotate",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2ea13c3aab5320f6cb6a482fb881f895b4f36cef1008062228c4a374571f5229",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 408,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xd17c48882e2efeea0bd5825139b8d5b6a07601b037f5e94ce3526f5d6913a4cd",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xe88e12f5880ff3f67771d63fa40c0a822ebe51e219b42c863ac4b8e91eefb578",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x5936db0196a4cad18fa8ded76fc574d7b6920efb490deb0cd1212b4312f8d0c7",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 4,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2ea13c3aab5320f6cb6a482fb881f895b4f36cef1008062228c4a374571f5229",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 408,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xd17c48882e2efeea0bd5825139b8d5b6a07601b037f5e94ce3526f5d6913a4cd",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xe88e12f5880ff3f67771d63fa40c0a822ebe51e219b42c863ac4b8e91eefb578",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xba2528c952f1fce250bf94a23d64c3865679999c52f75be969c3ddde5017e01b",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 3,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x5936db0196a4cad18fa8ded76fc574d7b6920efb490deb0cd1212b4312f8d0c7",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": 4,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0xac21ac4af0b5caa357e38925266820c7f7cb46761dfd7bb592d95d1fcc10288a",
+    "step": "rotate",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 407,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          206,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 818,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 3,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 918,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 4,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 1022,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x8fb9e86719f39fb39c8e03bdc70983b44d44404add147395d483752117063e53",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x30df92e4bf3c9658f47e5d270a856042cb14dbb2f9e3f2cfc572bb2d6a96637a",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x4bbbb213d4da9d7fda089867b7b63c5950d3a7655a39d389d6a248b4e172825c",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x8fb9e86719f39fb39c8e03bdc70983b44d44404add147395d483752117063e53",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x30df92e4bf3c9658f47e5d270a856042cb14dbb2f9e3f2cfc572bb2d6a96637a",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x4bbbb213d4da9d7fda089867b7b63c5950d3a7655a39d389d6a248b4e172825c",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x8fb9e86719f39fb39c8e03bdc70983b44d44404add147395d483752117063e53",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x30df92e4bf3c9658f47e5d270a856042cb14dbb2f9e3f2cfc572bb2d6a96637a",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x4bbbb213d4da9d7fda089867b7b63c5950d3a7655a39d389d6a248b4e172825c",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+    "step": "exercise",
+    "mode": "compiled-source",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x8fb9e86719f39fb39c8e03bdc70983b44d44404add147395d483752117063e53",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": 0,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x30df92e4bf3c9658f47e5d270a856042cb14dbb2f9e3f2cfc572bb2d6a96637a",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": 1,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 48,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 1,
+        "outcome": {
+          "kind": "child-rejection",
+          "child_exit": 1,
+          "parent_exit": 48,
+          "protocol": {
+            "declaration": "PolicyError",
+            "exit": 48,
+            "module": "cobuild::cryptographic_policy",
+            "variant": "Signature"
+          }
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x4bbbb213d4da9d7fda089867b7b63c5950d3a7655a39d389d6a248b4e172825c",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": 2,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "transaction": "0x2f3d90a292f8ac44517f8ba43fe678ce926c54843ea8ea68230a005835032d27",
+    "step": "exercise",
+    "mode": "independent",
+    "writer": null,
+    "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3",
+    "exit": 0,
+    "lock": {
+      "length": 204,
+      "offset": 20,
+      "slot": 1
+    },
+    "table": 691,
+    "calls": [
+      {
+        "pid": 1,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 715,
+        "argv_bytes": [
+          2,
+          208,
+          64,
+          40
+        ]
+      },
+      {
+        "pid": 2,
+        "wait": 0,
+        "outcome": {
+          "kind": "resumed"
+        },
+        "proof_offset": 819,
+        "argv_bytes": [
+          2,
+          192,
+          64,
+          40
+        ]
+      }
+    ]
+  }
+]

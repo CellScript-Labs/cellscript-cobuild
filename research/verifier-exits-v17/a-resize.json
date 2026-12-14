@@ -1,0 +1,222 @@
+[
+  {
+    "context": "0xb56b139c43589ab08550e8abefc7e2cde116a6d6213cf13c92a17693eea2cf13",
+    "descriptor": "dc1a590de7194231c6fe943f1ec68e2edb447da5105a46d3bdc44ae8254aad1e",
+    "digest": "0xd8a9fb4cb859c20180865955513c0d1fd0631b3da523654e5a85120e816a0576",
+    "maximalCandidate": "0xc9542409cb16363726c1fb10275b02a9be527be8e0181a38db1341b8efedb6be",
+    "mode": "compiled-source",
+    "original": "0x5db77927f5820e078cb5c84bd573663ab6d7c67d5e1e2e46c9968edba0722885",
+    "policy": "0x9bfc536e0a74b23ebc7db541a920a44a7318e6549ce9feaa07e8f417d4ca3b5e",
+    "priorCandidate": "0x0210af4c36cb02bb1f8bbfdcc1786f095e093fa81e43cdf3baa24ae69fcd05f7",
+    "priorStage": "wallet",
+    "proposed": "0x84ff4f99894e50214376e00245dcf31ea29f2f4e8f790985a522a37e14ea3785",
+    "wallet": {
+      "proof": null,
+      "status": "waiting-for-predecessors",
+      "walletLockHash": "0x98a449971e1a720c81758980223484a2c505c49453ecb01312a67e4b266c0ed9",
+      "writer": 4
+    },
+    "writers": [
+      {
+        "after": {
+          "length": 108,
+          "offset": 0
+        },
+        "before": {
+          "length": 108,
+          "offset": 0
+        },
+        "member": {
+          "algorithm": 0,
+          "encoding": {
+            "kind": "u32-le",
+            "maximum": 104,
+            "minimum": 41
+          },
+          "key": "0xfc2e7076f4c17229f3481e13a1bd8623585bdd72000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x602d2360833afca72715a58de507deed7c69f5c2cb1f8e4ba67ea0ddb4862917",
+        "status": "eligible",
+        "writer": 0
+      },
+      {
+        "after": {
+          "length": 96,
+          "offset": 108
+        },
+        "before": {
+          "length": 96,
+          "offset": 108
+        },
+        "member": {
+          "algorithm": 7,
+          "encoding": {
+            "bytes": 96,
+            "kind": "fixed"
+          },
+          "key": "0xc09a6a53fedbdd85eba2816b3221285da973a2a6000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x0afe79ba763d1f6a8ddb33b6969e728816d6c8452e20a9d0a188b02d0f36f100",
+        "status": "eligible",
+        "writer": 1
+      },
+      {
+        "after": {
+          "length": 108,
+          "offset": 204
+        },
+        "before": {
+          "length": 108,
+          "offset": 204
+        },
+        "member": {
+          "algorithm": 0,
+          "encoding": {
+            "kind": "u32-le",
+            "maximum": 104,
+            "minimum": 41
+          },
+          "key": "0xaa36ee3339544bdb08852d06ff75024d30d08575000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x3077937ff03ab8f7ba9c55e2e7b696d1f9be2f14679b1f23fd81da438bf17633",
+        "status": "eligible",
+        "writer": 2
+      },
+      {
+        "after": {
+          "length": 96,
+          "offset": 312
+        },
+        "before": {
+          "length": 1,
+          "offset": 312
+        },
+        "member": {
+          "algorithm": 7,
+          "encoding": {
+            "bytes": 96,
+            "kind": "fixed"
+          },
+          "key": "0x79b0577f7fdfc984674a32c7d36b24c04e721ca7000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x5bef4cf1ca5863241e9fa50345a3b961136a825ed7bd24d6afd6a6e938034229",
+        "status": "seal-changed",
+        "writer": 3
+      }
+    ]
+  },
+  {
+    "context": "0xb56b139c43589ab08550e8abefc7e2cde116a6d6213cf13c92a17693eea2cf13",
+    "descriptor": "dc1a590de7194231c6fe943f1ec68e2edb447da5105a46d3bdc44ae8254aad1e",
+    "digest": "0xd8a9fb4cb859c20180865955513c0d1fd0631b3da523654e5a85120e816a0576",
+    "maximalCandidate": "0xc9542409cb16363726c1fb10275b02a9be527be8e0181a38db1341b8efedb6be",
+    "mode": "independent",
+    "original": "0x5db77927f5820e078cb5c84bd573663ab6d7c67d5e1e2e46c9968edba0722885",
+    "policy": "0x9bfc536e0a74b23ebc7db541a920a44a7318e6549ce9feaa07e8f417d4ca3b5e",
+    "priorCandidate": "0x0210af4c36cb02bb1f8bbfdcc1786f095e093fa81e43cdf3baa24ae69fcd05f7",
+    "priorStage": "wallet",
+    "proposed": "0x84ff4f99894e50214376e00245dcf31ea29f2f4e8f790985a522a37e14ea3785",
+    "wallet": {
+      "proof": null,
+      "status": "waiting-for-predecessors",
+      "walletLockHash": "0x98a449971e1a720c81758980223484a2c505c49453ecb01312a67e4b266c0ed9",
+      "writer": 4
+    },
+    "writers": [
+      {
+        "after": {
+          "length": 108,
+          "offset": 0
+        },
+        "before": {
+          "length": 108,
+          "offset": 0
+        },
+        "member": {
+          "algorithm": 0,
+          "encoding": {
+            "kind": "u32-le",
+            "maximum": 104,
+            "minimum": 41
+          },
+          "key": "0xfc2e7076f4c17229f3481e13a1bd8623585bdd72000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x602d2360833afca72715a58de507deed7c69f5c2cb1f8e4ba67ea0ddb4862917",
+        "status": "eligible",
+        "writer": 0
+      },
+      {
+        "after": {
+          "length": 96,
+          "offset": 108
+        },
+        "before": {
+          "length": 96,
+          "offset": 108
+        },
+        "member": {
+          "algorithm": 7,
+          "encoding": {
+            "bytes": 96,
+            "kind": "fixed"
+          },
+          "key": "0xc09a6a53fedbdd85eba2816b3221285da973a2a6000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x0afe79ba763d1f6a8ddb33b6969e728816d6c8452e20a9d0a188b02d0f36f100",
+        "status": "eligible",
+        "writer": 1
+      },
+      {
+        "after": {
+          "length": 108,
+          "offset": 204
+        },
+        "before": {
+          "length": 108,
+          "offset": 204
+        },
+        "member": {
+          "algorithm": 0,
+          "encoding": {
+            "kind": "u32-le",
+            "maximum": 104,
+            "minimum": 41
+          },
+          "key": "0xaa36ee3339544bdb08852d06ff75024d30d08575000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x3077937ff03ab8f7ba9c55e2e7b696d1f9be2f14679b1f23fd81da438bf17633",
+        "status": "eligible",
+        "writer": 2
+      },
+      {
+        "after": {
+          "length": 96,
+          "offset": 312
+        },
+        "before": {
+          "length": 1,
+          "offset": 312
+        },
+        "member": {
+          "algorithm": 7,
+          "encoding": {
+            "bytes": 96,
+            "kind": "fixed"
+          },
+          "key": "0x79b0577f7fdfc984674a32c7d36b24c04e721ca7000000000000000000000000",
+          "verifier": "0x1f55dc1cee96cfee4022a0ce9a6808c4d6056c460625b6f009a529d3c872f1f3"
+        },
+        "proof": "0x5bef4cf1ca5863241e9fa50345a3b961136a825ed7bd24d6afd6a6e938034229",
+        "status": "seal-changed",
+        "writer": 3
+      }
+    ]
+  }
+]

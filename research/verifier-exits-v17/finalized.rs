@@ -63,11 +63,12 @@ impl Review<'_> {
             ensure!(state == waiting.schedule()?);
             let observed = self.review_delayed(&restored, &missing.request)?;
             ensure!(restored.checkpoint()? == saved && restored.schedule()? == state);
+            let (progress, placements) = (state.progress, state.placements);
             restored.submit(missing)?;
             ensure!(restored.ready()?.as_slice() == std::slice::from_ref(&wallet.request));
             ensure!(restored.candidate().data().as_slice() == live.candidate().data().as_slice());
             delayed.push(json!({
-                "writer":writer, "observed":observed, "progress":state.progress, "placements":state.placements,
+                "writer":writer, "observed":observed, "progress":progress, "placements":placements,
                 "checkpoint":String::from_utf8(saved.bytes)?, "commitment":saved.commitment
             }));
         }
