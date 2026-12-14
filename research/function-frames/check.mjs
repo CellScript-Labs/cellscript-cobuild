@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
@@ -7,10 +8,12 @@ import {fileURLToPath} from 'node:url'
 const read = path => JSON.parse(readFileSync(path))
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+const baseline = readFileSync('../mixed-bundle/translation.rev', 'utf8').trim()
+const archived = path => execFileSync('git', ['show', baseline + ':' + path])
 const {entry, corpus, source, results, inventory} = read('measurements.json')
 assert.equal(entry, 'message')
 assert.equal(corpus, 'messages')
-assert.equal(hash(readFileSync('../../src/' + entry + '.cell')), source)
+assert.equal(hash(archived('src/' + entry + '.cell')), source)
 const {before, after, control, candidate} = results
 assert.equal(before.sha256, '942cedc971a41537eaff66001eb4cc5e6ed62a60ad48c1f9ede0b267a8e2d694')
 assert.equal(after.sha256, control.sha256)
@@ -34,7 +37,7 @@ function costs(groups) {
   }
 }
 
-const rows = ['../../docs/', '../../docs/development-040/', './'].map(prefix => read(prefix + corpus + '.json'))
+const rows = ['../../docs/', '../../docs/development-040/', './'].map(prefix => prefix === '../../docs/' ? JSON.parse(archived('docs/' + corpus + '.json')) : read(prefix + corpus + '.json'))
 for (const [i, set] of rows.entries()) {
   assert.equal(set.length, 25)
   const elf = [before, control, candidate][i]

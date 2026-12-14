@@ -32,11 +32,11 @@ Each deployment committed eight application transactions after setup. Each also 
 | Path | Mint Type cycles | Burn Type cycles | Type ELF bytes | Type observed stack bytes | Type touched page bytes | Tx bytes mint / burn |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Reference | 32,248 | 32,240 | 40,160 | 1,808 | 585,728 | 658 / 597 |
-| Native | 5,920 | 4,900 | 2,328 | 6,800 | 16,384 | 539 / 478 |
-| Extra | 8,820 | 8,832 | 3,472 | 2,864 | 12,288 | 576 / 515 |
-| Custom | 10,310 | 10,326 | 4,920 | 3,504 | 16,384 | 658 / 597 |
+| Native | 5,920 | 4,900 | 2,328 | 5,760 | 16,384 | 539 / 478 |
+| Extra | 8,784 | 8,796 | 3,400 | 1,824 | 12,288 | 576 / 515 |
+| Custom | 10,292 | 10,308 | 4,784 | 2,496 | 16,384 | 658 / 597 |
 
-[First group traces](placement-groups.json) and [repeat group traces](placement-repeat-groups.json) agree on every Type observation. Keys and Lock costs vary. The native Type uses 81.6% and 84.8% fewer cycles, a 94.2% smaller ELF and 4,992 additional observed stack bytes relative to the reference. These paths perform different decoding work. Changing the Lock also changes total cost. Touched pages measure distinct guest pages accessed. They do not measure peak live allocation. Each deployed code Cell reserves ELF length plus 100 CKB in the harness.
+[First group traces](placement-groups.json) and [repeat group traces](placement-repeat-groups.json) agree on every Type observation. Keys and Lock costs vary. The native Type uses 81.6% and 84.8% fewer cycles, a 94.2% smaller ELF and 3,952 additional observed stack bytes relative to the reference. These paths perform different decoding work. Changing the Lock also changes total cost. Touched pages measure distinct guest pages accessed. They do not measure peak live allocation. Each deployed code Cell reserves ELF length plus 100 CKB in the harness.
 
 Strict ProofPlan checks report zero issues for 7 native, 15 extra and 15 custom records. Body EffectFacts have five, seven and six context reads respectively. Native witness parameters are decoded by the wrapper. Include the entry contract when computing coverage. The independent checker binds the artifact and sidecars. It makes no semantic equivalence claim.
 

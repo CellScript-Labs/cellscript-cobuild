@@ -30,13 +30,14 @@ Each rotation has five refusal controls. Removing either group record and signin
 
 ## Reproduce
 
+Use a full clone. The study script restores the signed revision, its compiler and its metadata in a separate directory.
+
 Use the [repository prerequisites](../../../README.md), Node.js 22.18 or newer and the [stream compiler pin](../stream/compiler.rev). From the repository root run
 
 ```sh
 ./scripts/reference.sh
-./research/mixed-bundle/policy/replay.sh
-./research/mixed-bundle/policy/helpers.sh
-CKB_BIN=/absolute/path/to/ckb ./research/mixed-bundle/policy/replay.sh --fresh
+./research/mixed-bundle/study.sh --stream
+CKB_BIN=/absolute/path/to/ckb ./research/mixed-bundle/study.sh --policy-node
 ```
 
 The final command adds a disposable local node matching [the CKB revision](../../../node/ckb.rev). The helper diagnostic checks the current E2101 boundary separately from the archived deployments. See [the register](../../../CELLSCRIPT_FEEDBACK.md).

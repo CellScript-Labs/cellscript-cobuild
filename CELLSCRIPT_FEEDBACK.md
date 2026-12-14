@@ -1,5 +1,11 @@
 # CellScript feedback · Transaction Co-Build
 
+## Default build · 0.40 · 2026-12-14
+
+All six entries use [3a591203](compiler.rev). [The message Type](docs/MESSAGES.md) matches all 25 upstream exits and transaction sizes. Its ELF is 4,784 bytes with 16 ProofPlan records. Both Type implementations run beside the [Spore pin](spore.rev) in two independent deployments. The [group traces](docs/JOINT.md) cover 24 application transactions, 104 groups and 120 rejected variants. Incorrect Spore claims and missing messages have one set of numeric expectations. Ordinary, placement, streaming, mixed and joint replays all check the rebuilt programs.
+
+OTX verification requires the signed prefix for each implementation. Every mixed deployment checks both solo spending attempts. Removing either proof now fails replay. The original Locks and auth executable remain external. The earlier studies below use their own recorded revisions.
+
 ## Medium · Declare the signed field even for ordinary wallets
 
 The [recorded rotations](research/checkpoint-review/) use one standard

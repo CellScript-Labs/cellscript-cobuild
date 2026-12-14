@@ -9,7 +9,7 @@ rustup toolchain install 1.95.0 --profile minimal
 ./scripts/node.sh
 ```
 
-The [runner](../scripts/node.sh) runs the offline checks and creates a disposable chain on local listeners. It builds CKB 0.207.0 at [f7fa4436](../node/ckb.rev) unless `CKB_BIN` names a trusted binary built at that revision. The runner checks the version string and records the executable SHA-256. The [saved trial](signed.json) used `1324c336361f7293914cccd691ce9fe249a122b49a02800d82607a49c6f9644b`. The [integration spec](https://github.com/nervosnetwork/ckb/blob/f7fa4436737756f97a24e254f22c13a36316ecea/test/template/specs/integration.toml) supplies dummy mining and zero cellbase maturity. Fees are zero. Keys are generated in memory. There is no wallet or public network.
+The [runner](../scripts/node.sh) runs the offline checks and creates a disposable chain on local listeners. It builds CKB 0.207.0 at [f7fa4436](../node/ckb.rev) unless `CKB_BIN` names a trusted binary built at that revision. The runner checks the version string and records the executable SHA-256. The [saved trial](signed.json) used `4920513cd602d55393c860a20502a1b20b472a8d5b81d06f63579933585c21bb`. The [integration spec](https://github.com/nervosnetwork/ckb/blob/f7fa4436737756f97a24e254f22c13a36316ecea/test/template/specs/integration.toml) supplies dummy mining and zero cellbase maturity. Fees are zero. Keys are generated in memory. There is no wallet or public network.
 
 Each invocation writes `signed.json` to the printed directory and runs a separate offline replay of that file. New keys, OutPoints, transaction hashes, signatures and cycle counts vary. Two fresh local runs reproduced the verdicts. The node receives ordinary `send_transaction` submissions for successful transactions and `dry_run_transaction` for controls. The harness checks inclusion, witness bytes, new live Cells and consumption of inputs.
 
@@ -17,17 +17,17 @@ Each invocation writes `signed.json` to the printed directory and runs a separat
 
 The [pinned PoC](https://github.com/cryptape/ckb-transaction-cobuild-poc/tree/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0) supplies the Rust demos, the auth executable and secp256k1 table. [Build flags](../scripts/reference.sh) and [SHA-256 checks](../scripts/references.sha256) cover all three reference programs and the two external dependencies. The genesis secp256k1 table must match the PoC bytes exactly. Both Rust Locks use the upstream dynamic auth library. Only the [Type program](../src/message.cell) is translated in this experiment.
 
-The shared deployment commits auth, the ordinary Lock, OTX Lock, Rust Type and CellScript Type in outputs 0 through 4. Each code Cell reserves the file length plus 100 CKB. The Type reserves are 40,260 and 5,020 CKB. Lock and Type Scripts use `data2`. The deployment data hash changes with the implementation. Two disjoint sets of three 1,000 CKB funding Cells use the same owners, order and data. Both sets follow the [same five steps](../node/src/lifecycle.rs).
+The shared deployment commits auth, the ordinary Lock, OTX Lock, Rust Type and CellScript Type in outputs 0 through 4. Each code Cell reserves the file length plus 100 CKB. The Type reserves are 40,260 and 4,884 CKB. Lock and Type Scripts use `data2`. The deployment data hash changes with the implementation. Two disjoint sets of three 1,000 CKB funding Cells use the same owners, order and data. Both sets follow the [same five steps](../node/src/lifecycle.rs).
 
 | Operation | Script activity | Rust path cycles | CellScript path cycles |
 | --- | --- | ---: | ---: |
-| Mint | Alice at 0 and 2, Bob at 1 carrying the single message, Type 01 created | 6,250,535 | 6,194,931 |
-| Burn and mint | Alice carries two actions, BURN for Type 01 and MINT for Type 02, encoded in reverse order | 6,297,837 | 6,198,461 |
-| Burn | Bob spends the Type 02 Cell | 3,127,148 | 3,093,515 |
-| Payment | Two original SighashAllOnly groups fund OTX Locks | 6,151,818 | 6,168,853 |
-| Settlement | Two original OTX groups sign separate ranges | 6,293,887 | 6,286,276 |
+| Mint | Alice at 0 and 2, Bob at 1 carrying the single message, Type 01 created | 6,276,387 | 6,208,078 |
+| Burn and mint | Alice carries two actions, BURN for Type 01 and MINT for Type 02, encoded in reverse order | 6,289,082 | 6,211,643 |
+| Burn | Bob spends the Type 02 Cell | 3,101,536 | 3,075,525 |
+| Payment | Two original SighashAllOnly groups fund OTX Locks | 6,191,813 | 6,177,076 |
+| Settlement | Two original OTX groups sign separate ranges | 6,298,038 | 6,318,808 |
 
-Each number is the full dry-run cost of one committed transaction, including authentication. The last two rows run no Type. Their differing costs illustrate the effects of different signatures and transaction identities. See [the isolated VM study](MESSAGES.md) for controlled Type comparisons. The CellScript two-Type transaction hash was `0x628331d0b04f64aa2670130fd9d8c9a6011b477f058eed2890e77f79430f2a07`.
+Each number is the full dry-run cost of one committed transaction, including authentication. The last two rows run no Type. Their differing costs illustrate the effects of different signatures and transaction identities. See [the isolated VM study](MESSAGES.md) for controlled Type comparisons. The CellScript two-Type transaction hash was `0xf4c5afeb58605797be821c6846c8a153ea2ee13e5cd1c817c2ea3105d4adab65`.
 
 ## What each signature covers
 

@@ -208,7 +208,6 @@ struct Failure<'a> {
 fn controls(codes: &[String], arm: Arm, step: Step) -> [Failure<'_>; 5] {
     let source = if step == Step::Mint { "Outputs[1].Type" } else { "Inputs[1].Type" };
     let token = &codes[arm.token];
-    let rust = arm.token == 4;
     let bad = match step {
         Step::Mint => 12,
         Step::Transfer => 13,
@@ -245,13 +244,7 @@ fn controls(codes: &[String], arm: Arm, step: Step) -> [Failure<'_>; 5] {
             stale: None,
             source,
             code: token,
-            exit: if rust {
-                bad
-            } else if step == Step::Burn {
-                38
-            } else {
-                5
-            },
+            exit: bad,
         },
         Failure {
             label: "empty Spore slot",
@@ -259,7 +252,7 @@ fn controls(codes: &[String], arm: Arm, step: Step) -> [Failure<'_>; 5] {
             stale: None,
             source,
             code: token,
-            exit: if rust { 8 } else { 5 },
+            exit: 8,
         },
     ]
 }

@@ -203,9 +203,7 @@ fn verify_leg(ctx: &mut Vm, saved: &Value, codes: &[String], translated: bool) -
         let tx = packed_tx(&body)?;
         if name == "settlement" {
             let digests = verify::ranges(ctx, &tx, 2)?;
-            if let Some(prefix) = run.get("prefix") {
-                check_extension(ctx, &body, prefix, &digests)?;
-            }
+            check_extension(ctx, &body, &run["prefix"], &digests)?;
         } else {
             verify::ordinary(ctx, &tx, msg.as_ref().map(|(i, m)| (*i, m.as_slice())), EXTRA)?;
         }
@@ -303,6 +301,9 @@ pub(crate) fn restore(saved: &mut Value, paths: &[&str]) -> Result<(Vm, Vec<Stri
 }
 
 fn replay(mut saved: Value) -> Result<()> {
+    for arm in ["original", "cellscript"] {
+        ensure!(saved[arm]["prefix"].is_object(), "missing signed prefix for {arm}");
+    }
     let (mut ctx, codes) = restore(&mut saved, &FILES)?;
     for translated in [false, true] {
         verify_leg(&mut ctx, &saved, &codes, translated)?;
@@ -319,14 +320,7 @@ fn replay_signed_steps_and_controls() -> Result<()> {
 #[ignore = "requires receipts from scripts/node.sh"]
 fn replay_fresh_chain() -> Result<()> {
     let file = Path::new(&std::env::var("RUN_DIR")?).join("signed.json");
-    replay_staged(serde_json::from_slice(&fs::read(file)?)?)
-}
-
-fn replay_staged(data: Value) -> Result<()> {
-    for arm in ["original", "cellscript"] {
-        ensure!(data[arm]["prefix"].is_object(), "missing signed prefix");
-    }
-    replay(data)
+    replay(serde_json::from_slice(&fs::read(file)?)?)
 }
 
 #[test]
@@ -337,11 +331,16 @@ fn signed_prefix_survives_otx_extension() -> Result<()> {
         ensure!(data[arm]["settlement"]["tx_hash"] != repeat[arm]["settlement"]["tx_hash"]);
         ensure!(data[arm]["prefix"]["tx"]["witnesses"][1] != repeat[arm]["prefix"]["tx"]["witnesses"][1]);
     }
-    replay_staged(data.clone())?;
-    replay_staged(repeat)?;
+    replay(data.clone())?;
+    replay(repeat)?;
+    for arm in ["original", "cellscript"] {
+        let mut incomplete = data.clone();
+        incomplete[arm].as_object_mut().unwrap().remove("prefix");
+        ensure!(replay(incomplete).unwrap_err().to_string() == format!("missing signed prefix for {arm}"));
+    }
     let mut changed = data;
     changed["original"]["prefix"]["tx"]["witnesses"][1] = changed["cellscript"]["prefix"]["tx"]["witnesses"][1].clone();
-    ensure!(replay_staged(changed).is_err(), "accepted a different signed prefix");
+    ensure!(replay(changed).is_err(), "accepted a different signed prefix");
     Ok(())
 }
 

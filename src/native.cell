@@ -1,7 +1,7 @@
 module cobuild::native_receipt;
 
 // A single addressed business action. The wallet owns WitnessArgs.lock.
-public action verify(witness recipient: Hash, witness operation: u32) {
+pub action verify(witness recipient: Hash, witness operation: u32) {
     require recipient == ckb::current_script_hash();
     let before = source::group_input(0);
     let after = source::group_output(0);

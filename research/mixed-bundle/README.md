@@ -37,11 +37,13 @@ The application assembles already signed raw records in its own transaction. The
 
 ## Reproduce
 
+Use a full clone. The study script restores the signed revision, its compiler and its metadata in a separate directory.
+
 The public [compiler pin](../../compiler.rev) builds the ordinary VM and signed-node study. This optional experiment requires the separate [development revision](compiler.rev) with frozen raw slots and a checkout containing the [SDK pin](sdk.rev). The development commit may be unavailable in a public clone. The research path is outside the public CI claim.
 
 ```bash
 ./scripts/check.sh
-research/mixed-bundle/replay.sh /path/to/CellScript /path/to/ckb-sdk-rust
+research/mixed-bundle/study.sh --bundle /path/to/CellScript /path/to/ckb-sdk-rust
 ```
 
 The script extracts both pins into disposable directories and keeps the public VM harness and development compiler in separate Cargo targets. It compares all six accepted transactions, the placement conflict, the changed-byte controls and the saved VM results offline. The [public singleton deployments](../../docs/ENTRY_MODES.md) remain separate.

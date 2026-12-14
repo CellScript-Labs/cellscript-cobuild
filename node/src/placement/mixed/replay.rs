@@ -59,7 +59,8 @@ fn with_signatures(mut body: Value, signed: &Value) -> Result<packed::Transactio
     packed_tx(&body)
 }
 
-fn replay(mut report: Value, check_solo: bool) -> Result<Value> {
+fn replay(mut report: Value) -> Result<Value> {
+    ensure!(report["mixed"]["standard_alone"].is_object(), "missing single-owner transaction");
     let (mut ctx, codes) = restore(&mut report, &PROGRAMS)?;
     let base = report["cellbase"].as_str().context("genesis")?;
     let secp = ckb_system_scripts::BUNDLED_CELL.get("specs/cells/secp256k1_blake160_sighash_all")?.into_owned();
@@ -102,18 +103,15 @@ fn replay(mut report: Value, check_solo: bool) -> Result<Value> {
 
     let cases = data["rejected"].as_array().context("rejections")?;
     let ty = &codes[Native.code()];
-    let mut specs = vec![
+    let specs = [
         ("edited mint extra", "Inputs[0].Lock", codes[1].as_str(), 5),
         ("stale raw seal", "Inputs[1].Lock", codes[1].as_str(), 5),
         ("stale standard seal", "Inputs[0].Lock", SECP, -31),
         ("both sign opposite operation", "Inputs[0].Type", ty.as_str(), 5),
         ("shared input collision", "Inputs[0].Type", ty.as_str(), 25),
+        ("legacy receipt alone", "Inputs[0].Type", ty.as_str(), 25),
     ];
-    if check_solo {
-        specs.push(("legacy receipt alone", "Inputs[0].Type", ty.as_str(), 25));
-    }
     ensure!(cases.len() == specs.len());
-    ensure!(data.get("standard_alone").is_some() == check_solo);
     let swapped = [order[1], order[0]];
     ensure!(plan.positions(&swapped, &plan.redeem(&order)?).is_err());
     let alternate = plan.redeem(&swapped)?;
@@ -158,7 +156,7 @@ fn replay(mut report: Value, check_solo: bool) -> Result<Value> {
     }
     let mut ledger = json!({"steps":steps,"rejections":cases.len(),"signing_digests":{"mint":m,
         "burn":{"legacy":a,"standard":b},"reversed":{"legacy":x,"standard":y}}});
-    if check_solo {
+    {
         let solo = &data["standard_alone"];
         let one = with_signatures(plan.solo(issue, 1)?, &solo["tx"])?;
         crate::placement::replay::native(&ctx, &one, &burn)?;
@@ -181,14 +179,17 @@ fn replay(mut report: Value, check_solo: bool) -> Result<Value> {
 fn fresh() -> Result<()> {
     let path = std::env::var("RUN_DIR")?;
     let dir = Path::new(&path);
-    let records = replay(serde_json::from_slice(&fs::read(dir.join("mixed.json"))?)?, true)?;
+    let records = replay(serde_json::from_slice(&fs::read(dir.join("mixed.json"))?)?)?;
     fs::write(dir.join("mixed-groups.json"), serde_json::to_string_pretty(&records)? + "\n")?;
     Ok(())
 }
 
 #[test]
 fn shared_input() -> Result<()> {
-    let observed = replay(serde_json::from_str(include_str!("../../../../docs/mixed.json"))?, false)?;
+    let mut report: Value = serde_json::from_str(include_str!("../../../../docs/mixed.json"))?;
+    let observed = replay(report.clone())?;
+    report["mixed"].as_object_mut().unwrap().remove("standard_alone");
+    ensure!(replay(report).unwrap_err().to_string() == "missing single-owner transaction");
     let expected: Value = serde_json::from_str(include_str!("../../../../docs/mixed-groups.json"))?;
     ensure!(observed == expected);
     Ok(())
@@ -207,7 +208,7 @@ fn each_receipt_as_the_only_input() -> Result<()> {
         (first, include_str!("../../../../docs/mixed-solo-groups.json")),
         (second, include_str!("../../../../docs/mixed-solo-repeat-groups.json")),
     ] {
-        ensure!(replay(report, true)? == serde_json::from_str::<Value>(ledger)?, "solo observations changed");
+        ensure!(replay(report)? == serde_json::from_str::<Value>(ledger)?, "solo observations changed");
     }
     Ok(())
 }

@@ -3,7 +3,7 @@ module cobuild::stream_receipt;
 
 // Commit a bounded raw witness on mint and verify the same material on burn.
 // The Type binds the digest. Authorization stays with the actual input Lock.
-private fn check_material(operation: u64, index: u64) -> bool {
+fn check_material(operation: u64, index: u64) -> bool {
     if !(witness::count() == index + 1) { return false; }
     let raw = witness::bounded_raw(source::input(index), 8193);
     let digest = witness::blake2b(raw);
@@ -22,14 +22,14 @@ private fn check_material(operation: u64, index: u64) -> bool {
     return Hash::from_bytes(ckb::cell_data_bytes32(before, 0)) == digest;
 }
 
-public action verify(witness recipient: Hash, witness operation: u32) {
+pub action verify(witness recipient: Hash, witness operation: u32) {
     require recipient == ckb::current_script_hash();
     require check_material(operation as u64, ckb::cell_count(source::input(0)));
 }
 
 // This separate deployment leaves the entire group head to SighashAllOnly.
 // The first extra carries the same CSARG bytes. The second holds the material.
-public action via_extra() {
+pub action via_extra() {
     let inputs = ckb::cell_count(source::input(0));
     let envelope = source::input(inputs);
     require witness::size(envelope) == 44;

@@ -1,12 +1,12 @@
 module cobuild::message_first;
 
-private const NO_MESSAGE: u64 = 0;
-private const ACCEPT: u64 = 1;
-private const INVALID_ACTION: u64 = 2;
-private const MINT: u64 = 0x544e494d;
-private const BURN: u64 = 0x4e525542;
+const NO_MESSAGE: u64 = 0;
+const ACCEPT: u64 = 1;
+const INVALID_ACTION: u64 = 2;
+const MINT: u64 = 0x544e494d;
+const BURN: u64 = 0x4e525542;
 
-private fn valid_action(tag: u64) -> bool {
+fn valid_action(tag: u64) -> bool {
     let before = source::group_input(0);
     let after = source::group_output(0);
     if tag == MINT {
@@ -21,7 +21,7 @@ private fn valid_action(tag: u64) -> bool {
 }
 
 // Classify only a fully decoded SighashAll. A malformed layout is not a message.
-private fn classify(position: u64) -> u64 {
+fn classify(position: u64) -> u64 {
     let w = source::input(position);
     let n = witness::size(w);
     if n < 32 { return NO_MESSAGE; }
@@ -71,7 +71,7 @@ private fn classify(position: u64) -> u64 {
 }
 
 // The upstream *demo* checks matched actions only for a unique decoded message.
-public action verify() {
+pub action verify() {
     let count = witness::count();
     let mut messages: u64 = 0;
     let mut decision = NO_MESSAGE;

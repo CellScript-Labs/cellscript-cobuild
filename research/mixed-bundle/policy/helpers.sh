@@ -14,7 +14,7 @@ for name in shared outside small; do
     sed '/^module /a private fn count_ok(inputs: u64) -> bool { return witness::count() == inputs + 1; }
       s/require witness::count() == inputs + 1;/require count_ok(inputs);/' "$lab/actions.cell" >"$file"
   else
-    sed '/^public action verify/,$d' src/stream.cell >"$file"
+    git show "$(cat research/mixed-bundle/translation.rev):src/stream.cell" | sed '/^public action verify/,$d' >"$file"
     cat >>"$file" <<'CELL'
 public action mint(witness length: u32) {
     let inputs = ckb::cell_count(source::input(0));

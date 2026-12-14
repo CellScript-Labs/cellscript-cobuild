@@ -66,7 +66,7 @@
 | Original authors | Cryptape, including xjd, Mohanson and Quake Wang · [Full upstream history](https://github.com/cryptape/ckb-transaction-cobuild-poc/commits/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0) |
 | Upstream license | No repository-wide license found at this pin |
 | New implementation | [MIT](LICENSE) · [Attribution and scope](NOTICE.md) |
-| Compiler | [CellScript `1f465296`](https://github.com/CellScript-Labs/CellScript/commit/1f465296582894c0269e890a6fd05c8f9fc1e1b8), Edition 2027, authoring v14 |
+| Compiler | [CellScript `3a591203`](https://github.com/CellScript-Labs/CellScript/commit/3a591203b1dd66e632439035bbca6881fe8bfe58), Edition 2027, authoring v16 |
 
 ## Maintainer Invitation
 
@@ -79,6 +79,8 @@ We would also be happy to continue supporting the implementation through improve
 Until such an arrangement is established, this repository remains an independent research implementation. It does not imply endorsement by or affiliation with the original protocol team.
 
 ## What runs today
+
+The default build uses 0.40 and the same compiler revision as [Spore](spore.rev). Both joint deployments now require the same Spore failure codes for all four combinations. [The signing tests](node/src/receipts.rs) reject a missing first-range OTX signature record, and [the mixed replay](node/src/placement/mixed/replay.rs) requires the single-owner dry run.
 
 [Witness handling and review](docs/WITNESS.md) · [Recorded layouts](docs/witness.json)
 

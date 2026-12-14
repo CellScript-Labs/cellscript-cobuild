@@ -10,14 +10,14 @@ Run `./scripts/check.sh` on Linux x86-64. [The original release build](../script
 
 [The fixtures](../tests/support/messages.rs) build separate transactions for each ELF. Targeted actions name the corresponding executing Type script, so the encoded witness hashes differ. The harness requires equal serialized transaction lengths and checks both the verdict and exact selected Type exit against 0 or 5. It also checks the complete [recorded rows](messages.json) using the [shared measurement definitions](EQUIVALENCE.md) with a 100 million cycle ceiling per run.
 
-All 25 paired examples agreed, with 13 accepts and 12 rejections. A plain MINT used 30,390 original and 9,162 translated group cycles. A plain BURN used 30,382 and 9,178 respectively.
+All 25 paired examples agreed, with 13 accepts and 12 rejections. A plain MINT used 30,390 original and 9,127 translated group cycles. A plain BURN used 30,382 and 9,143 respectively.
 
 | Program | ELF bytes | Code cell CKB | Accept cycles, sum | Reject cycles, sum | Peak stack bytes | Peak touched bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Rust | 40160 | 40221 | 345302 | 365830 | 1808 | 585728 |
-| CellScript | 4920 | 4981 | 105414 | 111226 | 3504 | 16384 |
+| CellScript | 4,784 | 4,845 | 104,962 | 110,918 | 2,496 | 16,384 |
 
-The CellScript Type entry has 82 nonblank, non-comment lines, 15 ProofPlan records and zero strict findings with compiler 1f465296. Its stack peak exceeds the reference peak. The tests use always-success Locks and synthetic cells. They establish no consensus inclusion, signature verification, OTX semantics, production equivalence or interoperability with the earlier [Spore schema](SCHEMA_ISSUE.md).
+The CellScript Type entry has 82 nonblank, non-comment lines, 16 ProofPlan records and zero strict findings with compiler 3a591203. Its stack peak exceeds the reference peak. The tests use always-success Locks and synthetic cells. They establish no consensus inclusion, signature verification, OTX semantics, production equivalence or interoperability with the earlier [Spore schema](SCHEMA_ISSUE.md).
 
 ## C compiler control
 

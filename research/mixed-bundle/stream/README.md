@@ -43,11 +43,13 @@ Deployment includes 100 CKB of allowance per program. Stack is the observed span
 
 ## Reproduce
 
+Use a full clone. The study script restores the signed revision, its compiler and its metadata in a separate directory.
+
 From the repository root with the [normal prerequisites](../../../README.md#reproduce), Node.js 22.18 or later and the pinned Rust toolchains, run
 
 ```bash
 ./scripts/check.sh
-research/mixed-bundle/stream/replay.sh
+research/mixed-bundle/study.sh --stream
 ```
 
 The first command verifies the original binaries and replays the baseline. The second extracts the pinned compiler and SDK commits, rebuilds both artifacts, checks the Recipe, materializes the signed bytes, reruns both script groups and compares the records. To produce independent evidence on disposable local chains, supply a local executable at the pinned node revision or allow the node script to build it.

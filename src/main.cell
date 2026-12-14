@@ -1,7 +1,7 @@
 module cobuild::type_demo;
 
 // One matched action's data is projected into the first raw witness.
-action verify() {
+pub action verify() {
     let view = source::input(0);
     require witness::size(view) == 4;
     let tag = witness::u32_le(view, 0);

@@ -2,7 +2,7 @@
 
 A single burn can spend a Cell bearing the original Co-Build Lock and an unmodified native CellScript Type. It needs another input in this specific construction. The native entry and the legacy seal must have compatible physical positions, and both owners must approve the planned transaction.
 
-The [signed transactions](mixed.json) and [independent traces](mixed-groups.json) use local CKB 0.207.0, the pinned upstream PoC Lock and the [same typed entry](../src/native.cell) as the [singleton study](ENTRY_MODES.md). The Type ELF SHA-256 is `8370300dfb650d16136e79bbde886311e7a7066314ab69a903f89f9a8ebe3e53`. No changes to the wrapper, deployed Lock format or CKB are needed for this case.
+The [signed transactions](mixed.json) and [independent traces](mixed-groups.json) use local CKB 0.207.0, the pinned upstream PoC Lock and the [same typed entry](../src/native.cell) as the [singleton study](ENTRY_MODES.md). The Type ELF SHA-256 is `93966f73147615702565578163f0a6279cc0cf0ea818298366fd42e096636596`. No changes to the wrapper, deployed Lock format or CKB are needed for this case.
 
 ## Resolved positions
 
@@ -39,7 +39,7 @@ The [first deployment](mixed-solo.json) and [second deployment](mixed-solo-repea
 use different keys and the same deployed code hashes. The [first replay](mixed-solo-groups.json)
 and [second replay](mixed-solo-repeat-groups.json) recover the signers from
 resolved inputs, verify the two full transactions in CKB-VM and match the
-node results. Bob's solo dry runs used 1,699,900 and 1,723,860 cycles.
+node results. Bob's solo dry runs used 1,727,157 and 1,707,014 cycles.
 
 Alice signed the entire extra containing a valid table addressed to this
 Type. The wrapper still selects her first group input, where the raw seal
@@ -63,11 +63,12 @@ The [original Lock demo](https://github.com/cryptape/ckb-transaction-cobuild-poc
 | Standard table signed for a different extra | Bob's Lock | -31 |
 | Both sign MINT during burn | Native Type | 5 |
 | Both sign the reversed burn | Native Type | 25 |
+| Alice spends the raw receipt alone | Native Type | 25 |
 
 | Committed operation | Tx bytes | Co-Build Lock cycles | Standard Lock cycles | Native Type cycles | Total cycles |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mint | 886 | 3,063,456 | — | 5,875 | 3,069,331 |
-| Burn | 851 | 3,072,962 | 1,722,337 | 4,900 | 4,800,199 |
+| Mint | 886 | 3,062,724 | — | 5,875 | 3,068,599 |
+| Burn | 851 | 3,064,292 | 1,726,439 | 4,900 | 4,795,631 |
 
 ## Recipe and ProtocolBundle
 
