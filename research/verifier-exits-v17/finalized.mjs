@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { reviewStatuses } from './status.mjs'
 
 const [dir, id, execution] = process.argv.slice(2)
 assert.ok(['a', 'b'].includes(id))
@@ -200,6 +201,7 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash, doma
 assert.equal(records.length, 22)
 assert.equal(walletProgress.length, 100)
 assert.equal(signed.length, records.length)
+await reviewStatuses(dir, run, read('events'), unpack, hex)
 const layouts = []
 for (const item of records) {
   const { mode, step, lane } = item

@@ -7,21 +7,23 @@
 -cp "$CPC_SIGNING/generated.rs" "$src/src/cpc/"
 +cp "$CPC_SIGNING/generated.rs" "$src/src/cpc/"
 +git apply --whitespace=error-all "$CPC_EVENTS/observer.patch"
-+cp "$CPC_EVENTS/events.rs" "$src/src/groups/"
++cp "$CPC_EVENTS"/{events,status}.rs "$src/src/groups/"
 +cp "$CPC_EVENTS"/{finalized,node,restart}.rs "$src/src/cpc/"
 +git apply --unidiff-zero --whitespace=error-all "$CPC_EVENTS/node.patch"
 @@ -77 +81,2 @@
 -        cmp "$RUN_DIR/execution.json" "$lab/$id-execution.json"
 +        cmp "$RUN_DIR/execution.json" "$lab/$id-execution.json"
 +        cmp "$RUN_DIR/events.json" "$CPC_ARCHIVE/$id-events.json"
-@@ -95 +100,3 @@
+@@ -95 +100,4 @@
 -    node "$CPC_SIGNING/check.mjs" "$RUN_DIR" "$CPC_STAGE_DIR/$id-stages.json" "$CPC_STAGE_DIR/$id-resize.json"
 +    node "$CPC_SIGNING/check.mjs" "$RUN_DIR" "$CPC_STAGE_DIR/$id-stages.json" "$CPC_STAGE_DIR/$id-resize.json"
 +    node --experimental-strip-types "$CPC_EVENTS/finalized.mjs" "$RUN_DIR" "$id" "$fresh"
 +    if [[ $fresh != --fresh ]]; then cmp "$RUN_DIR/layouts.json" "$CPC_ARCHIVE/$id-layouts.json"; fi
-@@ -118 +125,4 @@
++    if [[ $fresh != --fresh ]]; then cmp "$RUN_DIR/status.json" "$CPC_ARCHIVE/$id-status.json"; fi
+@@ -118 +126,5 @@
 -        cp "$tmp/$id/execution.json" "$evidence/$id-execution.json"
 +        cp "$tmp/$id/execution.json" "$evidence/$id-execution.json"
 +        cp "$tmp/$id/events.json" "$evidence/$id-events.json"
 +        cp "$tmp/$id/layouts.json" "$evidence/$id-layouts.json"
++        cp "$tmp/$id/status.json" "$evidence/$id-status.json"
 +        cp "$tmp/$id/node.json" "$evidence/$id-node.json"

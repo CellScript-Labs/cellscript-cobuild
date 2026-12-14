@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 09355dd8](https://github.com/CellScript-Labs/CellScript/commit/09355dd830099ef1f4c06a547eba287618adbe36).
+acceptance criteria for [CellScript 2eb82d63](https://github.com/CellScript-Labs/CellScript/commit/2eb82d63b0e94ea59790f4f1842694b1411f2875).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -13,6 +13,22 @@ process identity and normal child exits from one VM run to the SDK.
 The driver also records the digest, arguments and exit codes independently.
 A yielded VM supplies no exit. Loader and scheduler failures must fail
 the replay.
+
+The [process observer](status.rs) checks the parent SPAWN arguments
+against the actual loaded strings and the image against resolved CellDep
+2 and the verifier build. It follows each PID from SPAWN through WAIT
+and compares the signed byte written to the parent with the observed
+exit. The native reviewer checks that the declared verifier accepts
+that encoding and maps only a rejecting child to PolicyError::Signature.
+
+The [generated SDK comparison](status.mjs) reconstructs the selector,
+unframed proof, personalized raw transaction digest and 20-byte member
+key from the policy and the packed candidate. It compares all four
+hex strings with the native observation. A changed image must fail
+review. Synthetic SPAWN and WAIT failures must retain exit 1. These
+controls exercise the SDK, not a failed node syscall. The archived
+status files contain byte positions, widths, process IDs and outcomes.
+Raw argument logs and preflight transactions stay in the temporary run.
 
 The [comparison](check.mjs) expects 76 preflight reviews and 22 signed
 reviews on each of two local deployments. Both SDK modes cover compact
@@ -147,8 +163,8 @@ Git clone containing [the driver revision](driver.rev).
 
 After successful completion keep the directory printed as `New evidence in`.
 To replay the same signed transactions, pass its path as the third argument
-in place of `--fresh`. The repeat compares both event and layout files byte for
-byte alongside the existing receipt checks. Both runs also compare guest
+in place of `--fresh`. The repeat compares event, status and layout files byte
+for byte alongside the existing receipt checks. Both runs also compare guest
 images, stack usage, syscall counts, refusal locations and signing paths
 against the previous wallet study. These checks apply to the pinned
 hex4 verifier and CPC Type only.
