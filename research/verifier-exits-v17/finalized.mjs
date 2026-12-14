@@ -72,7 +72,7 @@ function candidate (before, approvals, accepted) {
   return table([before.raw, table(witnesses)])
 }
 
-function reviewSchedule (item, receipt, checkpoint, before, children, hash) {
+function reviewSchedule (item, receipt, checkpoint, before, children, hash, domain) {
   const { schedule, progress } = item
   const n = children.length
   assert.equal(schedule.profile, 'cellscript-signing-session-v9')
@@ -115,12 +115,44 @@ function reviewSchedule (item, receipt, checkpoint, before, children, hash) {
       : i === n && accepted.size < n ? 'waiting' : 'ready'))
   }
   check(schedule.progress)
+  // Reconstruct the empty and policy-only checkpoints without relying on
+  // the delivery order of the sequential signing run.
+  const { parallel } = item
+  const initial = JSON.parse(parallel.initial)
+  assert.deepEqual(initial, {
+    profile: checkpoint.profile, session: receipt.session,
+    candidate: schedule.progress.candidate, approvals: []
+  })
+  const controls = ['wallet-before-policy', 'stale-request']
+  if (n > 1) controls.push('duplicate-owner')
+  controls.push('invalid-final-proof')
+  assert.deepEqual(parallel.refused.map(row => row.control), controls)
+  for (const row of parallel.refused) {
+    assert.equal(row.checkpoint, domain(initial.profile, parallel.initial))
+    check(row.progress)
+  }
+  const partial = JSON.parse(parallel.checkpoint)
+  assert.equal(parallel.commitment, domain(checkpoint.profile, parallel.checkpoint))
+  const order = [...policies].reverse()
+  const reversed = order.map(writer => checkpoint.approvals.find(a => a.writer === writer))
+  for (const { writer, seal } of reversed) accepted.set(writer, Buffer.from(seal, 'hex'))
+  check(parallel.partial)
+  assert.deepEqual(partial, { ...initial, approvals: reversed, candidate: parallel.partial.candidate })
+  assert.deepEqual(parallel.partial, progress[n - 1])
+  const wallet = checkpoint.approvals.at(-1)
+  assert.equal(wallet.writer, n)
+  assert.equal(parallel.wallet_request, wallet.request)
+  accepted.set(n, Buffer.from(wallet.seal, 'hex'))
+  check(parallel.complete)
+  assert.deepEqual(parallel.complete, progress[n])
+  accepted.clear()
   for (const [i, { writer, seal }] of checkpoint.approvals.entries()) {
     const prior = i === 0 ? schedule.progress : progress[i - 1]
     assert.equal(prior.writers[writer], 'ready')
     accepted.set(writer, Buffer.from(seal, 'hex'))
     check(progress[i])
   }
+  return { order, controls, before_wallet: partial.candidate }
 }
 
 assert.equal(records.length, 22)
@@ -182,7 +214,7 @@ for (const item of records) {
   assert.equal(r.approvals.length, n + 1)
   assert.equal(checkpoint.approvals.length, n + 1)
   assert.equal(item.requests.length, n + 1)
-  reviewSchedule(item, r, checkpoint, before, execution.children, hash)
+  const parallel = reviewSchedule(item, r, checkpoint, before, execution.children, hash, domain)
   const source = [0, 0]
   const target = [0, 0]
   const ranges = []
@@ -258,7 +290,7 @@ for (const item of records) {
     assert.equal(current.bytes.length, target[slot])
     for (const field of ['input', 'output']) assert.deepEqual(current[field], prior[field])
   }
-  layouts.push({ mode, step, lane, transaction: execution.transaction, ranges })
+  layouts.push({ mode, step, lane, transaction: execution.transaction, ranges, parallel })
 }
 for (const row of layouts) {
   const peers = layouts.filter(p => p.step === row.step)
@@ -266,6 +298,7 @@ for (const row of layouts) {
   for (const other of peers) {
     assert.equal(other.transaction, row.transaction)
     assert.deepEqual(other.ranges, row.ranges)
+    assert.deepEqual(other.parallel, row.parallel)
   }
 }
 writeFileSync(join(dir, 'layouts.json'), JSON.stringify(layouts, null, 2) + '\n')

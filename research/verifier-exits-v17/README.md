@@ -1,7 +1,7 @@
 # CPC verifier process review on 0.40
 
 **Pending execution.** This directory contains the replay driver and
-acceptance criteria for [CellScript 98d13e79](https://github.com/CellScript-Labs/CellScript/commit/98d13e794ca9e761268bd6012c5354a86846807a).
+acceptance criteria for [CellScript b83ff8de](https://github.com/CellScript-Labs/CellScript/commit/b83ff8de735ee4cbf40b4793427a6e0bdeaa4a54).
 The [previous receipts](../ordered-reads-v17/) cover transaction reads
 and dispatch. They predate the verifier exit checks.
 
@@ -59,8 +59,19 @@ with the generated SDK. A wallet must depend on exactly the policy seals
 stored in its transaction. All lanes for each operation must agree on the
 signed bytes and ranges in both assurance modes.
 
-Only the final byte ranges, seal hashes and signed
-transaction commitments are exported in the two layout files. Keep
+The same signatures also enter a fresh session in one batch, in descending
+policy writer order. The driver first tries an early wallet, a stale
+request, a duplicate writer when possible, and a changed signature in
+the last reply. Every refusal must preserve the unsigned bytes, empty
+checkpoint and complete ready set. A valid batch is saved before wallet
+approval. A new session must replay that checkpoint, produce exactly
+the original wallet request, and agree with sequential signing on the
+final bytes and application receipt. This restored session supplies the
+transaction to the node driver. The comparison covers response handling.
+It does not measure concurrent key operations.
+
+The layout files export final byte ranges, seal hashes, transaction
+commitments, response order and the names of rejected controls. Keep
 private checkpoints and direct messages local. The receipt expresses the
 application's verification. The VM observations and node results are
 checked separately.

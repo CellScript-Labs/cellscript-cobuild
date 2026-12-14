@@ -4,6 +4,69 @@ use super::*;
 use cellscript_ckb_adapter::signing::Finalized;
 
 impl Review<'_> {
+    // Use the same signatures as the serial path. Policy writers can answer
+    // together. The standard wallet covers their actual packed values.
+    fn parallel(
+        &self,
+        cells: &[ProtocolBundleLiveCellObservation],
+        responses: &[Response],
+    ) -> Result<(Finalized, Value)> {
+        let start = || Session::with_inputs(self, self.prep, self.unsigned, cells, self.writers()?);
+        let mut live = start()?;
+        let (wallet, policy) = responses.split_last().context("wallet response")?;
+        let n = policy.len();
+        ensure!(n > 0 && wallet.request.writer == n);
+        let mut batch = policy.to_vec();
+        batch.sort_by_key(|r| std::cmp::Reverse(r.request.writer));
+        ensure!(live.ready()?.iter().eq(batch.iter().rev().map(|r| &r.request)));
+
+        let initial = live.checkpoint()?;
+        let mut refused = Vec::new();
+        let mut reject = |control: &str, replies: Vec<Response>| -> Result<()> {
+            ensure!(live.submit_parallel(replies).is_err(), "accepted {control}");
+            let restored = live.checkpoint()?;
+            ensure!(restored == initial && live.responses().is_empty());
+            ensure!(live.candidate().data().as_slice() == self.unsigned.data().as_slice());
+            refused.push(json!({"control": control, "checkpoint": restored.commitment, "progress": live.progress()?}));
+            Ok(())
+        };
+        let mut early = batch.clone();
+        early[n - 1] = wallet.clone();
+        reject("wallet-before-policy", early)?;
+        let mut stale = batch.clone();
+        stale[n - 1].request.descriptor.push('0');
+        reject("stale-request", stale)?;
+        if n > 1 {
+            let mut duplicate = batch.clone();
+            duplicate[n - 1] = batch[0].clone();
+            reject("duplicate-owner", duplicate)?;
+        }
+        // Change a signature byte in the final response while preserving
+        // the complete frame and all prior valid signatures.
+        let mut invalid = batch.clone();
+        *invalid[n - 1].seal.last_mut().context("empty policy proof")? ^= 1;
+        reject("invalid-final-proof", invalid)?;
+
+        live.submit_parallel(batch)?;
+        let checkpoint = live.checkpoint()?;
+        let mut resumed = start()?.resume(&checkpoint.bytes, &checkpoint.commitment)?;
+        ensure!(resumed.responses() == live.responses());
+        let pending = resumed.ready()?;
+        ensure!(pending.as_slice() == std::slice::from_ref(&wallet.request));
+        let partial = resumed.progress()?;
+        resumed.submit_parallel(vec![wallet.clone()])?;
+        let evidence = json!({
+            "initial": String::from_utf8(initial.bytes)?,
+            "refused": refused,
+            "checkpoint": String::from_utf8(checkpoint.bytes)?,
+            "commitment": checkpoint.commitment,
+            "partial": partial,
+            "wallet_request": wallet.request.commitment()?,
+            "complete": resumed.progress()?,
+        });
+        Ok((resumed.finish()?, evidence))
+    }
+
     pub(super) fn finalize(&self, session: Session<'_, Review<'_>>, lane: &str) -> Result<Finalized> {
         let checkpoint = session.checkpoint()?;
         // Replay in actual checkpoint order, including retained approvals on
@@ -19,10 +82,16 @@ impl Review<'_> {
             progress.push(replay.progress()?);
         }
         ensure!(replay.schedule()? == session.schedule()?);
-        let requests =
-            session.responses().iter().map(|r| serde_json::to_string(&r.request)).collect::<serde_json::Result<Vec<_>>>()?;
+        let (parallel, comparison) = self.parallel(&cells, session.responses())?;
+        let requests = session
+            .responses()
+            .iter()
+            .map(|r| serde_json::to_string(&r.request))
+            .collect::<serde_json::Result<Vec<_>>>()?;
         let signed = session.finish()?;
         let receipt = signed.receipt();
+        ensure!(parallel.receipt() == receipt);
+        ensure!(parallel.transaction().data().as_slice() == signed.transaction().data().as_slice());
         ensure!(receipt.artifact_assurance == self.prep.artifact_assurance);
         ensure!(receipt.bundle_hash == self.prep.bundle_hash);
         ensure!(receipt.unsigned_serialized_transaction_hash == ckb_hash_hex(self.unsigned.data().as_slice()));
@@ -33,12 +102,13 @@ impl Review<'_> {
                 "step":STEPS[self.step], "lane":lane, "mode":self.prep.artifact_assurance,
                 "packed":hex::encode(signed.transaction().data().as_slice()),
                 "unsigned":hex::encode(self.unsigned.data().as_slice()),
-                "schedule":schedule, "progress":progress,
+                "schedule":schedule, "progress":progress, "parallel":comparison,
                 "requests":requests, "checkpoint":String::from_utf8(checkpoint.bytes)?,
                 "checkpoint_commitment":checkpoint.commitment,
                 "receipt":serde_json::to_string(receipt)?, "commitment":receipt.commitment()?,
             }),
         )?;
-        Ok(signed)
+        // Carry the restored batch through the ordinary node admission path.
+        Ok(parallel)
     }
 }
