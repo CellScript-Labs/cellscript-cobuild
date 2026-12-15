@@ -1,0 +1,124 @@
+[
+  {
+    "architect": "independent",
+    "bytes": 886,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": 1,
+    "recipe": {
+      "actions": {
+        "mint": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "verify"
+            },
+            "location": "output",
+            "port": "standard",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x92f3f6bd78f1398de97c7d0ba6b1965f8cc9d4cb2b01493edf97f7f1f9e68231",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "legacy"
+          ],
+          "outputs": [
+            "change",
+            "standard",
+            "legacy"
+          ]
+        }
+      },
+      "roots": [
+        "mint"
+      ]
+    },
+    "sha256": "719aaf05739c546205982de98391247758f167cf92e02a6905b3a75d54ec76f2",
+    "step": "mint",
+    "transaction": "0xd0a5e7d9a8733436880a31cec9ad5cebbabf20025fd10a3b4e4b09b07094cb6f"
+  },
+  {
+    "architect": "independent",
+    "bytes": 851,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": 0,
+    "recipe": {
+      "actions": {
+        "burn": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "verify"
+            },
+            "location": "input",
+            "port": "standard",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x92f3f6bd78f1398de97c7d0ba6b1965f8cc9d4cb2b01493edf97f7f1f9e68231",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "standard",
+            "legacy"
+          ],
+          "outputs": [
+            "standard",
+            "legacy"
+          ]
+        }
+      },
+      "roots": [
+        "burn"
+      ]
+    },
+    "sha256": "6aaae8aaf27b1f7b552648f7557e192a0bacc21855e5c917b92387a600f86353",
+    "step": "burn",
+    "transaction": "0xa1c28a3b09c6cfbf2a8daad47ce0f18f64209db4fbb2428deb3c9048ea8fb480"
+  },
+  {
+    "architect": "witness 0 mixes raw and WitnessArgs claims",
+    "developer": "witness 0 mixes raw and WitnessArgs claims",
+    "entry_witness": 0,
+    "node_type_exit": 25,
+    "recipe": {
+      "actions": {
+        "reversed": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "verify"
+            },
+            "location": "input",
+            "port": "legacy",
+            "script": {
+              "args": "0x01",
+              "code_hash": "0x92f3f6bd78f1398de97c7d0ba6b1965f8cc9d4cb2b01493edf97f7f1f9e68231",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "legacy",
+            "standard"
+          ],
+          "outputs": [
+            "standard",
+            "legacy"
+          ]
+        }
+      },
+      "roots": [
+        "reversed"
+      ]
+    },
+    "signed_bytes_sha256": "c50aea373836d218848fd2e3de78be82b193bff79005909c38ef0346047a27b2",
+    "step": "reversed",
+    "table_index": 1
+  }
+]

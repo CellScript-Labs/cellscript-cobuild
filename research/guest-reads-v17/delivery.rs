@@ -4,7 +4,7 @@ use super::*;
 use ckb_testtool::ckb_types::core::cell::CellMeta;
 use sha2::{Digest, Sha256};
 
-const GROUP: u64 = 0x0100_0000_0000_0001;
+pub(super) const GROUP: u64 = 0x0100_0000_0000_0001;
 
 pub(super) fn sha(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
@@ -82,26 +82,44 @@ impl Cursor<'_> {
         self.load([2071, 1, i as u64, 0], input.cell_output.as_slice())
     }
 
-    // This is the loader of the pinned Co-Build auth image. Pin its code and curve
-    // tables independently of the Lock selecting them. Neither is a child process.
-    pub(super) fn library(&mut self, deps: &[CellMeta]) -> Result<()> {
-        let auth = deps[0].mem_cell_data.as_deref().context("auth bytes")?;
-        let curve = deps[1].mem_cell_data.as_deref().context("curve table")?;
-        ensure!(sha(auth) == "e61cf1f7f6cc0b7073aa95eda79a82dcbb1a13bd2ef4bc56e43978957a7ad28b");
-        ensure!(sha(curve) == "52d7d0a8a553038718865c68194ca467c94bb4accd78b0416f7e5f09c986f3a3");
-        let hash = ckb_hash(auth);
-        ensure!(hex::encode(hash) == "9017dadb5493e6317da3bab8a1456851d45043ff701d6455a03abdabcad99e3e");
-        self.part([2081, 3, 0, 1], 0, 32, Some(&hash))?;
-        for (offset, count) in [(0, 64), (64, 448)] {
-            self.part([2092, 3, 0, 0], offset, count, Some(auth))?;
+    fn find(&mut self, deps: &[CellMeta], image: &str) -> Result<usize> {
+        let index = unique_image(deps, image)?;
+        for (i, dep) in deps[..=index].iter().enumerate() {
+            let bytes = dep.mem_cell_data.as_deref().context("missing program")?;
+            self.part([2081, 3, i as u64, 1], 0, 32, Some(&ckb_hash(bytes)))?;
         }
-        self.part([2091, 3, 0, 0], 0, 139264, Some(auth))?;
-        for (offset, count) in [(138880, 504), (139608, 1088), (139470, 134), (704, 336)] {
-            self.part([2092, 3, 0, 0], offset, count, Some(auth))?;
-        }
-        self.part([2081, 3, 0, 1], 0, 32, Some(&hash))?;
-        self.part([2081, 3, 1, 1], 0, 32, Some(&ckb_hash(curve)))?;
-        self.part([2092, 3, 1, 0], 0, 1048576, Some(curve))?;
+        Ok(index)
+    }
+
+    pub(super) fn curve(&mut self, deps: &[CellMeta]) -> Result<()> {
+        let i = self.find(deps, "52d7d0a8a553038718865c68194ca467c94bb4accd78b0416f7e5f09c986f3a3")?;
+        self.part([2092, 3, i as u64, 0], 0, 1048576, deps[i].mem_cell_data.as_deref())?;
         Ok(())
     }
+
+    // This is the loader for the pinned Co-Build auth image, not a child process.
+    pub(super) fn library(&mut self, deps: &[CellMeta]) -> Result<()> {
+        let pos = self.find(deps, AUTH)?;
+        let auth = deps[pos].mem_cell_data.as_deref().context("auth bytes")?;
+        let index = pos as u64;
+        ensure!(hex::encode(ckb_hash(auth)) == "9017dadb5493e6317da3bab8a1456851d45043ff701d6455a03abdabcad99e3e");
+        for (offset, count) in [(0, 64), (64, 448)] {
+            self.part([2092, 3, index, 0], offset, count, Some(auth))?;
+        }
+        self.part([2091, 3, index, 0], 0, 139264, Some(auth))?;
+        for (offset, count) in [(138880, 504), (139608, 1088), (139470, 134), (704, 336)] {
+            self.part([2092, 3, index, 0], offset, count, Some(auth))?;
+        }
+        self.curve(deps)
+    }
+}
+
+pub(super) const AUTH: &str = "e61cf1f7f6cc0b7073aa95eda79a82dcbb1a13bd2ef4bc56e43978957a7ad28b";
+
+pub(super) fn unique_image(deps: &[CellMeta], digest: &str) -> Result<usize> {
+    let mut matches =
+        deps.iter().enumerate().filter(|(_, dep)| dep.mem_cell_data.as_deref().is_some_and(|data| sha(data) == digest));
+    let (index, _) = matches.next().context("missing pinned image")?;
+    ensure!(matches.next().is_none(), "ambiguous deployment");
+    Ok(index)
 }

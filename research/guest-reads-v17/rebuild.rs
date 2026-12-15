@@ -25,7 +25,9 @@ impl<'a> MessageBytes<'a> {
                 self.digest.update(&u32::try_from(bytes.len())?.to_le_bytes());
             }
             Frame::None => (),
-            _ => bail!("wrong length width for a Co-Build update"),
+            Frame::U64Le => {
+                self.digest.update(&u64::try_from(bytes.len())?.to_le_bytes());
+            }
         }
         self.digest.update(bytes);
         self.updates = rest;
@@ -183,11 +185,54 @@ fn order(
     Ok(())
 }
 
+// The pinned standard Lock counts inputs using zero-sized Since queries.
+// Both fixtures have one owner input and at most one additional input.
+fn standard(
+    cursor: &mut Cursor<'_>,
+    resolved: &ResolvedTransaction,
+    r: &Review,
+    lock: &packed::Script,
+    exit: i8,
+) -> Result<()> {
+    let [slot] = r.coverage.group_inputs[..] else { bail!("expected a single standard input") };
+    let tx = resolved.transaction.data();
+    let count = resolved.resolved_inputs.len();
+    ensure!((1..=2).contains(&count) && tx.witnesses().len() == 2 * count - 1);
+    let scope = delivery::GROUP;
+    let size = 32 * 1024;
+    cursor.part([2052, 0, 0, 0], 0, size, Some(lock.as_slice()))?;
+    let actual = tx.witnesses().get(slot).context("standard field")?.raw_data();
+    let mut field = cursor.part([2074, scope, 0, 0], 0, size, Some(&actual))?;
+    let table = packed::WitnessArgs::from_slice(&field)?;
+    let seal = table.lock().to_opt().context("missing seal")?.raw_data();
+    let offset = word(&field, 4)?.checked_add(4).context("offset")? as usize;
+    ensure!(seal.len() == 65 && field.get(offset..offset + 65) == Some(seal.as_ref()));
+    field[offset..offset + 65].fill(0);
+    let mut msg = MessageBytes::new(b"ckb-default-hash", r);
+    let hash = cursor.part([2061, 0, 0, 0], 0, 32, Some(tx.calc_tx_hash().as_slice()))?;
+    msg.push(Source::TransactionHash {}, Frame::None, &hash)?;
+    msg.push(Source::GroupHead { slot, zero_offset: offset, zero_bytes: 65 }, Frame::U64Le, &field)?;
+    cursor.part([2074, scope, 1, 0], 0, size, None)?;
+    for index in [4, 2, 1] {
+        let since = tx.raw().inputs().get(index).map(|i| i.since());
+        cursor.part([2083, 1, index as u64, 1], 0, 0, since.as_ref().map(|s| s.as_slice()))?;
+    }
+    for slot in count..tx.witnesses().len() {
+        let w = tx.witnesses().get(slot).context("extra")?.raw_data();
+        let bytes = cursor.part([2074, 1, slot as u64, 0], 0, size, Some(&w))?;
+        msg.push(Source::Extra { slot }, Frame::U64Le, &bytes)?;
+    }
+    cursor.part([2074, 1, tx.witnesses().len() as u64, 0], 0, size, None)?;
+    msg.finish(r, &seal, lock, exit)?;
+    cursor.curve(&resolved.resolved_cell_deps)
+}
+
 pub(super) fn check(rows: &[Read], resolved: &ResolvedTransaction, r: &Review, exit: i8) -> Result<()> {
     let head = r.coverage.group_inputs[0];
     let lock = resolved.resolved_inputs[head].cell_output.lock();
     let mut cursor = Cursor { pending: rows };
     match r.coverage.profile {
+        Profile::SecpSighash {} => standard(&mut cursor, resolved, r, &lock, exit)?,
         Profile::ResolvedInputs { .. } => ordinary(&mut cursor, resolved, r, &lock, exit)?,
         Profile::ResolvedSegment { .. } => order(&mut cursor, resolved, r, &lock, exit)?,
         _ => bail!("unsupported profile"),

@@ -155,16 +155,25 @@ pub(super) fn check(ctx: &Vm, label: &str, tx: &packed::Transaction, review: &Re
     let rows = journal.lock().unwrap();
     let check = |calls: &[Read]| rebuild::check(calls, &resolved, review, exit);
     check(&rows).with_context(|| format!("review {label} at {head}"))?;
-    let rejected = challenge(&rows, check)?;
-    let code = resolved.resolved_cell_deps[2].mem_cell_data.as_deref().context("Lock bytes")?;
+    let rejected = challenge(&rows, matches!(review.coverage.profile, Profile::SecpSighash {}), check)?;
+
     let lock = resolved.resolved_inputs[head].cell_output.lock();
-    ensure!(u8::from(lock.hash_type()) == 4 && lock.code_hash().as_slice() == ckb_hash(code));
-    let program = delivery::sha(code);
-    let image = match review.coverage.profile {
-        Profile::ResolvedSegment { .. } => "03c4135f09055a407bbc31dd6ee492a89f9cb6717db4ad74b4ff8ab297da37fd",
-        _ => "fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b",
+    let deps = &resolved.resolved_cell_deps;
+    let (program, hash_type) = match review.coverage.profile {
+        Profile::SecpSighash {} => ("32acace3ce8cce6beda78410efcc1da711736995d91bfbaa9465dc62db79d02f", 0),
+        Profile::ResolvedSegment { .. } => ("03c4135f09055a407bbc31dd6ee492a89f9cb6717db4ad74b4ff8ab297da37fd", 4),
+        Profile::ResolvedInputs { .. } => ("fc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b", 4),
+        _ => bail!("unknown Lock"),
     };
-    ensure!(program == image);
+    let position = delivery::unique_image(deps, program)?;
+    let code = deps[position].mem_cell_data.as_deref().context("Lock bytes")?;
+    ensure!(u8::from(lock.hash_type()) == hash_type && lock.code_hash().as_slice() == ckb_hash(code));
+    let verifier = if hash_type == 0 {
+        code
+    } else {
+        let index = delivery::unique_image(deps, delivery::AUTH)?;
+        deps[index].mem_cell_data.as_deref().context("auth")?
+    };
     // Keep group sources as exact hexadecimal values outside JavaScript's safe integers.
     let calls: Vec<_> = rows
         .iter()
@@ -180,8 +189,7 @@ pub(super) fn check(ctx: &Vm, label: &str, tx: &packed::Transaction, review: &Re
         "step":label, "group":group.input_indices, "owner":hex0x(owner.as_slice()),
         "transaction":hex0x(tx.calc_tx_hash().as_slice()), "packed":review.packed_hash,
         "digest":hex0x(&review.digest),"descriptor":review.descriptor,"profile":review.coverage.profile,
-        "exit":exit,"cycles":seen.consumed_cycles, "lock":program,"verifier":hex0x(&ckb_hash(
-            resolved.resolved_cell_deps[0].mem_cell_data.as_deref().context("auth")?)),
+        "exit":exit,"cycles":seen.consumed_cycles, "lock":program,"verifier":hex0x(&ckb_hash(verifier)),
         "calls":calls,"updates":review.coverage.updates,"controls":rejected
     });
     let path = Path::new(&std::env::var("RUN_DIR")?).join("reads.jsonl");
@@ -189,7 +197,7 @@ pub(super) fn check(ctx: &Vm, label: &str, tx: &packed::Transaction, review: &Re
     Ok(())
 }
 
-fn challenge(rows: &[Read], check: impl Fn(&[Read]) -> Result<()>) -> Result<usize> {
+fn challenge(rows: &[Read], standard: bool, check: impl Fn(&[Read]) -> Result<()>) -> Result<usize> {
     let mut changed = rows.to_vec();
     let mut rejected = 0;
     let mut refuse = |index: usize, edit: fn(&mut Read)| -> Result<()> {
@@ -200,10 +208,10 @@ fn challenge(rows: &[Read], check: impl Fn(&[Read]) -> Result<()>) -> Result<usi
         Ok(())
     };
     let witness = rows.iter().position(|r| r.call == 2074 && !r.data.is_empty()).context("witness")?;
-    let input = rows.iter().position(|r| r.call == 2071).context("input")?;
-    let tx = rows.iter().position(|r| r.call == 2051).context("transaction")?;
+    let input = rows.iter().position(|r| r.call == if standard { 2052 } else { 2071 }).context("input")?;
+    let tx = rows.iter().position(|r| r.call == if standard { 2061 } else { 2051 }).context("transaction")?;
     let eof = rows.iter().position(|r| r.status == 1).context("termination")?;
-    let loader = rows.iter().position(|r| r.call == 2091).context("auth image")?;
+    let loader = rows.iter().position(|r| r.call == if standard { 2092 } else { 2091 }).context("auth image")?;
     refuse(witness, |r| r.source ^= 0x0100_0000_0000_0000)?;
     refuse(witness, |r| r.data[0] ^= 1)?;
     refuse(tx, |r| r.offset += 1)?;

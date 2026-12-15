@@ -1,0 +1,11 @@
+--- a/research/mixed-signing-v17/replay.sh
++++ b/research/mixed-signing-v17/replay.sh
+@@ -5 +5 @@
+-repo=$(cd "$lab/../.." && pwd)
++repo="${READ_PROJECT:?}"
+@@ -36,0 +37,2 @@
++cp "$READ_STUDY/attach.rs" "$repo"/research/guest-reads-v17/{guest,delivery,rebuild}.rs node/src/placement/mixed/
++patch --batch --fuzz=0 -p1 < "$READ_STUDY/observe.patch"
+@@ -86,0 +89,2 @@
++node "$READ_STUDY/audit.mjs"
++cp "$RUN_DIR"/{reads.jsonl,summary.json} "$READ_RESULTS/"

@@ -1,0 +1,238 @@
+{
+  "messages": [
+    {
+      "coverage": {
+        "absent_group_slots": [],
+        "group_inputs": [
+          0
+        ],
+        "inputs": [
+          {
+            "data_hash": "779ab1de4b4803f38ee97ba412c685c0752c24284761306dc477bca9b5892242",
+            "out_point": "d0a5e7d9a8733436880a31cec9ad5cebbabf20025fd10a3b4e4b09b07094cb6f01000000",
+            "output_hash": "9b8acfb342d288465d5e2af01be1d6640e70fd73bac8b576bb1d4e34c86caf82"
+          },
+          {
+            "data_hash": "779ab1de4b4803f38ee97ba412c685c0752c24284761306dc477bca9b5892242",
+            "out_point": "d0a5e7d9a8733436880a31cec9ad5cebbabf20025fd10a3b4e4b09b07094cb6f02000000",
+            "output_hash": "ecb23328c6e363a807ccb7287391f33cb423e0acb201c0d426faf6a030ac7f99"
+          }
+        ],
+        "lock_hash": "57bc89ac33c712b6dfef5ab5f33be61f127e27ef9e9e5536b3f4ed44f8fdca17",
+        "omitted_slots": [
+          1
+        ],
+        "profile": {
+          "kind": "secp-sighash"
+        },
+        "updates": [
+          {
+            "bytes": 32,
+            "frame": "none",
+            "payload_hash": "0f1b3947aa1283889d1834c62edaa89d62b517f4ade73140c995410d1d37de45",
+            "source": {
+              "kind": "transaction-hash"
+            }
+          },
+          {
+            "bytes": 133,
+            "frame": "u64-le",
+            "payload_hash": "37f410c2aee4b902535bdb6878a70e901ba6555da9f7f2258e466e2bb374da01",
+            "source": {
+              "kind": "group-head",
+              "slot": 0,
+              "zero_bytes": 65,
+              "zero_offset": 20
+            }
+          },
+          {
+            "bytes": 44,
+            "frame": "u64-le",
+            "payload_hash": "410b4d35582fba8f8989cb7951b9a07a150be970401892ce881e1ef5d0fe64d4",
+            "source": {
+              "kind": "extra",
+              "slot": 2
+            }
+          }
+        ],
+        "witness_count": 3
+      },
+      "descriptor": "845c4ba4ebb8c3187ac4d2aa4fcd982595e2f217fb7e4eb65a119b30daf1dc41",
+      "digest": [
+        123,
+        66,
+        109,
+        91,
+        249,
+        67,
+        114,
+        109,
+        21,
+        198,
+        176,
+        122,
+        223,
+        9,
+        12,
+        111,
+        186,
+        49,
+        58,
+        23,
+        0,
+        67,
+        57,
+        235,
+        16,
+        231,
+        239,
+        201,
+        127,
+        246,
+        138,
+        42
+      ],
+      "packed_hash": "80fa6984007852c2c8a00a4b5ec1371597fb7f8e8d27a318a6eab1dca5da721f",
+      "schema": "cellscript-resolved-lock-message-v1"
+    },
+    {
+      "coverage": {
+        "absent_group_slots": [],
+        "group_inputs": [
+          1
+        ],
+        "inputs": [
+          {
+            "data_hash": "779ab1de4b4803f38ee97ba412c685c0752c24284761306dc477bca9b5892242",
+            "out_point": "d0a5e7d9a8733436880a31cec9ad5cebbabf20025fd10a3b4e4b09b07094cb6f01000000",
+            "output_hash": "9b8acfb342d288465d5e2af01be1d6640e70fd73bac8b576bb1d4e34c86caf82"
+          },
+          {
+            "data_hash": "779ab1de4b4803f38ee97ba412c685c0752c24284761306dc477bca9b5892242",
+            "out_point": "d0a5e7d9a8733436880a31cec9ad5cebbabf20025fd10a3b4e4b09b07094cb6f02000000",
+            "output_hash": "ecb23328c6e363a807ccb7287391f33cb423e0acb201c0d426faf6a030ac7f99"
+          }
+        ],
+        "lock_hash": "95a051328bd4567d15a0faa6c292816448c1f9c1c7722d1d24dc36531644326c",
+        "omitted_slots": [
+          0,
+          1
+        ],
+        "profile": {
+          "kind": "resolved-inputs",
+          "personalization": [
+            99,
+            107,
+            98,
+            45,
+            116,
+            99,
+            111,
+            98,
+            45,
+            115,
+            103,
+            111,
+            104,
+            97,
+            115,
+            104
+          ]
+        },
+        "updates": [
+          {
+            "bytes": 32,
+            "frame": "none",
+            "payload_hash": "0f1b3947aa1283889d1834c62edaa89d62b517f4ade73140c995410d1d37de45",
+            "source": {
+              "kind": "transaction-hash"
+            }
+          },
+          {
+            "bytes": 151,
+            "frame": "none",
+            "payload_hash": "9b8acfb342d288465d5e2af01be1d6640e70fd73bac8b576bb1d4e34c86caf82",
+            "source": {
+              "index": 0,
+              "kind": "resolved-cell"
+            }
+          },
+          {
+            "bytes": 12,
+            "frame": "u32-le",
+            "payload_hash": "779ab1de4b4803f38ee97ba412c685c0752c24284761306dc477bca9b5892242",
+            "source": {
+              "index": 0,
+              "kind": "input-data"
+            }
+          },
+          {
+            "bytes": 151,
+            "frame": "none",
+            "payload_hash": "ecb23328c6e363a807ccb7287391f33cb423e0acb201c0d426faf6a030ac7f99",
+            "source": {
+              "index": 1,
+              "kind": "resolved-cell"
+            }
+          },
+          {
+            "bytes": 12,
+            "frame": "u32-le",
+            "payload_hash": "779ab1de4b4803f38ee97ba412c685c0752c24284761306dc477bca9b5892242",
+            "source": {
+              "index": 1,
+              "kind": "input-data"
+            }
+          },
+          {
+            "bytes": 44,
+            "frame": "u32-le",
+            "payload_hash": "410b4d35582fba8f8989cb7951b9a07a150be970401892ce881e1ef5d0fe64d4",
+            "source": {
+              "kind": "extra",
+              "slot": 2
+            }
+          }
+        ],
+        "witness_count": 3
+      },
+      "descriptor": "5c0d8c6919a6eec4d7840f0c881c46ba529ae44fbf12352470f3d79aa686adec",
+      "digest": [
+        240,
+        226,
+        138,
+        188,
+        51,
+        165,
+        217,
+        141,
+        76,
+        41,
+        250,
+        10,
+        223,
+        6,
+        90,
+        156,
+        215,
+        223,
+        179,
+        221,
+        0,
+        23,
+        130,
+        153,
+        91,
+        212,
+        6,
+        224,
+        59,
+        246,
+        92,
+        254
+      ],
+      "packed_hash": "80fa6984007852c2c8a00a4b5ec1371597fb7f8e8d27a318a6eab1dca5da721f",
+      "schema": "cellscript-resolved-lock-message-v1"
+    }
+  ]
+}

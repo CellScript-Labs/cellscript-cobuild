@@ -1,0 +1,22 @@
+--- a/node/src/placement/mixed/replay.rs
++++ b/node/src/placement/mixed/replay.rs
+@@ -3,0 +4 @@
++#[path = "attach.rs"] mod attach;
+@@ -91,0 +93 @@
++    attach::run(&ctx, "mint", &mint, "", 0)?;
+@@ -100,0 +103 @@
++    attach::run(&ctx, "burn", &spend, "", 0)?;
+@@ -138,0 +142 @@
++        attach::run(&ctx, label, &packed_tx(&case["tx"])?, at, exit)?;
+@@ -143,0 +148 @@
++    attach::seal_only(&ctx, &spend, &packed_tx(&cases[2]["tx"])?)?;
+@@ -165,0 +171 @@
++        attach::run(&ctx, "standard only", &one, "", 0)?;
+--- a/node/Cargo.toml
++++ b/node/Cargo.toml
+@@ -24,0 +25 @@
++cellscript-artifact-checker = { path = "../.deps/cellscript/crates/cellscript-artifact-checker" }
+--- a/node/Cargo.lock
++++ b/node/Cargo.lock
+@@ -815,0 +816 @@
++ "cellscript-artifact-checker",
