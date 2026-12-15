@@ -1,0 +1,22 @@
+--- a/research/segment-approval-v17/replay.sh
++++ b/research/segment-approval-v17/replay.sh
+@@ -5 +5 @@
+-repo=$(cd "$lab/../.." && pwd)
++repo="${GUEST_PROJECT:?}"
+@@ -8,2 +8 @@
+-: "${CELLC:?provide an absolute path to cellc built at compiler.rev}"
+-[[ "$CELLC" = /* && -x "$CELLC" ]]
++export CELLC="$SEGMENT_CACHE/compiler/debug/cellc"
+@@ -38,0 +38 @@
++(cd target/deps/cellscript && CARGO_TARGET_DIR="$SEGMENT_CACHE/compiler" cargo build --locked -p cellscript --bin cellc)
+@@ -65,0 +66,2 @@
++cp "$GUEST_STUDY"/{control,guest,delivery,rebuild}.rs node/src/
++patch --batch --fuzz=0 -p1 < "$GUEST_STUDY/record.patch"
+@@ -81,0 +84 @@
++node "$GUEST_STUDY/audit.mjs"
+@@ -85,0 +89 @@
++  cp "$RUN_DIR"/{reads.jsonl,summary.json} "$output/"
+@@ -88,0 +93,3 @@
++  output=$(mktemp -d "$cache/replayed.XXXXXXXX")
++  cp "$RUN_DIR"/{reads.jsonl,summary.json} "$output/"
++  printf 'Replay in %s\n' "$output"

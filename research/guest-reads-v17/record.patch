@@ -1,0 +1,15 @@
+--- a/node/src/segment.rs
++++ b/node/src/segment.rs
+@@ -7,0 +8,2 @@
++include!("control.rs");
++#[path = "guest.rs"] mod guest;
+@@ -79,0 +82 @@
++        guest::check(ctx, name, tx, &r, 0)?;
+@@ -123,0 +127 @@
++        guest::check(ctx, label, tx, r, 0)?;
+--- a/node/src/receipts.rs
++++ b/node/src/receipts.rs
+@@ -62,0 +63 @@
++        coverage::control(ctx, name, &p, "mint", "")?;
+@@ -118,0 +120 @@
++        coverage::control(ctx, label, &p, step, source)?;
