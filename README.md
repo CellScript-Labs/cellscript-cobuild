@@ -1,5 +1,7 @@
 # Transaction Co-Build in CellScript
 
+[Appending an order on 0.40](research/segment-approval-v17/) checks three signing domains and revalidates the first signature before the second order is signed.
+
 [Two owners on 0.40](research/mixed-signing-v17/) review the same native burn before either signs. Both SDKs check the messages. A fresh Rust process restores separate sessions and matches the committed bytes.
 
 [Signed replay on 0.40](research/checked-v17/) covers 7 entries and 178 proof records in each admission mode. Both modes passed 70 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
