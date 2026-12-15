@@ -5,14 +5,25 @@ use sha2::{Digest, Sha256};
 use std::fs;
 
 fn main() {
-    for name in ["native", "extra", "message", "main", "stream", "stream-extra"] {
+    for name in ["native", "extra", "message", "main", "stream", "stream-extra", "ordinary", "segment"] {
         let (source, entry) = if name == "stream-extra" { ("stream", "via_extra") } else { (name, "verify") };
         let src = format!("src/{source}.cell");
         let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
         let opts =
             CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
-        let program =
-            cellscript::compile_file_with_entry_action(src.as_str(), opts, entry).unwrap_or_else(|e| panic!("{src}: {e:?}"));
+        let lock = matches!(name, "ordinary" | "segment");
+        let program = if lock {
+            cellscript::compile_path_with_executable_surface_policy(
+                "locks",
+                opts,
+                Some(cellscript::CompileEntryScope::Lock(name.to_owned())),
+                cellscript::ExecutableSurfacePolicy::DenyFailClosed,
+            )
+        } else {
+            cellscript::compile_file_with_entry_action(src.as_str(), opts, entry)
+        }
+        .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+        program.validate().unwrap();
         program.write_to_path(&file).unwrap();
         let meta = program.default_metadata_path(&file);
         program.write_metadata_to_path(&meta).unwrap();
@@ -35,6 +46,9 @@ fn main() {
             strict.issue_count
         );
         assert_eq!(strict.issue_count, 0, "{src}: {:?}", strict.issues);
+        if lock {
+            continue;
+        }
         let metadata = serde_json::to_value(&program.metadata).unwrap();
         let action = metadata["actions"].as_array().unwrap().iter().find(|a| a["name"] == entry).unwrap();
         let reads = action["effects"]["context_reads"].as_array().unwrap();

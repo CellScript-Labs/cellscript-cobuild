@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: MIT
+module cobuild::locks;
+
+error LockError {
+    ShortOwner = -1,
+    Auth = 5,
+    WrongLayout = 7,
+    WrongStart = 8,
+}
+
+struct ScriptHeader has fixed, serializable {
+    total: u32, code: u32, tag: u32, args: u32, code_hash: Hash, hash_type: u8, length: u32,
+}
+
+struct Counts has fixed, serializable {
+    inputs: u32, outputs: u32, deps: u32, headers: u32,
+}
+
+struct Cursor has fixed, serializable {
+    inputs: u64, outputs: u64, deps: u64, headers: u64,
+}
+
+const SCRIPT: u64 = encoded_size::<ScriptHeader>();
+const COUNT_BYTES: u64 = encoded_size::<Counts>();
+const ALL: u64 = 0xff000001;
+const ONLY: u64 = 0xff000002;
+const OTX: u64 = 0xff000003;
+const START: u64 = 0xff000004;
+const NONE: u64 = 4294967295;
+
+// Molecule ActionVec and SealPairVec. Each item ends in a Bytes vector.
+// An undecodable union is not a message in the reference demo.
+fn records(slot: u64, base: u64, end: u64, actions: bool) -> bool {
+    let w = source::input(slot);
+    if base + 4 > end || witness::u32_le(w, base) != end - base { return false; }
+    if end == base + 4 { return true; }
+    if base + 8 > end { return false; }
+    let first = witness::u32_le(w, base + 4);
+    if first < 8 || first % 4 != 0 || first + base > end { return false; }
+    let count = first / 4 - 1;
+    let mut data: u64 = 44;
+    if actions { data = 80; }
+    for i in 0..count {
+        let item = base + witness::u32_le(w, base + 4 + i * 4);
+        let mut limit = end;
+        if i + 1 < count { limit = base + witness::u32_le(w, base + 8 + i * 4); }
+        if limit > end || item + data + 4 > limit { return false; }
+        if witness::u32_le(w, item) != limit - item { return false; }
+        if actions {
+            if witness::u32_le(w, item + 4) != 16 || witness::u32_le(w, item + 8) != 48 { return false; }
+            if witness::u32_le(w, item + 12) != data { return false; }
+        } else {
+            if witness::u32_le(w, item + 4) != 12 || witness::u32_le(w, item + 8) != data { return false; }
+        }
+        if witness::u32_le(w, item + data) != limit - item - data - 4 { return false; }
+    }
+    return true;
+}
+
+fn message(slot: u64, base: u64, end: u64) -> bool {
+    let w = source::input(slot);
+    return base + 12 <= end && witness::u32_le(w, base) == end - base
+        && witness::u32_le(w, base + 4) == 8 && records(slot, base + 8, end, true);
+}
+
+fn classify(slot: u64) -> u64 {
+    let w = source::input(slot);
+    let size = witness::size(w);
+    if size < 12 || witness::u32_le(w, 4) != size - 4 { return 0; }
+    let tag = witness::u32_le(w, 0);
+    if tag == ONLY {
+        if size >= 16 && witness::u32_le(w, 8) == 8 && witness::u32_le(w, 12) == size - 16 { return ONLY; }
+    }
+    if tag == ALL && size >= 32 && witness::u32_le(w, 8) == 12 {
+        let seal = witness::u32_le(w, 12) + 4;
+        if seal + 4 <= size && message(slot, 16, seal) && witness::u32_le(w, seal) == size - seal - 4 { return ALL; }
+    }
+    if tag == START && size == 24 + COUNT_BYTES {
+        for i in 0..4 {
+            if witness::u32_le(w, 8 + i * 4) != 20 + i * 4 { return 0; }
+        }
+        return START;
+    }
+    if tag == OTX && size >= 32 + COUNT_BYTES + 16 {
+        for i in 0..5 {
+            if witness::u32_le(w, 8 + i * 4) != 28 + i * 4 { return 0; }
+        }
+        let seals = 4 + witness::u32_le(w, 28);
+        if seals <= size && message(slot, 32 + COUNT_BYTES, seals) && records(slot, seals, size, false) { return OTX; }
+    }
+    return 0;
+}
+
+fn authorize(slot: u64, message_slot: u64, cursor: Cursor) -> bool {
+    let code = Hash::from_bytes(b"\xed\x2d\x0d\x8f\x43\x82\x8f\x32\x9f\xab\x72\xb4\xbc\x93\x7e\x11\x06\x7b\x41\x69\x40\x29\x94\xec\x49\xf9\x83\xbb\x7d\x03\x60\xb0");
+    let count = ckb::cell_count(source::cell_dep(0));
+    let mut dep = count;
+    for i in 0..count {
+        if ckb::cell_data_hash_field(source::cell_dep(i)) == code { dep = i; break; }
+    }
+    require dep < count else LockError::Auth;
+    let mut payload: Vec<u8> = Vec::new();
+    for i in 0..20 { payload.push(ckb::cell_lock_u8(source::group_input(0), SCRIPT + i) as u8); }
+    for i in 0..4 { payload.push(((slot >> (8 * i)) & 255) as u8); }
+    for i in 0..4 { payload.push(((message_slot >> (8 * i)) & 255) as u8); }
+    let offsets = [cursor.inputs, cursor.outputs, cursor.deps, cursor.headers];
+    for i in 0..4 {
+        for j in 0..8 { payload.push(((offsets[i] >> (8 * j)) & 255) as u8); }
+    }
+    require ckb::trusted_spawn_wait_cell_dep_hex4(dep, Hash::from_bytes(b"\xed\x2d\x0d\x8f\x43\x82\x8f\x32\x9f\xab\x72\xb4\xbc\x93\x7e\x11\x06\x7b\x41\x69\x40\x29\x94\xec\x49\xf9\x83\xbb\x7d\x03\x60\xb0"), payload, 20, 4, 4, 32) else LockError::Auth;
+    return true;
+}
+
+// This is the demo's permissive fallback when parse_message returns an error.
+// It is deliberately unsuitable as a wallet authorization policy.
+pub lock ordinary() {
+    let count = witness::count();
+    let identity = ckb::current_script_hash();
+    let inputs = ckb::cell_count(source::input(0));
+    let mut first = NONE;
+    for i in 0..inputs {
+        if i >= count { break; }
+        if ckb::cell_lock_hash(source::input(i)) == identity {
+            if first == NONE { first = i; } else {
+                if witness::size(source::input(i)) != 0 { return true; }
+            }
+        }
+    }
+    if first == NONE { return true; }
+    let mut selected = NONE;
+    let mut kind: u64 = 0;
+    for i in 0..count {
+        let tag = classify(i);
+        if i == first { kind = tag; }
+        if tag == ALL {
+            if selected != NONE { return true; }
+            selected = i;
+        }
+    }
+    if kind != ALL && kind != ONLY { return true; }
+    require ckb::cell_lock_size(source::group_input(0)) >= SCRIPT + 20 else LockError::ShortOwner;
+    let zero = new Cursor { inputs: 0, outputs: 0, deps: 0, headers: 0, };
+    require authorize(first, selected, zero);
+    true
+}
+
+pub lock segment() {
+    require ckb::cell_lock_size(source::group_input(0)) >= SCRIPT + 20 else LockError::ShortOwner;
+    let count = witness::count();
+    let mut begin = NONE;
+    let mut last: u64 = 0;
+    for i in 0..count {
+        let tag = classify(i);
+        if tag == START {
+            require begin == NONE else LockError::WrongLayout;
+            begin = i;
+            last = i;
+        }
+        if tag == OTX {
+            require begin != NONE && i == last + 1 else LockError::WrongLayout;
+            last = i;
+        }
+    }
+    // Preserve the original end_index > 0 check even for an empty sequence.
+    require begin != NONE && last > 0 else LockError::WrongStart;
+    let start = witness::decode_at::<Counts>(source::input(begin), 24);
+    let mut inputs = start.inputs as u64;
+    let mut outputs = start.outputs as u64;
+    let mut deps = start.deps as u64;
+    let mut headers = start.headers as u64;
+    let available = ckb::cell_count(source::input(0));
+    let identity = ckb::current_script_hash();
+    let stop = last + 1;
+    let from = begin + 1;
+    for i in from..stop {
+        let part = witness::decode_at::<Counts>(source::input(i), 32);
+        let until = inputs + part.inputs as u64;
+        for j in inputs..until {
+            if j >= available { break; }
+            if ckb::cell_lock_hash(source::input(j)) == identity {
+                let cursor = new Cursor { inputs: inputs, outputs: outputs, deps: deps, headers: headers, };
+                require authorize(i, i, cursor);
+                break;
+            }
+        }
+        inputs = until;
+        outputs += part.outputs as u64;
+        deps += part.deps as u64;
+        headers += part.headers as u64;
+    }
+    true
+}

@@ -107,7 +107,7 @@ pub fn ranges(ctx: &Vm, tx: &packed::Transaction, count: usize) -> Result<Vec<[u
         let sig = w.last_chunk::<65>().context("OTX seal")?;
         let input = raw.inputs().get(i).unwrap();
         let (cell, data) = ctx.get_cell(&input.previous_output()).context("missing OTX source")?;
-        let dep_count = if i == 0 { 3 } else { 0 };
+        let dep_count = if i == 0 { raw.cell_deps().len() } else { 0 };
         let msg = message(&[])?;
         ensure!(w.as_ref() == segment(&msg, cell.lock().calc_script_hash().as_slice(), sig, dep_count));
         let mut h = hasher(b"ckb-tcob-otxhash");

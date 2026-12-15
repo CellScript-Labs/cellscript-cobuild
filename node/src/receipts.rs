@@ -1,4 +1,6 @@
 //! Exact Script replay of both sides using their actual deployed code and outpoints.
+#[path = "locks.rs"]
+mod locks;
 use super::*;
 use crate::lifecycle::{EXTRA, FIRST, SECOND, dep, typed};
 use ckb_testtool::context::Context as Vm;
@@ -46,7 +48,7 @@ fn changed_seal(value: &Value, index: usize) -> Result<Value> {
     Ok(result)
 }
 
-fn verify_controls(ctx: &Vm, run: &Value, one: &Value, two: &Value, codes: &[String], ty: &str) -> Result<()> {
+fn verify_controls(ctx: &Vm, run: &Value, one: &Value, two: &Value, lock: &str, otx: &str, ty: &str) -> Result<()> {
     let mint = &run["mint"]["tx"];
     let mut msg = message(&[(one, b"MINT")])?;
     let mut extra = EXTRA.to_vec();
@@ -60,11 +62,9 @@ fn verify_controls(ctx: &Vm, run: &Value, one: &Value, two: &Value, codes: &[Str
         verify::ordinary(ctx, &p, Some((1, m)), e)?;
         accept(ctx, &p, &row["result"]["cycles"])?;
     }
-    let lock = &codes[1];
-    let otx = &codes[2];
     let rejected = run["rejected"].as_array().context("controls")?;
     let specs = [
-        ("first seal", "mint", "Inputs[0].Lock", lock.as_str()),
+        ("first seal", "mint", "Inputs[0].Lock", lock),
         ("second seal", "mint", "Inputs[1].Lock", lock),
         ("signed message", "mint", "Inputs[0].Lock", lock),
         ("extra witness", "mint", "Inputs[0].Lock", lock),
@@ -124,22 +124,33 @@ fn verify_controls(ctx: &Vm, run: &Value, one: &Value, two: &Value, codes: &[Str
 fn verify_leg(ctx: &mut Vm, saved: &Value, codes: &[String], translated: bool) -> Result<()> {
     let deploy = &saved["deployment"];
     let hash = committed_transaction_hash(deploy)?;
-    let (run, index, start) = if translated { (&saved["cellscript"], 4, 8) } else { (&saved["original"], 3, 5) };
+    let (run, index) = if translated { (&saved["cellscript"], 4) } else { (&saved["original"], 3) };
+    let start = codes.len() + if translated { 3 } else { 0 };
+    let native = translated && codes.len() == LOCK_FILES.len();
+    let (lock_id, otx_id) = if native { (5, 6) } else { (1, 2) };
     let ty = &codes[index];
     let one = json!({"code_hash":ty,"hash_type":"data2","args":"0x01"});
     let two = json!({"code_hash":ty,"hash_type":"data2","args":"0x02"});
-    let a = &deploy["tx"]["outputs"][5]["lock"];
-    let b = &deploy["tx"]["outputs"][6]["lock"];
+    let a = &deploy["tx"]["outputs"][start]["lock"];
+    let b = &deploy["tx"]["outputs"][start + 1]["lock"];
     ensure!(a != b);
+    for (i, l) in [a, b].into_iter().enumerate() {
+        ensure!(l["args"] == deploy["tx"]["outputs"][codes.len() + i]["lock"]["args"]);
+    }
     for (i, lock) in [a, b, a].into_iter().enumerate() {
         ensure!(deploy["tx"]["outputs"][start + i] == output(UNIT, lock));
-        ensure!(lock["code_hash"] == codes[1] && lock["hash_type"] == "data2");
+        ensure!(lock["code_hash"] == codes[lock_id] && lock["hash_type"] == "data2");
         ensure!(deploy["tx"]["outputs_data"][start + i] == hex0x([b"a".as_slice(), b"b", b"more"][i]));
     }
-    let to_otx = |l: &Value| json!({"code_hash":codes[2],"hash_type":"data2","args":l["args"]});
-    let ordinary = vec![dep(hash, 0), dep(BASE, 3), dep(hash, 1), dep(hash, index as u64)];
-    let bootstrap = ordinary[..3].to_vec();
-    let ordered = vec![dep(hash, 0), dep(BASE, 3), dep(hash, 2)];
+    let to_otx = |l: &Value| json!({"code_hash":codes[otx_id],"hash_type":"data2","args":l["args"]});
+    let mut bootstrap = vec![dep(hash, 0), dep(BASE, 3), dep(hash, lock_id as u64)];
+    let mut ordered = vec![dep(hash, 0), dep(BASE, 3), dep(hash, otx_id as u64)];
+    if native {
+        bootstrap.push(dep(hash, 7));
+        ordered.push(dep(hash, 7));
+    }
+    let mut ordinary = bootstrap.clone();
+    ordinary.push(dep(hash, index as u64));
     let link = |from: &Value, i: usize| input(from, i as u64);
     let expected = [
         (
@@ -210,7 +221,7 @@ fn verify_leg(ctx: &mut Vm, saved: &Value, codes: &[String], translated: bool) -
         accept(ctx, &tx, &record["cycles"]).with_context(|| format!("replay {name}"))?;
         insert(ctx, record)?;
     }
-    verify_controls(ctx, run, &one, &two, codes, ty)
+    verify_controls(ctx, run, &one, &two, &codes[lock_id], &codes[otx_id], ty)
 }
 
 // The segment at absolute slot 1 moves from extra to input-aligned. Its
@@ -273,7 +284,9 @@ fn check_extension(ctx: &Vm, final_tx: &Value, prefix: &Value, digests: &[[u8; 3
 }
 
 pub(crate) fn restore(saved: &mut Value, paths: &[&str]) -> Result<(Vm, Vec<String>)> {
-    ensure!(saved["revision"] == include_str!("../ckb.rev").trim() && saved["cellbase"] == BASE && saved["genesis"] == GENESIS);
+    ensure!(
+        saved["revision"] == include_str!("../ckb.rev").trim() && saved["cellbase"] == BASE && saved["genesis"] == GENESIS
+    );
     ensure!(saved["ckb"].as_str().is_some_and(|v| v.starts_with("ckb 0.207.0 (f7fa443 ")));
     ensure!(decode_hex(saved["binary_sha256"].as_str().context("binary hash")?)?.len() == 32);
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();

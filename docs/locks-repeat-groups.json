@@ -1,0 +1,808 @@
+{
+  "programs": [
+    {
+      "data_hash": "0x9017dadb5493e6317da3bab8a1456851d45043ff701d6455a03abdabcad99e3e",
+      "deployed_ckb": 140796,
+      "elf_bytes": 140696,
+      "file": ".deps/cobuild/build/auth",
+      "sha256": "0xe61cf1f7f6cc0b7073aa95eda79a82dcbb1a13bd2ef4bc56e43978957a7ad28b"
+    },
+    {
+      "data_hash": "0x92cdef0d245f86f388e64a5785a8e220806d5eeec7f8125b16385e58c12d71bd",
+      "deployed_ckb": 66884,
+      "elf_bytes": 66784,
+      "file": "target/lock.elf",
+      "sha256": "0xfc68c93af878f8f61786ca2fba4744179fb3b5b749372899da0d4099069d371b"
+    },
+    {
+      "data_hash": "0x8fa7da732455b73e1a026ebe9580de0c743bc0017ff5ce68ceba9ea8f5147cff",
+      "deployed_ckb": 87148,
+      "elf_bytes": 87048,
+      "file": "target/otx-lock.elf",
+      "sha256": "0x03c4135f09055a407bbc31dd6ee492a89f9cb6717db4ad74b4ff8ab297da37fd"
+    },
+    {
+      "data_hash": "0xae780e4e2849154ae7408a207558c4fdbac72aa8e22660923a258a7ebf78e34e",
+      "deployed_ckb": 40260,
+      "elf_bytes": 40160,
+      "file": "target/upstream.elf",
+      "sha256": "0x33732dd40765a017793f4266b30625e2583af5686b5a94fa1b35a9a490c03ce2"
+    },
+    {
+      "data_hash": "0x135afd888dcf400a912d5a6a406e2bb62d5c77efbaff55f4a523c063884b95e0",
+      "deployed_ckb": 4548,
+      "elf_bytes": 4448,
+      "file": "target/artifacts/message.elf",
+      "sha256": "0xcc39c69a6135c989ad8b20226f8a1c98a94ab7ab04c86732cf4b4f8e03da5515"
+    },
+    {
+      "data_hash": "0xe701fd17c4d78a1711bbc794b5ac258f94aba9e78c5970a15fd8553b50c29bbd",
+      "deployed_ckb": 10092,
+      "elf_bytes": 9992,
+      "file": "target/artifacts/ordinary.elf",
+      "sha256": "0xffa0a994e0a51453a5290e6085ac8a7312a963aeb1348219bed8a6d7737b4568"
+    },
+    {
+      "data_hash": "0xd2b7eb73873c59eadd048c55dd7ee44e11ea0c061d8df3739a59220b1b314805",
+      "deployed_ckb": 10820,
+      "elf_bytes": 10720,
+      "file": "target/artifacts/segment.elf",
+      "sha256": "0x43c1a3bac266d6c75b255ea90341bb1cc522001458df21cbb3571fc5dc130036"
+    },
+    {
+      "data_hash": "0xed2d0d8f43828f329fab72b4bc937e11067b4169402994ec49f983bb7d0360b0",
+      "deployed_ckb": 56780,
+      "elf_bytes": 56680,
+      "file": "target/transcript-auth",
+      "sha256": "0xf67020e5a216652646bf6f6361509def793307123285ac4c3e7e01a07d7e8091"
+    }
+  ],
+  "transactions": [
+    {
+      "arm": "original",
+      "committed": true,
+      "cycles": 6225387,
+      "ecalls": 78,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3105239,
+          "images": [
+            {
+              "attributed_cycles": 3088788,
+              "ecalls": 35,
+              "file": "target/lock.elf",
+              "instructions": 1496909,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x5b1a70c00cf8768570bcc6dadcbdd2904ce5960108b8e03e290132216b32649d"
+        },
+        {
+          "cycles": 3083734,
+          "images": [
+            {
+              "attributed_cycles": 3067283,
+              "ecalls": 34,
+              "file": "target/lock.elf",
+              "instructions": 1486687,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x70a390e5b1dda5e20f9c38397b39118e33167f927a043292f2688a80f5dc2796"
+        },
+        {
+          "cycles": 36414,
+          "images": [
+            {
+              "attributed_cycles": 26618,
+              "ecalls": 9,
+              "file": "target/upstream.elf",
+              "instructions": 11450,
+              "stack_bytes": 1808,
+              "touched_guest_bytes": 585728,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 9796,
+          "script_hash": "0x69563d30d632bd4196c31b50e776271a13b71c6878656fea410488edc1a49304"
+        }
+      ],
+      "instructions": 2995046,
+      "step": "mint",
+      "tx_bytes": 952,
+      "tx_hash": "0x07755b97c76c1788961f97daf778d34c65684f33feb1c250c72c9fb0cb95fc2e",
+      "witness_payload_bytes": 288,
+      "witness_vector_bytes": 324
+    },
+    {
+      "arm": "original",
+      "committed": true,
+      "cycles": 6283416,
+      "ecalls": 84,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3092765,
+          "images": [
+            {
+              "attributed_cycles": 3076314,
+              "ecalls": 34,
+              "file": "target/lock.elf",
+              "instructions": 1492385,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x5b1a70c00cf8768570bcc6dadcbdd2904ce5960108b8e03e290132216b32649d"
+        },
+        {
+          "cycles": 3109804,
+          "images": [
+            {
+              "attributed_cycles": 3093353,
+              "ecalls": 32,
+              "file": "target/lock.elf",
+              "instructions": 1501039,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x70a390e5b1dda5e20f9c38397b39118e33167f927a043292f2688a80f5dc2796"
+        },
+        {
+          "cycles": 40416,
+          "images": [
+            {
+              "attributed_cycles": 30620,
+              "ecalls": 9,
+              "file": "target/upstream.elf",
+              "instructions": 13477,
+              "stack_bytes": 1808,
+              "touched_guest_bytes": 585728,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 9796,
+          "script_hash": "0x69563d30d632bd4196c31b50e776271a13b71c6878656fea410488edc1a49304"
+        },
+        {
+          "cycles": 40431,
+          "images": [
+            {
+              "attributed_cycles": 30635,
+              "ecalls": 9,
+              "file": "target/upstream.elf",
+              "instructions": 13482,
+              "stack_bytes": 1808,
+              "touched_guest_bytes": 585728,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 9796,
+          "script_hash": "0x7e2ab8b4f4e32af635e47921ba74839076ee38a6fbd109a571fe6701c228802d"
+        }
+      ],
+      "instructions": 3020383,
+      "step": "rotate",
+      "tx_bytes": 993,
+      "tx_hash": "0xe59dae8c6980673b7b3c852375bfff81c9feb08a703672ce3228b8581aaa787c",
+      "witness_payload_bytes": 380,
+      "witness_vector_bytes": 408
+    },
+    {
+      "arm": "original",
+      "committed": true,
+      "cycles": 3136126,
+      "ecalls": 33,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3103879,
+          "images": [
+            {
+              "attributed_cycles": 3087428,
+              "ecalls": 26,
+              "file": "target/lock.elf",
+              "instructions": 1497043,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x70a390e5b1dda5e20f9c38397b39118e33167f927a043292f2688a80f5dc2796"
+        },
+        {
+          "cycles": 32247,
+          "images": [
+            {
+              "attributed_cycles": 22451,
+              "ecalls": 7,
+              "file": "target/upstream.elf",
+              "instructions": 9815,
+              "stack_bytes": 1808,
+              "touched_guest_bytes": 585728,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 9796,
+          "script_hash": "0x7e2ab8b4f4e32af635e47921ba74839076ee38a6fbd109a571fe6701c228802d"
+        }
+      ],
+      "instructions": 1506858,
+      "step": "burn",
+      "tx_bytes": 598,
+      "tx_hash": "0xfb984208a1f1c0e149f50fc7f3b8ad302635e31ad3dbc8559425b0cf832e8ab5",
+      "witness_payload_bytes": 207,
+      "witness_vector_bytes": 227
+    },
+    {
+      "arm": "original",
+      "committed": true,
+      "cycles": 6146966,
+      "ecalls": 62,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3074182,
+          "images": [
+            {
+              "attributed_cycles": 3057731,
+              "ecalls": 31,
+              "file": "target/lock.elf",
+              "instructions": 1481330,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x5b1a70c00cf8768570bcc6dadcbdd2904ce5960108b8e03e290132216b32649d"
+        },
+        {
+          "cycles": 3072784,
+          "images": [
+            {
+              "attributed_cycles": 3056333,
+              "ecalls": 31,
+              "file": "target/lock.elf",
+              "instructions": 1480651,
+              "stack_bytes": 1587856,
+              "touched_guest_bytes": 2736128,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16451,
+          "script_hash": "0x70a390e5b1dda5e20f9c38397b39118e33167f927a043292f2688a80f5dc2796"
+        }
+      ],
+      "instructions": 2961981,
+      "step": "payment",
+      "tx_bytes": 698,
+      "tx_hash": "0x79e326c92a2aae4f5878d8480e61dd31840d95ae9c6c1df9d7131a8ad66f5ccc",
+      "witness_payload_bytes": 180,
+      "witness_vector_bytes": 208
+    },
+    {
+      "arm": "original",
+      "committed": false,
+      "cycles": 3146996,
+      "ecalls": 22,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3146996,
+          "images": [
+            {
+              "attributed_cycles": 3125479,
+              "ecalls": 22,
+              "file": "target/otx-lock.elf",
+              "instructions": 1519443,
+              "stack_bytes": 1588032,
+              "touched_guest_bytes": 2756608,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 21517,
+          "script_hash": "0x93f48df0c02d467b9d58c29e6802fede4fe6af5ccb7a712afc02333fed3fda05"
+        }
+      ],
+      "instructions": 1519443,
+      "step": "prefix",
+      "tx_bytes": 578,
+      "tx_hash": "0x52e89fab34ee8f95b4afb17c718680e8156417a41d5790fdd8cbbb231d3b412e",
+      "witness_payload_bytes": 221,
+      "witness_vector_bytes": 241
+    },
+    {
+      "arm": "original",
+      "committed": true,
+      "cycles": 6304295,
+      "ecalls": 52,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3169923,
+          "images": [
+            {
+              "attributed_cycles": 3148406,
+              "ecalls": 25,
+              "file": "target/otx-lock.elf",
+              "instructions": 1530518,
+              "stack_bytes": 1588032,
+              "touched_guest_bytes": 2756608,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 21517,
+          "script_hash": "0x93f48df0c02d467b9d58c29e6802fede4fe6af5ccb7a712afc02333fed3fda05"
+        },
+        {
+          "cycles": 3134372,
+          "images": [
+            {
+              "attributed_cycles": 3112855,
+              "ecalls": 27,
+              "file": "target/otx-lock.elf",
+              "instructions": 1511660,
+              "stack_bytes": 1588032,
+              "touched_guest_bytes": 2756608,
+              "vm": 0
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 21517,
+          "script_hash": "0x2f549c47f5cdc82f326d6cfbf000a82f47500c9f379a17b2a8147552a1289cb1"
+        }
+      ],
+      "instructions": 3042178,
+      "step": "settlement",
+      "tx_bytes": 929,
+      "tx_hash": "0x4960d5eb0b80d8a97fd76bf8925588c97767003f9816a2e0b99a5eb81f082050",
+      "witness_payload_bytes": 402,
+      "witness_vector_bytes": 430
+    },
+    {
+      "arm": "cellscript",
+      "committed": true,
+      "cycles": 6483953,
+      "ecalls": 147,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3242208,
+          "images": [
+            {
+              "attributed_cycles": 139533,
+              "ecalls": 38,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 9873,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3086280,
+              "ecalls": 28,
+              "file": "target/transcript-auth",
+              "instructions": 1497572,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x4cc07ea366a87c598d0014e85c97c126d86b6bec50be8f36bc9bb8a7efcd7ee2"
+        },
+        {
+          "cycles": 3228552,
+          "images": [
+            {
+              "attributed_cycles": 138439,
+              "ecalls": 37,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 9567,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3073718,
+              "ecalls": 28,
+              "file": "target/transcript-auth",
+              "instructions": 1491305,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x698fca7d561ce1cd1b2fd6c57b26b9cc290c41554f7b6532e70c12e84df7d211"
+        },
+        {
+          "cycles": 13193,
+          "images": [
+            {
+              "attributed_cycles": 12149,
+              "ecalls": 16,
+              "file": "target/artifacts/message.elf",
+              "instructions": 2096,
+              "stack_bytes": 2496,
+              "touched_guest_bytes": 12288,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 1044,
+          "script_hash": "0x1e14fbf197876e3ff71eeb5123d02a8929dd42ca67c2f2f01b095748aa7d7986"
+        }
+      ],
+      "instructions": 3010413,
+      "step": "mint",
+      "tx_bytes": 989,
+      "tx_hash": "0x712a7986d997d210f1af4a75c1d5bb3353d4994b436dc2e5f280f32e4a6581d8",
+      "witness_payload_bytes": 288,
+      "witness_vector_bytes": 324
+    },
+    {
+      "arm": "cellscript",
+      "committed": true,
+      "cycles": 6514264,
+      "ecalls": 151,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3245211,
+          "images": [
+            {
+              "attributed_cycles": 136904,
+              "ecalls": 33,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 9762,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3091912,
+              "ecalls": 28,
+              "file": "target/transcript-auth",
+              "instructions": 1501541,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x4cc07ea366a87c598d0014e85c97c126d86b6bec50be8f36bc9bb8a7efcd7ee2"
+        },
+        {
+          "cycles": 3241281,
+          "images": [
+            {
+              "attributed_cycles": 136909,
+              "ecalls": 33,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 9766,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3087977,
+              "ecalls": 27,
+              "file": "target/transcript-auth",
+              "instructions": 1499739,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x698fca7d561ce1cd1b2fd6c57b26b9cc290c41554f7b6532e70c12e84df7d211"
+        },
+        {
+          "cycles": 13891,
+          "images": [
+            {
+              "attributed_cycles": 12847,
+              "ecalls": 15,
+              "file": "target/artifacts/message.elf",
+              "instructions": 2676,
+              "stack_bytes": 2496,
+              "touched_guest_bytes": 12288,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 1044,
+          "script_hash": "0x1e14fbf197876e3ff71eeb5123d02a8929dd42ca67c2f2f01b095748aa7d7986"
+        },
+        {
+          "cycles": 13881,
+          "images": [
+            {
+              "attributed_cycles": 12837,
+              "ecalls": 15,
+              "file": "target/artifacts/message.elf",
+              "instructions": 2671,
+              "stack_bytes": 2496,
+              "touched_guest_bytes": 12288,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 1044,
+          "script_hash": "0xf15acb43f3e79f422e624001f537522553ac0099afd21f9a92b8214bc28d5d68"
+        }
+      ],
+      "instructions": 3026155,
+      "step": "rotate",
+      "tx_bytes": 1030,
+      "tx_hash": "0x8b8bc1bfc348b04f056eeb3dd63817bb8bc7597b4bd34352d486b7dde3ffbc52",
+      "witness_payload_bytes": 380,
+      "witness_vector_bytes": 408
+    },
+    {
+      "arm": "cellscript",
+      "committed": true,
+      "cycles": 3231163,
+      "ecalls": 60,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3220980,
+          "images": [
+            {
+              "attributed_cycles": 131933,
+              "ecalls": 27,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 8796,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3072652,
+              "ecalls": 22,
+              "file": "target/transcript-auth",
+              "instructions": 1490878,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x698fca7d561ce1cd1b2fd6c57b26b9cc290c41554f7b6532e70c12e84df7d211"
+        },
+        {
+          "cycles": 10183,
+          "images": [
+            {
+              "attributed_cycles": 9139,
+              "ecalls": 11,
+              "file": "target/artifacts/message.elf",
+              "instructions": 1822,
+              "stack_bytes": 2496,
+              "touched_guest_bytes": 12288,
+              "vm": 0
+            }
+          ],
+          "role": "Type",
+          "scheduler_and_loading_cycles": 1044,
+          "script_hash": "0xf15acb43f3e79f422e624001f537522553ac0099afd21f9a92b8214bc28d5d68"
+        }
+      ],
+      "instructions": 1501496,
+      "step": "burn",
+      "tx_bytes": 635,
+      "tx_hash": "0xaca0e2aa983552a5c22ffc131850c0c15475ed36fae32a71b9f7227f1fdf8923",
+      "witness_payload_bytes": 207,
+      "witness_vector_bytes": 227
+    },
+    {
+      "arm": "cellscript",
+      "committed": true,
+      "cycles": 6419677,
+      "ecalls": 112,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3202880,
+          "images": [
+            {
+              "attributed_cycles": 133944,
+              "ecalls": 32,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 8609,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3052541,
+              "ecalls": 24,
+              "file": "target/transcript-auth",
+              "instructions": 1480879,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x4cc07ea366a87c598d0014e85c97c126d86b6bec50be8f36bc9bb8a7efcd7ee2"
+        },
+        {
+          "cycles": 3216797,
+          "images": [
+            {
+              "attributed_cycles": 133938,
+              "ecalls": 32,
+              "file": "target/artifacts/ordinary.elf",
+              "instructions": 8607,
+              "stack_bytes": 4576,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3066464,
+              "ecalls": 24,
+              "file": "target/transcript-auth",
+              "instructions": 1487444,
+              "stack_bytes": 1589392,
+              "touched_guest_bytes": 2727936,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16395,
+          "script_hash": "0x698fca7d561ce1cd1b2fd6c57b26b9cc290c41554f7b6532e70c12e84df7d211"
+        }
+      ],
+      "instructions": 2985539,
+      "step": "payment",
+      "tx_bytes": 735,
+      "tx_hash": "0x823c886fed4181264111bb3612d8976c25f42c37cf2beebd5bbec43bd61288f6",
+      "witness_payload_bytes": 180,
+      "witness_vector_bytes": 208
+    },
+    {
+      "arm": "cellscript",
+      "committed": false,
+      "cycles": 3229895,
+      "ecalls": 46,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3229895,
+          "images": [
+            {
+              "attributed_cycles": 135127,
+              "ecalls": 28,
+              "file": "target/artifacts/segment.elf",
+              "instructions": 10139,
+              "stack_bytes": 5040,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3078191,
+              "ecalls": 18,
+              "file": "target/transcript-auth",
+              "instructions": 1496025,
+              "stack_bytes": 1588320,
+              "touched_guest_bytes": 2723840,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16577,
+          "script_hash": "0x3ea4252fcc2089d14cb5ffe2ea6ebd14aac83730f03c90b1f8b79350572a5b9e"
+        }
+      ],
+      "instructions": 1506164,
+      "step": "prefix",
+      "tx_bytes": 615,
+      "tx_hash": "0x080216084915a141dded954c0cc2c5b8a2086fbe71d1b1b00d22d0316b66eb97",
+      "witness_payload_bytes": 221,
+      "witness_vector_bytes": 241
+    },
+    {
+      "arm": "cellscript",
+      "committed": true,
+      "cycles": 6448241,
+      "ecalls": 106,
+      "fee_shannons": 0,
+      "groups": [
+        {
+          "cycles": 3241830,
+          "images": [
+            {
+              "attributed_cycles": 142653,
+              "ecalls": 35,
+              "file": "target/artifacts/segment.elf",
+              "instructions": 12092,
+              "stack_bytes": 5040,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3082600,
+              "ecalls": 18,
+              "file": "target/transcript-auth",
+              "instructions": 1498273,
+              "stack_bytes": 1588320,
+              "touched_guest_bytes": 2723840,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16577,
+          "script_hash": "0x3ea4252fcc2089d14cb5ffe2ea6ebd14aac83730f03c90b1f8b79350572a5b9e"
+        },
+        {
+          "cycles": 3206411,
+          "images": [
+            {
+              "attributed_cycles": 142647,
+              "ecalls": 35,
+              "file": "target/artifacts/segment.elf",
+              "instructions": 12090,
+              "stack_bytes": 5040,
+              "touched_guest_bytes": 24576,
+              "vm": 0
+            },
+            {
+              "attributed_cycles": 3047187,
+              "ecalls": 18,
+              "file": "target/transcript-auth",
+              "instructions": 1479602,
+              "stack_bytes": 1588320,
+              "touched_guest_bytes": 2723840,
+              "vm": 1
+            }
+          ],
+          "role": "Lock",
+          "scheduler_and_loading_cycles": 16577,
+          "script_hash": "0xa762f9b347c30941eca52f7a97b821c4dcc4633e2c75c7f110647b19469611ec"
+        }
+      ],
+      "instructions": 3002057,
+      "step": "settlement",
+      "tx_bytes": 966,
+      "tx_hash": "0xf0c5b03b83efab0e85a0866fe676bfef3ae66e50d0694aac5573c5f445b0cf2b",
+      "witness_payload_bytes": 402,
+      "witness_vector_bytes": 430
+    }
+  ]
+}

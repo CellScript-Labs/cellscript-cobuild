@@ -1,4 +1,6 @@
-# Transaction Co-Build evidence · 2026-12-14
+# Transaction Co-Build evidence · 2026-12-15
+
+For the complete set of three PoC entries see [signed Lock and Type replay](LOCKS.md).
 
 ## Reference and coverage
 
@@ -16,7 +18,7 @@ The [25 paired examples](MESSAGES.md) include the upstream program, Script match
 
 ## Earlier single-action experiment
 
-Run `./scripts/check.sh` on Linux x86-64. The pinned compiler is `3a591203`, Rust is 1.97.1. Cargo.lock selects ckb-testtool 1.1.1, ckb-script 1.1.0 and ckb-vm 0.24.14. [The fixture](../tests/replay.rs) constructs deterministic cells, code dependencies and witnesses. It checks whole-transaction Script verification and independently replays the selected Type group. Reports require equal scheduler and traced cycles and exits, and verify the exact executing ELF by SHA-256. Each group has one VM and a 100,000,000-cycle measurement ceiling.
+Run `./scripts/check.sh` on Linux x86-64. The pinned compiler is `ff66ab05`, Rust is 1.97.1. Cargo.lock selects ckb-testtool 1.1.1, ckb-script 1.1.0 and ckb-vm 0.24.14. [The fixture](../tests/replay.rs) constructs deterministic cells, code dependencies and witnesses. It checks whole-transaction Script verification and independently replays the selected Type group. Reports require equal scheduler and traced cycles and exits, and verify the exact executing ELF by SHA-256. Each group has one VM and a 100,000,000-cycle measurement ceiling.
 
 This is a CellScript-only predicate experiment. Expected verdicts come from reading the named upstream branch. Original-ELF results are absent. The fixture uses an auxiliary Type group to exercise these rules, and always-success Locks for isolation. Synthetic input and output counts refer to the selected group. Script verification here excludes node-level capacity balance, signature and deployment checks.
 
@@ -24,7 +26,7 @@ This is a CellScript-only predicate experiment. Expected verdicts come from read
 
 | Program | ELF bytes | Code cell CKB | Accept cycles, sum | Reject cycles, sum | Peak stack bytes | Peak touched bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| CellScript | 2,600 | 2,661 | 10,729 | 18,273 | 1,488 | 12,288 |
+| CellScript | 2,256 | 2,317 | 10,450 | 17,734 | 1,488 | 12,288 |
 
 The stack measurement is maximum displacement after argv setup. Touched memory counts distinct 4 KiB guest pages including initialization and syscalls. Neither is host RSS or a worst-case bound. The code cell estimate uses CKB occupied capacity for the measured bytes, a Lock with 20 argument bytes and no Type. It excludes transaction fees and upgrade infrastructure. The measurements cover only the listed inputs. A relative speed or size comparison requires the matching original program.
 

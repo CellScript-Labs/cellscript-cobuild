@@ -242,4 +242,4 @@ pub fn run(net: &CkbDevnet, deploy: &Value, base: &str, codes: &[String], key: &
 }
 
 #[cfg(test)]
-mod replay;
+pub(crate) mod replay;

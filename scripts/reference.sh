@@ -18,3 +18,4 @@ done
 cp "$root/target/type.elf" "$root/target/upstream.elf"
 cd "$root"
 sha256sum --check scripts/references.sha256
+./scripts/transcript-auth.sh

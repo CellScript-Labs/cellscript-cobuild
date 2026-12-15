@@ -5,9 +5,9 @@ use crate::receipts::{CEILING, accept, insert, restore};
 use ckb_testtool::{ckb_script::ScriptGroupType, context::Context as Vm};
 #[allow(dead_code)]
 #[path = "../../../.deps/cellscript/tests/support/cost_measurement.rs"]
-mod cost_measurement;
+pub(crate) mod cost_measurement;
 #[path = "../../../.deps/cellscript/tests/support/cost_trace.rs"]
-pub(super) mod cost_trace;
+pub(crate) mod cost_trace;
 
 pub(super) fn native(ctx: &Vm, tx: &packed::Transaction, bytes: &[u8]) -> Result<()> {
     native_with_extra(ctx, tx, bytes, None).map(drop)

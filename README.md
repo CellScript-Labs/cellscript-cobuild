@@ -4,7 +4,7 @@
 
 [Two owners on 0.40](research/mixed-signing-v17/) review the same native burn before either signs. Both SDKs check the messages. A fresh Rust process restores separate sessions and matches the committed bytes.
 
-[Signed replay on 0.40](research/checked-v17/) covers 7 entries and 178 proof records in each admission mode. Both modes passed 70 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+[Earlier signed replay on 0.40](research/checked-v17/) covers 7 entries and 178 proof records in each admission mode. Both modes passed 70 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
 [CPC verifier process review](research/verifier-exits-v17/) covers each member's load, exit and final seal placement, then checks pool admission for every signing path and one submission per operation. Replay is pending.
 
@@ -100,7 +100,7 @@ The custom Type entry reads complete message-first Co-Build witnesses, selects a
 
 The [signed node study](docs/SIGNED_NODE.md) covers two signers, separated inputs from the same group, two simultaneous Type groups and two ordered partial transactions. [Saved receipts](docs/signed.json) include full negative transactions and omit the five deployed program bodies. CI reconstructs those from the pins, recovers signatures and re-executes the spending transactions in CKB-VM.
 
-The Type demo checks only a unique decoded message. The original Rust Locks, auth binary and secp256k1 data remain external. The final payment and OTX steps test only those original Locks. The demo's fallback behavior is unsuitable for securing funds.
+The [complete demo comparison](docs/LOCKS.md) replaces both Locks and the Type together. Two independent deployments record the signed flows, rejection controls, byte counts, peak stack, guest memory and per-process costs. The [CellScript Locks](locks/src/main.cell) select the transcript. A pinned [adapter](verifier/src/main.rs) hashes resolved inputs and verifies the seals with upstream auth. The demo retains permissive fallbacks and is unsuitable for securing funds.
 
 The [joint Spore study](docs/JOINT.md) combines both message revisions in separately signed transactions for all four Type combinations. Two local deployments committed 24 application transactions. The original Locks remain in use. The [witness study](docs/ISSUE_RAW_WITNESSES.md) tracks [#144](https://github.com/CellScript-Labs/CellScript/issues/144). The [signing study](docs/ISSUE_SIGNING_DOMAINS.md) tracks [#145](https://github.com/CellScript-Labs/CellScript/issues/145) with 54 hash vectors. Use `./scripts/joint.sh --saved` with the additional Rust 1.74.0 target described in that study.
 

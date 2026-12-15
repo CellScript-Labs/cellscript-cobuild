@@ -122,7 +122,7 @@ pub fn start() -> Vec<u8> {
 pub fn sign_segment(tx: &Value, source: Source<'_>, i: usize, key: &SecretKey) -> Result<String> {
     let raw = packed_tx(tx)?.raw();
     ensure!(i < 2 && raw.inputs().len() == i + 1 && raw.outputs().len() == i + 1 && raw.outputs_data().len() == i + 1);
-    ensure!(raw.header_deps().is_empty() && raw.cell_deps().len() == 3);
+    ensure!(raw.header_deps().is_empty() && matches!(raw.cell_deps().len(), 3 | 4));
     ensure!(tx["inputs"][i]["previous_output"] == funding_cell_out_point(&input(source.0, source.1 as u64))?);
     let (cell, data) = resolved(source)?;
     ensure!(cell.lock().args().raw_data().as_ref() == &ckb_hash(&key.public_key(&Secp256k1::new()).serialize())[..20]);

@@ -3,11 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case ${1:---ordinary} in
   --ordinary) mode=(); replay=receipts::replay_fresh_chain ;;
+  --locks) mode=(--locks); replay=receipts::locks::fresh_lock_chain ;;
   --placement) mode=(--placement); replay=placement::replay::fresh ;;
   --stream-reviewed) exec research/mixed-bundle/study.sh --node ;;
   --stream) mode=(--stream); replay=placement::stream::replay::fresh ;;
   --mixed) mode=(--mixed); replay=placement::mixed::replay::fresh ;;
-  *) echo 'Use --ordinary, --placement, --stream, --stream-reviewed or --mixed' >&2; exit 2 ;;
+  *) echo 'Use --ordinary, --locks, --placement, --stream, --stream-reviewed or --mixed' >&2; exit 2 ;;
 esac
 ./scripts/check.sh
 ./scripts/prepare.sh --node

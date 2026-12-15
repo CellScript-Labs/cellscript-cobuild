@@ -37,10 +37,17 @@ pub fn run(
     translated: bool,
 ) -> Result<Value> {
     let index = if translated { 4 } else { 3 };
-    let start = if translated { 8 } else { 5 };
+    let start = codes.len() + if translated { 3 } else { 0 };
+    let native = translated && codes.len() == LOCK_FILES.len();
+    let (ordinary, segment) = if native { (5, 6) } else { (1, 2) };
     let deployed = committed_transaction_hash(deployment)?;
-    let deps = [dep(deployed, 0), dep(base, 3), dep(deployed, 1), dep(deployed, index as u64)];
-    let lock = &codes[1];
+    let mut deps = vec![dep(deployed, 0), dep(base, 3), dep(deployed, ordinary)];
+    if native {
+        deps.push(dep(deployed, 7));
+    }
+    let payment_deps = deps.clone();
+    deps.push(dep(deployed, index as u64));
+    let lock = &codes[ordinary as usize];
     let ty = &codes[index];
     let alice = owner(lock, &keys[0]);
     let bob = owner(lock, &keys[1]);
@@ -115,14 +122,13 @@ pub fn run(
     }
     let burned = commit(net, &burn, "burn second group")?;
 
-    // The following two steps exercise only the original Lock demos.
     let inputs = [(&rotated, 0), (&burned, 0)];
-    let otx = &codes[2];
+    let otx = &codes[segment as usize];
     let mut pay = build(
         &inputs,
         vec![output(2 * UNIT, &owner(otx, &keys[0])), output(UNIT, &owner(otx, &keys[1]))],
         vec![hex0x(b"left"), hex0x(b"right")],
-        &deps[..3],
+        &payment_deps,
     )?;
     sign(&mut pay, &inputs, &groups, None, EXTRA)?;
     let mut changed = pay.clone();
@@ -132,7 +138,10 @@ pub fn run(
     let paid = commit(net, &pay, "fund two OTX ranges with SighashAllOnly")?;
 
     let inputs = [(&paid, 0), (&paid, 1)];
-    let ordered = [dep(deployed, 0), dep(base, 3), dep(deployed, 2)];
+    let mut ordered = vec![dep(deployed, 0), dep(base, 3), dep(deployed, segment)];
+    if native {
+        ordered.push(dep(deployed, 7));
+    }
     let mut prefix = build(&inputs[..1], vec![output(2 * UNIT, &alice)], vec![hex0x(b"settled A")], &ordered)?;
     let first = sign_segment(&prefix, inputs[0], 0, &keys[0])?;
     prefix["witnesses"] = json!([hex0x(&wire::start()), first]);

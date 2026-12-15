@@ -1,5 +1,7 @@
 # Signed Co-Build transactions on an isolated CKB node
 
+This study holds both Rust Locks fixed. The [full comparison](LOCKS.md) also replaces the ordinary and OTX Locks.
+
 ## Reproduce
 
 On Linux x86-64 install the [regular prerequisites](../README.md#reproduce) and the [CKB build dependencies](https://github.com/nervosnetwork/ckb/tree/f7fa4436737756f97a24e254f22c13a36316ecea). Use an empty working tree apart from the checked-out sources.
@@ -17,15 +19,15 @@ Each invocation writes `signed.json` to the printed directory and runs a separat
 
 The [pinned PoC](https://github.com/cryptape/ckb-transaction-cobuild-poc/tree/e29514f9b1206b40f2bbc7b97e86c6f35373b0b0) supplies the Rust demos, the auth executable and secp256k1 table. [Build flags](../scripts/reference.sh) and [SHA-256 checks](../scripts/references.sha256) cover all three reference programs and the two external dependencies. The genesis secp256k1 table must match the PoC bytes exactly. Both Rust Locks use the upstream dynamic auth library. Only the [Type program](../src/message.cell) is translated in this experiment.
 
-The shared deployment commits auth, the ordinary Lock, OTX Lock, Rust Type and CellScript Type in outputs 0 through 4. Each code Cell reserves the file length plus 100 CKB. The Type reserves are 40,260 and 4,884 CKB. Lock and Type Scripts use `data2`. The deployment data hash changes with the implementation. Two disjoint sets of three 1,000 CKB funding Cells use the same owners, order and data. Both sets follow the [same five steps](../node/src/lifecycle.rs).
+The shared deployment commits auth, the ordinary Lock, OTX Lock, Rust Type and CellScript Type in outputs 0 through 4. Each code Cell reserves the file length plus 100 CKB. The Type reserves are 40,260 and 4,548 CKB. Lock and Type Scripts use `data2`. The deployment data hash changes with the implementation. Two disjoint sets of three 1,000 CKB funding Cells use the same owners, order and data. Both sets follow the [same five steps](../node/src/lifecycle.rs).
 
 | Operation | Script activity | Rust path cycles | CellScript path cycles |
 | --- | --- | ---: | ---: |
-| Mint | Alice at 0 and 2, Bob at 1 carrying the single message, Type 01 created | 6,276,387 | 6,208,078 |
-| Burn and mint | Alice carries two actions, BURN for Type 01 and MINT for Type 02, encoded in reverse order | 6,289,082 | 6,211,643 |
-| Burn | Bob spends the Type 02 Cell | 3,101,536 | 3,075,525 |
-| Payment | Two original SighashAllOnly groups fund OTX Locks | 6,191,813 | 6,177,076 |
-| Settlement | Two original OTX groups sign separate ranges | 6,298,038 | 6,318,808 |
+| Mint | Alice at 0 and 2, Bob at 1 carrying the single message, Type 01 created | 6,262,798 | 6,239,439 |
+| Burn and mint | Alice carries two actions, BURN for Type 01 and MINT for Type 02, encoded in reverse order | 6,265,358 | 6,236,653 |
+| Burn | Bob spends the Type 02 Cell | 3,106,879 | 3,068,623 |
+| Payment | Two original SighashAllOnly groups fund OTX Locks | 6,192,667 | 6,161,446 |
+| Settlement | Two original OTX groups sign separate ranges | 6,303,578 | 6,311,763 |
 
 Each number is the full dry-run cost of one committed transaction, including authentication. The last two rows run no Type. Their differing costs illustrate the effects of different signatures and transaction identities. See [the isolated VM study](MESSAGES.md) for controlled Type comparisons. The CellScript two-Type transaction hash was `0xf4c5afeb58605797be821c6846c8a153ea2ee13e5cd1c817c2ea3105d4adab65`.
 

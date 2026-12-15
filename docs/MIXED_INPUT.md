@@ -39,7 +39,7 @@ The [first deployment](mixed-solo.json) and [second deployment](mixed-solo-repea
 use different keys and the same deployed code hashes. The [first replay](mixed-solo-groups.json)
 and [second replay](mixed-solo-repeat-groups.json) recover the signers from
 resolved inputs, verify the two full transactions in CKB-VM and match the
-node results. Bob's solo dry runs used 1,727,157 and 1,707,014 cycles.
+node results. Bob's solo dry runs used 1,716,536 and 1,728,105 cycles.
 
 Alice signed the entire extra containing a valid table addressed to this
 Type. The wrapper still selects her first group input, where the raw seal
@@ -67,8 +67,8 @@ The [original Lock demo](https://github.com/cryptape/ckb-transaction-cobuild-poc
 
 | Committed operation | Tx bytes | Co-Build Lock cycles | Standard Lock cycles | Native Type cycles | Total cycles |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mint | 886 | 3,062,724 | — | 5,875 | 3,068,599 |
-| Burn | 851 | 3,064,292 | 1,726,439 | 4,900 | 4,795,631 |
+| Mint | 886 | 3,080,562 | — | 5,849 | 3,086,411 |
+| Burn | 851 | 3,084,128 | 1,700,193 | 4,868 | 4,789,189 |
 
 ## Recipe and ProtocolBundle
 

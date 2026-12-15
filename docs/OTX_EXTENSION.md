@@ -21,10 +21,10 @@ The [upstream parser](https://github.com/cryptape/ckb-transaction-cobuild-poc/bl
 
 | Run | Earlier Type | First dry run cycles | Final transaction cycles |
 | --- | --- | ---: | ---: |
-| [A](otx-staged.json) | Original | 3,106,175 | 6,288,845 |
-| [A](otx-staged.json) | CellScript | 3,110,234 | 6,295,394 |
-| [B](otx-repeat.json) | Original | 3,096,582 | 6,255,349 |
-| [B](otx-repeat.json) | CellScript | 3,114,092 | 6,272,353 |
+| [A](otx-staged.json) | Original | 3,143,881 | 6,305,741 |
+| [A](otx-staged.json) | CellScript | 3,109,091 | 6,291,935 |
+| [B](otx-repeat.json) | Original | 3,118,450 | 6,297,248 |
+| [B](otx-repeat.json) | CellScript | 3,120,456 | 6,296,494 |
 
 These are complete Script costs from local node dry runs. The final transaction verifies two groups. New keys, signatures and outpoints differ between deployments. No compiler overhead is inferred from these deltas. The [node pin](../node/ckb.rev), binary digest, genesis, executable hashes, updated cells and signed bytes are in each receipt. The receipt loader restores omitted code from the pinned build.
 

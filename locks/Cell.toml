@@ -1,0 +1,29 @@
+[package]
+cellscript_version = "=0.33.0-alpha.2"
+name = "cobuild-locks"
+version = "0.1.0"
+edition = "2027"
+entry = "src/main.cell"
+
+[dependencies]
+
+[build]
+target = "riscv64-elf"
+target_profile = "ckb"
+
+[[deploy.ckb.trusted_external_verifiers]]
+schema = "cellscript-trusted-external-verifier-v1"
+name = "transcript-auth"
+scope = "helper:authorize"
+operation = "spawn-wait"
+adapter = "hex4-v1"
+code_hash = "ed2d0d8f43828f329fab72b4bc937e11067b4169402994ec49f983bb7d0360b0"
+hash_type = "data"
+source_identity = "verifier/src/main.rs with verifier/Cargo.lock and upstream.rev, scripts/transcript-auth.sh"
+applicability = "Co-Build message-first PoC. Owner prefix, seal slot, message slot, four little-endian OTX cursors"
+trust_basis = "The parent pins the transcript adapter by CKB data hash. The adapter dynamically loads the pinned upstream auth binary."
+guarantees = ["Hash the selected transaction material with the PoC domain and verify an applicable seal for the specified owner"]
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"

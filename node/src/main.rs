@@ -33,6 +33,16 @@ const FILES: [&str; 5] = [
     "target/upstream.elf",
     "target/artifacts/message.elf",
 ];
+const LOCK_FILES: [&str; 8] = [
+    FILES[0],
+    FILES[1],
+    FILES[2],
+    FILES[3],
+    FILES[4],
+    "target/artifacts/ordinary.elf",
+    "target/artifacts/segment.elf",
+    "target/transcript-auth",
+];
 const SECP_DATA: &str = ".deps/cobuild/build/secp256k1_data_20210801";
 const UNIT: u64 = 1000 * SHANNONS;
 const AUTH: &str = "0x9017dadb5493e6317da3bab8a1456851d45043ff701d6455a03abdabcad99e3e";
@@ -61,6 +71,7 @@ fn deploy(
     keys: &[SecretKey; 2],
     legs: usize,
     profiles: &[placement::Profile],
+    replace_locks: bool,
 ) -> Result<Value> {
     let mut outputs = vec![];
     let mut data = vec![];
@@ -74,9 +85,14 @@ fn deploy(
     }
     let hash = ckb_hash_hex(&files[1]);
     // Each leg has disjoint funding with the same locks, amounts and input data.
-    for _ in 0..legs {
+    for leg in 0..legs {
+        let owner_hash = if replace_locks && leg == 1 {
+            ckb_hash_hex(&files[5])
+        } else {
+            hash.clone()
+        };
         for (i, tag) in [(0, b"a".as_slice()), (1, b"b"), (0, b"more")] {
-            outputs.push(output(UNIT, &owner(&hash, &keys[i])));
+            outputs.push(output(UNIT, &owner(&owner_hash, &keys[i])));
             data.push(hex0x(tag));
             capacity += UNIT;
         }
@@ -98,6 +114,7 @@ fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let (paths, legs, filename) = match args.as_slice() {
         [flag] if flag == "--policy" => (placement::stream::policy::FILES.as_slice(), 0, "policy.json"),
+        [flag] if flag == "--locks" => (LOCK_FILES.as_slice(), 2, "locks.json"),
         [] => (FILES.as_slice(), 2, "signed.json"),
         [flag] if flag == "--stream-reviewed" => (placement::stream::REVIEWED.as_slice(), 0, "stream-reviewed.json"),
         [flag] if flag == "--stream" => (placement::stream::PROGRAMS.as_slice(), 0, "stream.json"),
@@ -137,10 +154,10 @@ fn main() -> Result<()> {
     if !profiles.is_empty() {
         ensure!(ckb_hash_hex(&decode_hex(cellbase["outputs_data"][1].as_str().context("secp code")?)?) == placement::SECP);
     }
-    let mut deployment = deploy(&mut net, base, &files, &keys, legs, profiles)?;
+    let mut deployment = deploy(&mut net, base, &files, &keys, legs, profiles, filename == "locks.json")?;
     let codes: Vec<_> = files.iter().map(|f| ckb_hash_hex(f)).collect();
     let mut runs = serde_json::Map::new();
-    if args.is_empty() {
+    if args.is_empty() || filename == "locks.json" {
         for (name, translated) in [("original", false), ("cellscript", true)] {
             runs.insert(name.into(), lifecycle::run(&net, &deployment, base, &codes, &keys, translated)?);
         }

@@ -1,5 +1,17 @@
 module cobuild::message_first;
 
+error MessageError { Invalid = 5, }
+
+struct Header has fixed, serializable {
+    tag: u32, size: u32, message: u32, seal: u32,
+}
+
+struct ActionHeader has fixed, serializable {
+    size: u32, info: u32, script: u32, data: u32, info_hash: Hash, script_hash: Hash, length: u32,
+}
+
+const HEADER: u64 = encoded_size::<Header>();
+const PAYLOAD: u64 = encoded_size::<ActionHeader>();
 const NO_MESSAGE: u64 = 0;
 const ACCEPT: u64 = 1;
 const INVALID_ACTION: u64 = 2;
@@ -25,10 +37,10 @@ fn classify(position: u64) -> u64 {
     let w = source::input(position);
     let n = witness::size(w);
     if n < 32 { return NO_MESSAGE; }
-    if witness::u32_le(w, 0) != 0xff000001 { return NO_MESSAGE; }
-    if witness::u32_le(w, 4) != n - 4 { return NO_MESSAGE; }
-    if witness::u32_le(w, 8) != 12 { return NO_MESSAGE; }
-    let seal = witness::u32_le(w, 12) + 4;
+    if witness::view_at::<Header>(w, 0).tag as u64 != 0xff000001 { return NO_MESSAGE; }
+    if witness::view_at::<Header>(w, 0).size as u64 != n - 4 { return NO_MESSAGE; }
+    if witness::view_at::<Header>(w, 0).message as u64 != HEADER - 4 { return NO_MESSAGE; }
+    let seal = witness::view_at::<Header>(w, 0).seal as u64 + 4;
     if seal < 28 { return NO_MESSAGE; }
     if seal + 4 > n { return NO_MESSAGE; }
     if witness::u32_le(w, seal) != n - seal - 4 { return NO_MESSAGE; }
@@ -51,17 +63,17 @@ fn classify(position: u64) -> u64 {
             limit = 24 + witness::u32_le(w, 32 + i * 4);
         }
         if limit > seal { return NO_MESSAGE; }
-        if item + 84 > limit { return NO_MESSAGE; }
+        if item + PAYLOAD > limit { return NO_MESSAGE; }
         if witness::u32_le(w, item) != limit - item { return NO_MESSAGE; }
         if witness::u32_le(w, item + 4) != 16 { return NO_MESSAGE; }
         if witness::u32_le(w, item + 8) != 48 { return NO_MESSAGE; }
         if witness::u32_le(w, item + 12) != 80 { return NO_MESSAGE; }
-        if witness::u32_le(w, item + 80) != limit - item - 84 { return NO_MESSAGE; }
+        if witness::u32_le(w, item + 80) != limit - item - PAYLOAD { return NO_MESSAGE; }
         if Hash::from_bytes(witness::bytes32(w, item + 48)) == self_hash {
-            if limit - item != 88 {
+            if limit - item != PAYLOAD + 4 {
                 result = INVALID_ACTION;
             } else {
-                if !valid_action(witness::u32_le(w, item + 84)) {
+                if !valid_action(witness::u32_le(w, item + PAYLOAD)) {
                     result = INVALID_ACTION;
                 }
             }
@@ -83,6 +95,6 @@ pub action verify() {
         }
     }
     if messages == 1 {
-        require decision == ACCEPT;
+        require decision == ACCEPT else MessageError::Invalid;
     }
 }
